@@ -1,0 +1,14 @@
+{
+  "purpose": "Outside review of diagnose null-baseline battery",
+  "reviews": [
+    {
+      "model": "grok-4.7-high",
+      "verdict": "Not promote.",
+      "heldout_vs_nulls": "Beats nulls and signflip in a short-friendly window; DSR 0.12/0.08 is what counts after failed searches.",
+      "red_flag": "Heldout almost pure short; top5 trades 53% |PnL|; NEAR+BCH dominate; sealed shuffle beats both books.",
+      "next_step": "Leave search locked; pre-register longer sealed window; residual vs blind_short and NEAR+BCH short must stay positive with DSR>0.95.",
+      "short_beta": "Headline is short beta in two names; leftover vs blind_short ~+110 heldout remains unattributed with funding near zero."
+    }
+  ],
+  "consensus": "DIAGNOSE_NO_PROMOTE"
+}
