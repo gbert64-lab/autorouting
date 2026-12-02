@@ -1,0 +1,15 @@
+{
+  "purpose": "Outside review of ambitious100x 10k locked search",
+  "reviews": [
+    {
+      "model": "grok-4.7-high",
+      "verdict": "Do not promote — zero of 10,000 overlays beat frozen S55 on both heldout and outside.",
+      "null_means": "Failed search: discovery looked strong then dual-OOS returned no survivors; top-5 book lost on heldout.",
+      "overfit_smell": "One-month discovery crowned long_only arms (+742 gap) that missed both OOS windows.",
+      "mind_change": "One pre-fixed arm that beats S55 on heldout and outside with ≥10 trades, positive sealed, DSR clear at n_trials=10000, same sign on a new sealed window.",
+      "dsr_harder": true,
+      "dsr_note": "Haircut uses full 10k screened; significance bar rises with the grid."
+    }
+  ],
+  "consensus": "FAIL_AMBITIOUS100X_NO_PROMOTE"
+}
