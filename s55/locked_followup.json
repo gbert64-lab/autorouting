@@ -1,0 +1,206 @@
+{
+  "lock": {
+    "arm": "funding_gate_both_fixed3_cool24",
+    "entry": "funding_gate",
+    "side": "both",
+    "size_kind": "fixed",
+    "size_col": null,
+    "size_k": 3.0,
+    "cool": 24,
+    "sealed_start": "2026-12-01",
+    "min_sealed_trades": 10,
+    "grain_minutes": [
+      56,
+      57,
+      58,
+      59,
+      60
+    ]
+  },
+  "sealed_end": "2026-12-02",
+  "windows": {
+    "sealed": {
+      "arm": {
+        "net": 3.56,
+        "t": 0.45,
+        "trades": 9,
+        "dsr": NaN,
+        "sharpe_daily": NaN,
+        "worst_day": -2.15,
+        "max_dd": 0.0
+      },
+      "s55": {
+        "net": 3.56,
+        "t": 0.45,
+        "trades": 10,
+        "dsr": NaN,
+        "sharpe_daily": NaN,
+        "worst_day": -2.15,
+        "max_dd": 0.0
+      },
+      "range": [
+        "2026-12-01",
+        "2026-12-02"
+      ]
+    },
+    "outside": {
+      "arm": {
+        "net": 101.38,
+        "t": 1.18,
+        "trades": 16,
+        "dsr": 0.02054439473830083,
+        "sharpe_daily": 0.35624486974700564,
+        "worst_day": -23.11,
+        "max_dd": 43.52
+      },
+      "s55": {
+        "net": 74.82,
+        "t": 1.22,
+        "trades": 22,
+        "dsr": 0.031988919033940966,
+        "sharpe_daily": 0.3687161413576473,
+        "worst_day": -13.8,
+        "max_dd": 14.85
+      },
+      "range": [
+        "2026-11-20",
+        "2026-11-30"
+      ]
+    },
+    "heldout": {
+      "arm": {
+        "net": 313.03,
+        "t": 1.67,
+        "trades": 51,
+        "dsr": 0.0770781969969625,
+        "sharpe_daily": 0.23659698052669975,
+        "worst_day": -40.44,
+        "max_dd": 78.8
+      },
+      "s55": {
+        "net": 325.95,
+        "t": 2.01,
+        "trades": 63,
+        "dsr": 0.12055756002504892,
+        "sharpe_daily": 0.2848898971430429,
+        "worst_day": -40.17,
+        "max_dd": 69.69
+      },
+      "range": [
+        "2026-10-01",
+        "2026-11-19"
+      ]
+    }
+  },
+  "grains": {
+    "56": {
+      "arm": {
+        "net": 4.69,
+        "t": 0.71,
+        "trades": 9,
+        "dsr": NaN,
+        "sharpe_daily": NaN,
+        "worst_day": -0.95,
+        "max_dd": 0.0
+      },
+      "s55": {
+        "net": 4.67,
+        "t": 0.71,
+        "trades": 10,
+        "dsr": NaN,
+        "sharpe_daily": NaN,
+        "worst_day": -0.95,
+        "max_dd": 0.0
+      }
+    },
+    "57": {
+      "arm": {
+        "net": 4.12,
+        "t": 0.43,
+        "trades": 8,
+        "dsr": NaN,
+        "sharpe_daily": NaN,
+        "worst_day": -2.7,
+        "max_dd": 0.0
+      },
+      "s55": {
+        "net": 3.98,
+        "t": 0.41,
+        "trades": 10,
+        "dsr": NaN,
+        "sharpe_daily": NaN,
+        "worst_day": -2.85,
+        "max_dd": 0.0
+      }
+    },
+    "58": {
+      "arm": {
+        "net": 3.56,
+        "t": 0.45,
+        "trades": 9,
+        "dsr": NaN,
+        "sharpe_daily": NaN,
+        "worst_day": -2.15,
+        "max_dd": 0.0
+      },
+      "s55": {
+        "net": 3.56,
+        "t": 0.45,
+        "trades": 10,
+        "dsr": NaN,
+        "sharpe_daily": NaN,
+        "worst_day": -2.15,
+        "max_dd": 0.0
+      }
+    },
+    "59": {
+      "arm": {
+        "net": 7.35,
+        "t": 1.57,
+        "trades": 9,
+        "dsr": NaN,
+        "sharpe_daily": NaN,
+        "worst_day": 1.34,
+        "max_dd": 0.0
+      },
+      "s55": {
+        "net": 6.16,
+        "t": 1.77,
+        "trades": 10,
+        "dsr": NaN,
+        "sharpe_daily": NaN,
+        "worst_day": 1.34,
+        "max_dd": 0.0
+      }
+    },
+    "60": {
+      "arm": {
+        "net": 8.45,
+        "t": 3.15,
+        "trades": 9,
+        "dsr": NaN,
+        "sharpe_daily": NaN,
+        "worst_day": 2.88,
+        "max_dd": 0.0
+      },
+      "s55": {
+        "net": 7.95,
+        "t": 3.33,
+        "trades": 10,
+        "dsr": NaN,
+        "sharpe_daily": NaN,
+        "worst_day": 2.78,
+        "max_dd": 0.0
+      }
+    }
+  },
+  "grain_sign_agreement": 1.0,
+  "pass_rule": {
+    "sealed_net_gt_s55": false,
+    "sealed_trades_ge_10": false,
+    "sealed_dsr_ge_s55": false,
+    "grain_sign_agreement_ge_0_8": true
+  },
+  "passed": false,
+  "verdict": "FAIL_LOCKED_FOLLOWUP_NO_PROMOTE"
+}

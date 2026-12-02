@@ -16,6 +16,7 @@ baseline_per_coin.png
 !bakeoff.png
 !bakeoff_round3.png
 !iterate100.png
+!locked_followup.png
 # heavy proxy market data (rebuild via fetch_proxy_data.py)
 /workspace/perps/
 ../perps/
