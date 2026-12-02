@@ -1,0 +1,155 @@
+{
+  "n_variants": 56,
+  "n_trials_dsr": 56,
+  "universes": {
+    "all": [
+      "KXAAVEPERP",
+      "KXADAPERP",
+      "KXBCHPERP",
+      "KXBNBPERP",
+      "KXBTCPERP",
+      "KXDOGEPERP",
+      "KXETHPERP",
+      "KXHYPEPERP",
+      "KXLINKPERP",
+      "KXLTCPERP",
+      "KXNEARPERP",
+      "KXSOLPERP",
+      "KXSUIPERP",
+      "KXUNIPERP",
+      "KXWLDPERP",
+      "KXXRPPERP",
+      "KXZECPERP"
+    ],
+    "majors": [
+      "KXADAPERP",
+      "KXBNBPERP",
+      "KXBTCPERP",
+      "KXDOGEPERP",
+      "KXETHPERP",
+      "KXLINKPERP",
+      "KXSOLPERP",
+      "KXXRPPERP"
+    ],
+    "train_top3": [
+      "KXHYPEPERP",
+      "KXUNIPERP",
+      "KXXRPPERP"
+    ],
+    "train_top5": [
+      "KXDOGEPERP",
+      "KXHYPEPERP",
+      "KXLINKPERP",
+      "KXUNIPERP",
+      "KXXRPPERP"
+    ],
+    "liq5": [
+      "KXETHPERP",
+      "KXHYPEPERP",
+      "KXSUIPERP",
+      "KXWLDPERP",
+      "KXZECPERP"
+    ],
+    "btc_eth": [
+      "KXBTCPERP",
+      "KXETHPERP"
+    ]
+  },
+  "bench_s55": {
+    "train": {
+      "net": 123.59,
+      "trades": 27,
+      "t": 0.89,
+      "dsr": 0.09709869612155869,
+      "hit": 0.481,
+      "max_dd": 77.37,
+      "long_net": 87.73,
+      "short_net": 35.86
+    },
+    "heldout": {
+      "net": 325.95,
+      "trades": 63,
+      "t": 2.01,
+      "dsr": 0.4065263842391277,
+      "hit": 0.825,
+      "max_dd": 69.69,
+      "long_net": -3.68,
+      "short_net": 329.63
+    },
+    "outside": {
+      "net": 74.82,
+      "trades": 22,
+      "t": 1.22,
+      "dsr": 0.17967096047182363,
+      "hit": 0.5,
+      "max_dd": 14.85,
+      "long_net": 29.2,
+      "short_net": 45.62
+    },
+    "sealed": {
+      "net": 0.22,
+      "trades": 10,
+      "t": 0.05,
+      "dsr": NaN,
+      "hit": 0.5,
+      "max_dd": 0.0,
+      "long_net": 0.0,
+      "short_net": 0.22
+    }
+  },
+  "n_survivors_dual_oos": 1,
+  "survivors_top": [
+    {
+      "id": "fg_majors",
+      "family": "coin_limit",
+      "coins": "majors",
+      "train": -43.43,
+      "heldout": 342.33,
+      "outside": 80.41,
+      "sealed": 11.56,
+      "dsr": 0.7503694634088253
+    }
+  ],
+  "pick_best": {
+    "train_champ": {
+      "id": "genome_OR_carry",
+      "train": 430.26,
+      "heldout": 82.9,
+      "outside": -0.94,
+      "sealed": -3.93
+    },
+    "heldout_champ": {
+      "id": "genome_maxhold48",
+      "heldout": 506.15,
+      "outside": 34.48,
+      "sealed": 0.22,
+      "train": 203.69
+    },
+    "outside_champ": {
+      "id": "fg_all",
+      "outside": 101.38,
+      "heldout": 313.03,
+      "sealed": 0.22,
+      "train": -101.61
+    },
+    "sealed_champ": {
+      "id": "genome_AND_volz",
+      "sealed": 21.95,
+      "heldout": 344.31,
+      "outside": 10.73
+    }
+  },
+  "family_mean_heldout": {
+    "bench": 319.49,
+    "coin_limit": 134.12733333333333,
+    "hybrid": 205.33833333333334,
+    "indicator": 4.514444444444442,
+    "paper_carry": 35.51499999999999,
+    "paper_xs_carry": -80.27333333333333
+  },
+  "any_dsr_ge_0.95_among_survivors": false,
+  "any_sealed_beat_s55_among_survivors": false,
+  "promote": false,
+  "verdict": "EXPLORE_MIX_NO_PROMOTE",
+  "note": "Creative search. Train ranking only for discovery. PROXY\u2260Kalshi."
+}

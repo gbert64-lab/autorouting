@@ -1,0 +1,4213 @@
+{
+  "summary": {
+    "n_variants": 56,
+    "n_trials_dsr": 56,
+    "universes": {
+      "all": [
+        "KXAAVEPERP",
+        "KXADAPERP",
+        "KXBCHPERP",
+        "KXBNBPERP",
+        "KXBTCPERP",
+        "KXDOGEPERP",
+        "KXETHPERP",
+        "KXHYPEPERP",
+        "KXLINKPERP",
+        "KXLTCPERP",
+        "KXNEARPERP",
+        "KXSOLPERP",
+        "KXSUIPERP",
+        "KXUNIPERP",
+        "KXWLDPERP",
+        "KXXRPPERP",
+        "KXZECPERP"
+      ],
+      "majors": [
+        "KXADAPERP",
+        "KXBNBPERP",
+        "KXBTCPERP",
+        "KXDOGEPERP",
+        "KXETHPERP",
+        "KXLINKPERP",
+        "KXSOLPERP",
+        "KXXRPPERP"
+      ],
+      "train_top3": [
+        "KXHYPEPERP",
+        "KXUNIPERP",
+        "KXXRPPERP"
+      ],
+      "train_top5": [
+        "KXDOGEPERP",
+        "KXHYPEPERP",
+        "KXLINKPERP",
+        "KXUNIPERP",
+        "KXXRPPERP"
+      ],
+      "liq5": [
+        "KXETHPERP",
+        "KXHYPEPERP",
+        "KXSUIPERP",
+        "KXWLDPERP",
+        "KXZECPERP"
+      ],
+      "btc_eth": [
+        "KXBTCPERP",
+        "KXETHPERP"
+      ]
+    },
+    "bench_s55": {
+      "train": {
+        "net": 123.59,
+        "trades": 27,
+        "t": 0.89,
+        "dsr": 0.09709869612155869,
+        "hit": 0.481,
+        "max_dd": 77.37,
+        "long_net": 87.73,
+        "short_net": 35.86
+      },
+      "heldout": {
+        "net": 325.95,
+        "trades": 63,
+        "t": 2.01,
+        "dsr": 0.4065263842391277,
+        "hit": 0.825,
+        "max_dd": 69.69,
+        "long_net": -3.68,
+        "short_net": 329.63
+      },
+      "outside": {
+        "net": 74.82,
+        "trades": 22,
+        "t": 1.22,
+        "dsr": 0.17967096047182363,
+        "hit": 0.5,
+        "max_dd": 14.85,
+        "long_net": 29.2,
+        "short_net": 45.62
+      },
+      "sealed": {
+        "net": 0.22,
+        "trades": 10,
+        "t": 0.05,
+        "dsr": NaN,
+        "hit": 0.5,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 0.22
+      }
+    },
+    "n_survivors_dual_oos": 1,
+    "survivors_top": [
+      {
+        "id": "fg_majors",
+        "family": "coin_limit",
+        "coins": "majors",
+        "train": -43.43,
+        "heldout": 342.33,
+        "outside": 80.41,
+        "sealed": 11.56,
+        "dsr": 0.7503694634088253
+      }
+    ],
+    "pick_best": {
+      "train_champ": {
+        "id": "genome_OR_carry",
+        "train": 430.26,
+        "heldout": 82.9,
+        "outside": -0.94,
+        "sealed": -3.93
+      },
+      "heldout_champ": {
+        "id": "genome_maxhold48",
+        "heldout": 506.15,
+        "outside": 34.48,
+        "sealed": 0.22,
+        "train": 203.69
+      },
+      "outside_champ": {
+        "id": "fg_all",
+        "outside": 101.38,
+        "heldout": 313.03,
+        "sealed": 0.22,
+        "train": -101.61
+      },
+      "sealed_champ": {
+        "id": "genome_AND_volz",
+        "sealed": 21.95,
+        "heldout": 344.31,
+        "outside": 10.73
+      }
+    },
+    "family_mean_heldout": {
+      "bench": 319.49,
+      "coin_limit": 134.12733333333333,
+      "hybrid": 205.33833333333334,
+      "indicator": 4.514444444444442,
+      "paper_carry": 35.51499999999999,
+      "paper_xs_carry": -80.27333333333333
+    },
+    "any_dsr_ge_0.95_among_survivors": false,
+    "any_sealed_beat_s55_among_survivors": false,
+    "promote": false,
+    "verdict": "EXPLORE_MIX_NO_PROMOTE",
+    "note": "Creative search. Train ranking only for discovery. PROXY\u2260Kalshi."
+  },
+  "top20_train": [
+    {
+      "id": "genome_OR_carry",
+      "family": "hybrid",
+      "coins": "all",
+      "builder": "genome_or_carry",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "genome OR funding carry",
+      "train": {
+        "net": 430.26,
+        "trades": 40,
+        "t": 2.14,
+        "dsr": 0.9023811312180526,
+        "hit": 0.525,
+        "max_dd": 30.02,
+        "long_net": 350.35,
+        "short_net": 79.9
+      },
+      "heldout": {
+        "net": 82.9,
+        "trades": 81,
+        "t": 0.71,
+        "dsr": 0.053960603485233016,
+        "hit": 0.593,
+        "max_dd": 89.69,
+        "long_net": -88.29,
+        "short_net": 171.2
+      },
+      "outside": {
+        "net": -0.94,
+        "trades": 24,
+        "t": -0.01,
+        "dsr": 0.009864503117879675,
+        "hit": 0.417,
+        "max_dd": 70.19,
+        "long_net": 22.16,
+        "short_net": -23.09
+      },
+      "sealed": {
+        "net": -3.93,
+        "trades": 15,
+        "t": -0.57,
+        "dsr": NaN,
+        "hit": 0.467,
+        "max_dd": 5.43,
+        "long_net": 1.73,
+        "short_net": -5.66
+      },
+      "rank_train": 1
+    },
+    {
+      "id": "fade24_majors",
+      "family": "indicator",
+      "coins": "majors",
+      "builder": "fade24",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 357.27,
+        "trades": 9,
+        "t": 2.15,
+        "dsr": 0.6629956046689196,
+        "hit": 1.0,
+        "max_dd": 57.28,
+        "long_net": 316.0,
+        "short_net": 41.27
+      },
+      "heldout": {
+        "net": 85.78,
+        "trades": 30,
+        "t": 0.72,
+        "dsr": 0.054238678066206636,
+        "hit": 0.6,
+        "max_dd": 92.65,
+        "long_net": -95.83,
+        "short_net": 181.61
+      },
+      "outside": {
+        "net": -6.19,
+        "trades": 8,
+        "t": -0.09,
+        "dsr": 0.008145315436004774,
+        "hit": 0.375,
+        "max_dd": 15.16,
+        "long_net": -4.42,
+        "short_net": -1.76
+      },
+      "sealed": {
+        "net": 10.11,
+        "trades": 6,
+        "t": 1.73,
+        "dsr": NaN,
+        "hit": 0.5,
+        "max_dd": 0.0,
+        "long_net": -2.85,
+        "short_net": 12.97
+      },
+      "rank_train": 2
+    },
+    {
+      "id": "fg_OR_xs",
+      "family": "hybrid",
+      "coins": "all",
+      "builder": "fg_or_xs",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "funding_gate OR XS carry",
+      "train": {
+        "net": 302.51,
+        "trades": 33,
+        "t": 1.72,
+        "dsr": 0.5593911168623817,
+        "hit": 0.394,
+        "max_dd": 70.08,
+        "long_net": 265.76,
+        "short_net": 36.75
+      },
+      "heldout": {
+        "net": -98.51,
+        "trades": 67,
+        "t": -0.84,
+        "dsr": 0.0006920140211554293,
+        "hit": 0.493,
+        "max_dd": 105.28,
+        "long_net": -165.0,
+        "short_net": 66.48
+      },
+      "outside": {
+        "net": -102.51,
+        "trades": 17,
+        "t": -1.19,
+        "dsr": 0.00028101143753622715,
+        "hit": 0.471,
+        "max_dd": 110.69,
+        "long_net": -24.13,
+        "short_net": -78.37
+      },
+      "sealed": {
+        "net": -2.68,
+        "trades": 14,
+        "t": -0.47,
+        "dsr": NaN,
+        "hit": 0.5,
+        "max_dd": 4.18,
+        "long_net": 1.73,
+        "short_net": -4.41
+      },
+      "rank_train": 3
+    },
+    {
+      "id": "funding_carry_all",
+      "family": "paper_carry",
+      "coins": "all",
+      "builder": "funding_carry",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 290.85,
+        "trades": 35,
+        "t": 1.78,
+        "dsr": 0.834354340739045,
+        "hit": 0.429,
+        "max_dd": 29.95,
+        "long_net": 256.69,
+        "short_net": 34.16
+      },
+      "heldout": {
+        "net": 82.9,
+        "trades": 81,
+        "t": 0.71,
+        "dsr": 0.053960603485233016,
+        "hit": 0.593,
+        "max_dd": 89.69,
+        "long_net": -88.29,
+        "short_net": 171.2
+      },
+      "outside": {
+        "net": -0.94,
+        "trades": 24,
+        "t": -0.01,
+        "dsr": 0.009864503117879675,
+        "hit": 0.417,
+        "max_dd": 70.19,
+        "long_net": 22.16,
+        "short_net": -23.09
+      },
+      "sealed": {
+        "net": -3.93,
+        "trades": 15,
+        "t": -0.57,
+        "dsr": NaN,
+        "hit": 0.467,
+        "max_dd": 5.43,
+        "long_net": 1.73,
+        "short_net": -5.66
+      },
+      "rank_train": 4
+    },
+    {
+      "id": "channel_rsi_all",
+      "family": "indicator",
+      "coins": "all",
+      "builder": "channel_rsi",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 267.0,
+        "trades": 30,
+        "t": 1.72,
+        "dsr": 0.31332999916526394,
+        "hit": 0.467,
+        "max_dd": 65.79,
+        "long_net": 230.79,
+        "short_net": 36.21
+      },
+      "heldout": {
+        "net": -57.77,
+        "trades": 38,
+        "t": -0.57,
+        "dsr": 0.0019378921213747402,
+        "hit": 0.211,
+        "max_dd": 71.98,
+        "long_net": -111.57,
+        "short_net": 53.8
+      },
+      "outside": {
+        "net": 35.43,
+        "trades": 15,
+        "t": 0.4,
+        "dsr": 0.025360485076301342,
+        "hit": 0.333,
+        "max_dd": 26.83,
+        "long_net": 46.91,
+        "short_net": -11.48
+      },
+      "sealed": {
+        "net": -14.17,
+        "trades": 13,
+        "t": -0.95,
+        "dsr": NaN,
+        "hit": 0.231,
+        "max_dd": 14.57,
+        "long_net": -13.92,
+        "short_net": -0.25
+      },
+      "rank_train": 5
+    },
+    {
+      "id": "channel_rsi_majors",
+      "family": "indicator",
+      "coins": "majors",
+      "builder": "channel_rsi",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 259.98,
+        "trades": 12,
+        "t": 1.79,
+        "dsr": 0.49702867142485013,
+        "hit": 0.833,
+        "max_dd": 41.55,
+        "long_net": 191.95,
+        "short_net": 68.03
+      },
+      "heldout": {
+        "net": -100.18,
+        "trades": 23,
+        "t": -0.93,
+        "dsr": 0.0005647700390780663,
+        "hit": 0.217,
+        "max_dd": 200.81,
+        "long_net": -182.19,
+        "short_net": 82.01
+      },
+      "outside": {
+        "net": -2.5,
+        "trades": 9,
+        "t": -0.03,
+        "dsr": 0.00933773936018939,
+        "hit": 0.222,
+        "max_dd": 15.16,
+        "long_net": 3.96,
+        "short_net": -6.46
+      },
+      "sealed": {
+        "net": 10.27,
+        "trades": 6,
+        "t": 1.71,
+        "dsr": NaN,
+        "hit": 0.5,
+        "max_dd": 0.0,
+        "long_net": -2.69,
+        "short_net": 12.97
+      },
+      "rank_train": 6
+    },
+    {
+      "id": "genome_maxhold48",
+      "family": "hybrid",
+      "coins": "all",
+      "builder": "genome",
+      "cool": 24,
+      "maxhold": 48,
+      "note": "tight time stop",
+      "train": {
+        "net": 203.69,
+        "trades": 71,
+        "t": 0.91,
+        "dsr": 0.09756386386386395,
+        "hit": 0.423,
+        "max_dd": 146.43,
+        "long_net": 205.28,
+        "short_net": -1.59
+      },
+      "heldout": {
+        "net": 506.15,
+        "trades": 136,
+        "t": 2.63,
+        "dsr": 0.8287631333707557,
+        "hit": 0.684,
+        "max_dd": 42.02,
+        "long_net": 38.72,
+        "short_net": 467.43
+      },
+      "outside": {
+        "net": 34.48,
+        "trades": 32,
+        "t": 0.47,
+        "dsr": 0.03172291250930026,
+        "hit": 0.469,
+        "max_dd": 52.52,
+        "long_net": 32.45,
+        "short_net": 2.03
+      },
+      "sealed": {
+        "net": 0.22,
+        "trades": 10,
+        "t": 0.05,
+        "dsr": NaN,
+        "hit": 0.5,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 0.22
+      },
+      "rank_train": 7
+    },
+    {
+      "id": "prem_fade_top3",
+      "family": "indicator",
+      "coins": "train_top3",
+      "builder": "prem_fade",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 174.74,
+        "trades": 8,
+        "t": 0.74,
+        "dsr": 0.059618232080845324,
+        "hit": 0.375,
+        "max_dd": 133.62,
+        "long_net": 189.26,
+        "short_net": -14.53
+      },
+      "heldout": {
+        "net": -217.73,
+        "trades": 15,
+        "t": -1.78,
+        "dsr": 4.092240434461214e-06,
+        "hit": 0.133,
+        "max_dd": 220.43,
+        "long_net": -138.33,
+        "short_net": -79.4
+      },
+      "outside": {
+        "net": -126.31,
+        "trades": 9,
+        "t": -1.54,
+        "dsr": 4.0200917987009976e-05,
+        "hit": 0.222,
+        "max_dd": 81.13,
+        "long_net": -71.88,
+        "short_net": -54.43
+      },
+      "sealed": {
+        "net": 8.22,
+        "trades": 3,
+        "t": 1.0,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 8.22
+      },
+      "rank_train": 8
+    },
+    {
+      "id": "vol_z_boll_all",
+      "family": "indicator",
+      "coins": "all",
+      "builder": "vol_z_boll",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 158.93,
+        "trades": 32,
+        "t": 1.58,
+        "dsr": 0.30300772153023253,
+        "hit": 0.531,
+        "max_dd": 44.33,
+        "long_net": 44.85,
+        "short_net": 114.08
+      },
+      "heldout": {
+        "net": 144.43,
+        "trades": 59,
+        "t": 1.05,
+        "dsr": 0.11835849186497677,
+        "hit": 0.407,
+        "max_dd": 114.95,
+        "long_net": -59.91,
+        "short_net": 204.34
+      },
+      "outside": {
+        "net": 85.72,
+        "trades": 14,
+        "t": 0.74,
+        "dsr": 0.057741342015730834,
+        "hit": 0.5,
+        "max_dd": 84.84,
+        "long_net": 85.33,
+        "short_net": 0.4
+      },
+      "sealed": {
+        "net": 10.05,
+        "trades": 13,
+        "t": 0.28,
+        "dsr": NaN,
+        "hit": 0.077,
+        "max_dd": 12.65,
+        "long_net": -11.9,
+        "short_net": 21.95
+      },
+      "rank_train": 9
+    },
+    {
+      "id": "vol_z_boll_majors",
+      "family": "indicator",
+      "coins": "majors",
+      "builder": "vol_z_boll",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 156.21,
+        "trades": 14,
+        "t": 1.59,
+        "dsr": 0.3244763243435536,
+        "hit": 0.643,
+        "max_dd": 36.8,
+        "long_net": 97.6,
+        "short_net": 58.61
+      },
+      "heldout": {
+        "net": -80.98,
+        "trades": 26,
+        "t": -0.84,
+        "dsr": 0.0006823567289220289,
+        "hit": 0.269,
+        "max_dd": 139.26,
+        "long_net": -141.34,
+        "short_net": 60.36
+      },
+      "outside": {
+        "net": 61.85,
+        "trades": 12,
+        "t": 0.91,
+        "dsr": 0.0908957311274386,
+        "hit": 0.75,
+        "max_dd": 30.47,
+        "long_net": 15.98,
+        "short_net": 45.86
+      },
+      "sealed": {
+        "net": -22.57,
+        "trades": 6,
+        "t": -11.33,
+        "dsr": NaN,
+        "hit": 0.0,
+        "max_dd": 12.28,
+        "long_net": -22.57,
+        "short_net": 0.0
+      },
+      "rank_train": 10
+    },
+    {
+      "id": "s55_all",
+      "family": "bench",
+      "coins": "all",
+      "builder": "genome",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "frozen S55",
+      "train": {
+        "net": 123.59,
+        "trades": 27,
+        "t": 0.89,
+        "dsr": 0.09709869612155869,
+        "hit": 0.481,
+        "max_dd": 77.37,
+        "long_net": 87.73,
+        "short_net": 35.86
+      },
+      "heldout": {
+        "net": 325.95,
+        "trades": 63,
+        "t": 2.01,
+        "dsr": 0.4065263842391277,
+        "hit": 0.825,
+        "max_dd": 69.69,
+        "long_net": -3.68,
+        "short_net": 329.63
+      },
+      "outside": {
+        "net": 74.82,
+        "trades": 22,
+        "t": 1.22,
+        "dsr": 0.17967096047182363,
+        "hit": 0.5,
+        "max_dd": 14.85,
+        "long_net": 29.2,
+        "short_net": 45.62
+      },
+      "sealed": {
+        "net": 0.22,
+        "trades": 10,
+        "t": 0.05,
+        "dsr": NaN,
+        "hit": 0.5,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 0.22
+      },
+      "rank_train": 11
+    },
+    {
+      "id": "prem_fade_majors",
+      "family": "indicator",
+      "coins": "majors",
+      "builder": "prem_fade",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 104.06,
+        "trades": 11,
+        "t": 0.61,
+        "dsr": 0.045639042245821604,
+        "hit": 0.636,
+        "max_dd": 172.31,
+        "long_net": 194.91,
+        "short_net": -90.85
+      },
+      "heldout": {
+        "net": -142.62,
+        "trades": 25,
+        "t": -1.25,
+        "dsr": 0.00015740348192283538,
+        "hit": 0.32,
+        "max_dd": 241.67,
+        "long_net": -223.29,
+        "short_net": 80.67
+      },
+      "outside": {
+        "net": -6.19,
+        "trades": 8,
+        "t": -0.09,
+        "dsr": 0.008144246120663667,
+        "hit": 0.375,
+        "max_dd": 15.16,
+        "long_net": -4.42,
+        "short_net": -1.78
+      },
+      "sealed": {
+        "net": 10.11,
+        "trades": 6,
+        "t": 1.73,
+        "dsr": NaN,
+        "hit": 0.5,
+        "max_dd": 0.0,
+        "long_net": -1.44,
+        "short_net": 11.56
+      },
+      "rank_train": 12
+    },
+    {
+      "id": "s55_train_top3",
+      "family": "coin_limit",
+      "coins": "train_top3",
+      "builder": "genome",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 55.23,
+        "trades": 9,
+        "t": 0.36,
+        "dsr": 0.025728382508755754,
+        "hit": 0.556,
+        "max_dd": 130.74,
+        "long_net": 81.36,
+        "short_net": -26.13
+      },
+      "heldout": {
+        "net": 116.87,
+        "trades": 22,
+        "t": 0.76,
+        "dsr": 0.048717829986453576,
+        "hit": 0.818,
+        "max_dd": 126.7,
+        "long_net": -1.72,
+        "short_net": 118.58
+      },
+      "outside": {
+        "net": -60.97,
+        "trades": 8,
+        "t": -0.86,
+        "dsr": 0.000864616874852342,
+        "hit": 0.375,
+        "max_dd": 62.47,
+        "long_net": -16.45,
+        "short_net": -44.52
+      },
+      "sealed": {
+        "net": 8.22,
+        "trades": 3,
+        "t": 1.0,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 8.22
+      },
+      "rank_train": 13
+    },
+    {
+      "id": "channel_rsi_top3",
+      "family": "indicator",
+      "coins": "train_top3",
+      "builder": "channel_rsi",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 45.43,
+        "trades": 12,
+        "t": 0.33,
+        "dsr": 0.022749934928422144,
+        "hit": 0.583,
+        "max_dd": 121.02,
+        "long_net": 73.26,
+        "short_net": -27.84
+      },
+      "heldout": {
+        "net": 18.48,
+        "trades": 18,
+        "t": 0.18,
+        "dsr": 0.0162545647257904,
+        "hit": 0.5,
+        "max_dd": 90.29,
+        "long_net": -116.82,
+        "short_net": 135.3
+      },
+      "outside": {
+        "net": -107.94,
+        "trades": 9,
+        "t": -1.27,
+        "dsr": 0.00014433053530443773,
+        "hit": 0.222,
+        "max_dd": 54.74,
+        "long_net": -61.69,
+        "short_net": -46.25
+      },
+      "sealed": {
+        "net": 8.22,
+        "trades": 3,
+        "t": 1.0,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 8.22
+      },
+      "rank_train": 14
+    },
+    {
+      "id": "s55_train_top5",
+      "family": "coin_limit",
+      "coins": "train_top5",
+      "builder": "genome",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 29.62,
+        "trades": 16,
+        "t": 0.18,
+        "dsr": 0.016051104738648236,
+        "hit": 0.438,
+        "max_dd": 165.79,
+        "long_net": 81.36,
+        "short_net": -51.74
+      },
+      "heldout": {
+        "net": 172.23,
+        "trades": 36,
+        "t": 1.12,
+        "dsr": 0.0920209784889498,
+        "hit": 0.889,
+        "max_dd": 170.15,
+        "long_net": -0.46,
+        "short_net": 172.69
+      },
+      "outside": {
+        "net": 12.91,
+        "trades": 11,
+        "t": 0.14,
+        "dsr": 0.014407851382255477,
+        "hit": 0.455,
+        "max_dd": 53.91,
+        "long_net": 0.52,
+        "short_net": 12.39
+      },
+      "sealed": {
+        "net": 9.7,
+        "trades": 5,
+        "t": 1.96,
+        "dsr": NaN,
+        "hit": 0.8,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 9.7
+      },
+      "rank_train": 15
+    },
+    {
+      "id": "prem_fade_all",
+      "family": "indicator",
+      "coins": "all",
+      "builder": "prem_fade",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 29.1,
+        "trades": 27,
+        "t": 0.26,
+        "dsr": 0.019944096641362596,
+        "hit": 0.296,
+        "max_dd": 108.48,
+        "long_net": 6.33,
+        "short_net": 22.77
+      },
+      "heldout": {
+        "net": -50.44,
+        "trades": 66,
+        "t": -0.53,
+        "dsr": 0.0021974527736715044,
+        "hit": 0.242,
+        "max_dd": 75.59,
+        "long_net": -141.13,
+        "short_net": 90.69
+      },
+      "outside": {
+        "net": -4.09,
+        "trades": 18,
+        "t": -0.05,
+        "dsr": 0.008916476078347613,
+        "hit": 0.167,
+        "max_dd": 22.38,
+        "long_net": 10.67,
+        "short_net": -14.75
+      },
+      "sealed": {
+        "net": -3.92,
+        "trades": 15,
+        "t": -0.56,
+        "dsr": NaN,
+        "hit": 0.533,
+        "max_dd": 5.43,
+        "long_net": -4.02,
+        "short_net": 0.11
+      },
+      "rank_train": 16
+    },
+    {
+      "id": "s55_btc_eth",
+      "family": "coin_limit",
+      "coins": "btc_eth",
+      "builder": "genome",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "heldout": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "outside": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "sealed": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "rank_train": 17
+    },
+    {
+      "id": "fg_btc_eth",
+      "family": "coin_limit",
+      "coins": "btc_eth",
+      "builder": "funding_gate",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "heldout": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "outside": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "sealed": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "rank_train": 18
+    },
+    {
+      "id": "fg_short_btc_eth",
+      "family": "coin_limit",
+      "coins": "btc_eth",
+      "builder": "funding_gate_short",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "heldout": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "outside": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "sealed": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "rank_train": 19
+    },
+    {
+      "id": "fg_train_top3",
+      "family": "coin_limit",
+      "coins": "train_top3",
+      "builder": "funding_gate",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -24.3,
+        "trades": 10,
+        "t": -0.36,
+        "dsr": 0.0036599292126372474,
+        "hit": 0.5,
+        "max_dd": 75.71,
+        "long_net": 0.0,
+        "short_net": -24.3
+      },
+      "heldout": {
+        "net": -33.56,
+        "trades": 17,
+        "t": -0.22,
+        "dsr": 0.00553133239025505,
+        "hit": 0.765,
+        "max_dd": 189.47,
+        "long_net": 0.0,
+        "short_net": -33.56
+      },
+      "outside": {
+        "net": -11.25,
+        "trades": 5,
+        "t": -0.17,
+        "dsr": 0.006542892621920426,
+        "hit": 0.6,
+        "max_dd": 39.67,
+        "long_net": 0.0,
+        "short_net": -11.25
+      },
+      "sealed": {
+        "net": 8.22,
+        "trades": 3,
+        "t": 1.0,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 8.22
+      },
+      "rank_train": 20
+    }
+  ],
+  "bottom5_train": [
+    {
+      "id": "donchian_majors",
+      "family": "indicator",
+      "coins": "majors",
+      "builder": "donchian",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -208.51,
+        "trades": 13,
+        "t": -2.03,
+        "dsr": 1.4164875197231197e-06,
+        "hit": 0.308,
+        "max_dd": 231.88,
+        "long_net": -45.21,
+        "short_net": -163.3
+      },
+      "heldout": {
+        "net": 183.61,
+        "trades": 33,
+        "t": 1.69,
+        "dsr": 0.302216413887127,
+        "hit": 0.758,
+        "max_dd": 50.01,
+        "long_net": -38.86,
+        "short_net": 222.47
+      },
+      "outside": {
+        "net": 55.14,
+        "trades": 10,
+        "t": 0.77,
+        "dsr": 0.06578757147348718,
+        "hit": 0.6,
+        "max_dd": 37.03,
+        "long_net": 25.71,
+        "short_net": 29.43
+      },
+      "sealed": {
+        "net": -9.47,
+        "trades": 1,
+        "t": -4.18,
+        "dsr": NaN,
+        "hit": 0.0,
+        "max_dd": 5.87,
+        "long_net": -9.47,
+        "short_net": 0.0
+      },
+      "rank_train": 52
+    },
+    {
+      "id": "funding_carry_majors",
+      "family": "paper_carry",
+      "coins": "majors",
+      "builder": "funding_carry",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -208.97,
+        "trades": 11,
+        "t": -1.66,
+        "dsr": 5.012575988339041e-06,
+        "hit": 0.182,
+        "max_dd": 211.96,
+        "long_net": 0.0,
+        "short_net": -208.97
+      },
+      "heldout": {
+        "net": 149.01,
+        "trades": 25,
+        "t": 1.27,
+        "dsr": 0.13373836243772885,
+        "hit": 0.72,
+        "max_dd": 93.91,
+        "long_net": -67.27,
+        "short_net": 216.28
+      },
+      "outside": {
+        "net": 35.98,
+        "trades": 13,
+        "t": 0.5,
+        "dsr": 0.035485441143455976,
+        "hit": 0.462,
+        "max_dd": 36.32,
+        "long_net": 0.19,
+        "short_net": 35.8
+      },
+      "sealed": {
+        "net": 10.42,
+        "trades": 6,
+        "t": 1.69,
+        "dsr": NaN,
+        "hit": 0.667,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 10.42
+      },
+      "rank_train": 53
+    },
+    {
+      "id": "mom24_majors",
+      "family": "indicator",
+      "coins": "majors",
+      "builder": "mom24",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -217.32,
+        "trades": 16,
+        "t": -1.97,
+        "dsr": 7.301739155529674e-07,
+        "hit": 0.062,
+        "max_dd": 220.4,
+        "long_net": -41.91,
+        "short_net": -175.41
+      },
+      "heldout": {
+        "net": 39.03,
+        "trades": 25,
+        "t": 0.39,
+        "dsr": 0.026623362055686994,
+        "hit": 0.4,
+        "max_dd": 122.87,
+        "long_net": -96.46,
+        "short_net": 135.49
+      },
+      "outside": {
+        "net": 36.46,
+        "trades": 13,
+        "t": 0.51,
+        "dsr": 0.03592307272838169,
+        "hit": 0.538,
+        "max_dd": 36.22,
+        "long_net": -0.87,
+        "short_net": 37.32
+      },
+      "sealed": {
+        "net": -21.71,
+        "trades": 6,
+        "t": -7.51,
+        "dsr": NaN,
+        "hit": 0.0,
+        "max_dd": 12.3,
+        "long_net": -15.42,
+        "short_net": -6.29
+      },
+      "rank_train": 54
+    },
+    {
+      "id": "mom24_all",
+      "family": "indicator",
+      "coins": "all",
+      "builder": "mom24",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -228.04,
+        "trades": 29,
+        "t": -1.54,
+        "dsr": 1.6284989044490494e-06,
+        "hit": 0.414,
+        "max_dd": 266.19,
+        "long_net": -22.47,
+        "short_net": -205.56
+      },
+      "heldout": {
+        "net": 150.32,
+        "trades": 67,
+        "t": 1.24,
+        "dsr": 0.1367248421015827,
+        "hit": 0.687,
+        "max_dd": 79.48,
+        "long_net": -42.83,
+        "short_net": 193.15
+      },
+      "outside": {
+        "net": 4.15,
+        "trades": 25,
+        "t": 0.05,
+        "dsr": 0.011604109735132817,
+        "hit": 0.4,
+        "max_dd": 69.58,
+        "long_net": 3.7,
+        "short_net": 0.45
+      },
+      "sealed": {
+        "net": -19.62,
+        "trades": 15,
+        "t": -4.15,
+        "dsr": NaN,
+        "hit": 0.067,
+        "max_dd": 12.17,
+        "long_net": -5.44,
+        "short_net": -14.18
+      },
+      "rank_train": 55
+    },
+    {
+      "id": "xs_funding_top3",
+      "family": "paper_xs_carry",
+      "coins": "train_top3",
+      "builder": "xs_funding",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -270.62,
+        "trades": 7,
+        "t": -2.27,
+        "dsr": 3.9954706210210134e-10,
+        "hit": 0.0,
+        "max_dd": 276.43,
+        "long_net": -83.68,
+        "short_net": -186.95
+      },
+      "heldout": {
+        "net": 1.85,
+        "trades": 18,
+        "t": 0.02,
+        "dsr": 0.010792746147095245,
+        "hit": 0.5,
+        "max_dd": 113.02,
+        "long_net": -110.47,
+        "short_net": 112.31
+      },
+      "outside": {
+        "net": -33.53,
+        "trades": 6,
+        "t": -0.57,
+        "dsr": 0.002141579182290132,
+        "hit": 0.333,
+        "max_dd": 49.47,
+        "long_net": -31.09,
+        "short_net": -2.44
+      },
+      "sealed": {
+        "net": 13.46,
+        "trades": 3,
+        "t": 1.69,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 13.46
+      },
+      "rank_train": 56
+    }
+  ],
+  "all": [
+    {
+      "id": "genome_OR_carry",
+      "family": "hybrid",
+      "coins": "all",
+      "builder": "genome_or_carry",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "genome OR funding carry",
+      "train": {
+        "net": 430.26,
+        "trades": 40,
+        "t": 2.14,
+        "dsr": 0.9023811312180526,
+        "hit": 0.525,
+        "max_dd": 30.02,
+        "long_net": 350.35,
+        "short_net": 79.9
+      },
+      "heldout": {
+        "net": 82.9,
+        "trades": 81,
+        "t": 0.71,
+        "dsr": 0.053960603485233016,
+        "hit": 0.593,
+        "max_dd": 89.69,
+        "long_net": -88.29,
+        "short_net": 171.2
+      },
+      "outside": {
+        "net": -0.94,
+        "trades": 24,
+        "t": -0.01,
+        "dsr": 0.009864503117879675,
+        "hit": 0.417,
+        "max_dd": 70.19,
+        "long_net": 22.16,
+        "short_net": -23.09
+      },
+      "sealed": {
+        "net": -3.93,
+        "trades": 15,
+        "t": -0.57,
+        "dsr": NaN,
+        "hit": 0.467,
+        "max_dd": 5.43,
+        "long_net": 1.73,
+        "short_net": -5.66
+      },
+      "rank_train": 1
+    },
+    {
+      "id": "fade24_majors",
+      "family": "indicator",
+      "coins": "majors",
+      "builder": "fade24",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 357.27,
+        "trades": 9,
+        "t": 2.15,
+        "dsr": 0.6629956046689196,
+        "hit": 1.0,
+        "max_dd": 57.28,
+        "long_net": 316.0,
+        "short_net": 41.27
+      },
+      "heldout": {
+        "net": 85.78,
+        "trades": 30,
+        "t": 0.72,
+        "dsr": 0.054238678066206636,
+        "hit": 0.6,
+        "max_dd": 92.65,
+        "long_net": -95.83,
+        "short_net": 181.61
+      },
+      "outside": {
+        "net": -6.19,
+        "trades": 8,
+        "t": -0.09,
+        "dsr": 0.008145315436004774,
+        "hit": 0.375,
+        "max_dd": 15.16,
+        "long_net": -4.42,
+        "short_net": -1.76
+      },
+      "sealed": {
+        "net": 10.11,
+        "trades": 6,
+        "t": 1.73,
+        "dsr": NaN,
+        "hit": 0.5,
+        "max_dd": 0.0,
+        "long_net": -2.85,
+        "short_net": 12.97
+      },
+      "rank_train": 2
+    },
+    {
+      "id": "fg_OR_xs",
+      "family": "hybrid",
+      "coins": "all",
+      "builder": "fg_or_xs",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "funding_gate OR XS carry",
+      "train": {
+        "net": 302.51,
+        "trades": 33,
+        "t": 1.72,
+        "dsr": 0.5593911168623817,
+        "hit": 0.394,
+        "max_dd": 70.08,
+        "long_net": 265.76,
+        "short_net": 36.75
+      },
+      "heldout": {
+        "net": -98.51,
+        "trades": 67,
+        "t": -0.84,
+        "dsr": 0.0006920140211554293,
+        "hit": 0.493,
+        "max_dd": 105.28,
+        "long_net": -165.0,
+        "short_net": 66.48
+      },
+      "outside": {
+        "net": -102.51,
+        "trades": 17,
+        "t": -1.19,
+        "dsr": 0.00028101143753622715,
+        "hit": 0.471,
+        "max_dd": 110.69,
+        "long_net": -24.13,
+        "short_net": -78.37
+      },
+      "sealed": {
+        "net": -2.68,
+        "trades": 14,
+        "t": -0.47,
+        "dsr": NaN,
+        "hit": 0.5,
+        "max_dd": 4.18,
+        "long_net": 1.73,
+        "short_net": -4.41
+      },
+      "rank_train": 3
+    },
+    {
+      "id": "funding_carry_all",
+      "family": "paper_carry",
+      "coins": "all",
+      "builder": "funding_carry",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 290.85,
+        "trades": 35,
+        "t": 1.78,
+        "dsr": 0.834354340739045,
+        "hit": 0.429,
+        "max_dd": 29.95,
+        "long_net": 256.69,
+        "short_net": 34.16
+      },
+      "heldout": {
+        "net": 82.9,
+        "trades": 81,
+        "t": 0.71,
+        "dsr": 0.053960603485233016,
+        "hit": 0.593,
+        "max_dd": 89.69,
+        "long_net": -88.29,
+        "short_net": 171.2
+      },
+      "outside": {
+        "net": -0.94,
+        "trades": 24,
+        "t": -0.01,
+        "dsr": 0.009864503117879675,
+        "hit": 0.417,
+        "max_dd": 70.19,
+        "long_net": 22.16,
+        "short_net": -23.09
+      },
+      "sealed": {
+        "net": -3.93,
+        "trades": 15,
+        "t": -0.57,
+        "dsr": NaN,
+        "hit": 0.467,
+        "max_dd": 5.43,
+        "long_net": 1.73,
+        "short_net": -5.66
+      },
+      "rank_train": 4
+    },
+    {
+      "id": "channel_rsi_all",
+      "family": "indicator",
+      "coins": "all",
+      "builder": "channel_rsi",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 267.0,
+        "trades": 30,
+        "t": 1.72,
+        "dsr": 0.31332999916526394,
+        "hit": 0.467,
+        "max_dd": 65.79,
+        "long_net": 230.79,
+        "short_net": 36.21
+      },
+      "heldout": {
+        "net": -57.77,
+        "trades": 38,
+        "t": -0.57,
+        "dsr": 0.0019378921213747402,
+        "hit": 0.211,
+        "max_dd": 71.98,
+        "long_net": -111.57,
+        "short_net": 53.8
+      },
+      "outside": {
+        "net": 35.43,
+        "trades": 15,
+        "t": 0.4,
+        "dsr": 0.025360485076301342,
+        "hit": 0.333,
+        "max_dd": 26.83,
+        "long_net": 46.91,
+        "short_net": -11.48
+      },
+      "sealed": {
+        "net": -14.17,
+        "trades": 13,
+        "t": -0.95,
+        "dsr": NaN,
+        "hit": 0.231,
+        "max_dd": 14.57,
+        "long_net": -13.92,
+        "short_net": -0.25
+      },
+      "rank_train": 5
+    },
+    {
+      "id": "channel_rsi_majors",
+      "family": "indicator",
+      "coins": "majors",
+      "builder": "channel_rsi",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 259.98,
+        "trades": 12,
+        "t": 1.79,
+        "dsr": 0.49702867142485013,
+        "hit": 0.833,
+        "max_dd": 41.55,
+        "long_net": 191.95,
+        "short_net": 68.03
+      },
+      "heldout": {
+        "net": -100.18,
+        "trades": 23,
+        "t": -0.93,
+        "dsr": 0.0005647700390780663,
+        "hit": 0.217,
+        "max_dd": 200.81,
+        "long_net": -182.19,
+        "short_net": 82.01
+      },
+      "outside": {
+        "net": -2.5,
+        "trades": 9,
+        "t": -0.03,
+        "dsr": 0.00933773936018939,
+        "hit": 0.222,
+        "max_dd": 15.16,
+        "long_net": 3.96,
+        "short_net": -6.46
+      },
+      "sealed": {
+        "net": 10.27,
+        "trades": 6,
+        "t": 1.71,
+        "dsr": NaN,
+        "hit": 0.5,
+        "max_dd": 0.0,
+        "long_net": -2.69,
+        "short_net": 12.97
+      },
+      "rank_train": 6
+    },
+    {
+      "id": "genome_maxhold48",
+      "family": "hybrid",
+      "coins": "all",
+      "builder": "genome",
+      "cool": 24,
+      "maxhold": 48,
+      "note": "tight time stop",
+      "train": {
+        "net": 203.69,
+        "trades": 71,
+        "t": 0.91,
+        "dsr": 0.09756386386386395,
+        "hit": 0.423,
+        "max_dd": 146.43,
+        "long_net": 205.28,
+        "short_net": -1.59
+      },
+      "heldout": {
+        "net": 506.15,
+        "trades": 136,
+        "t": 2.63,
+        "dsr": 0.8287631333707557,
+        "hit": 0.684,
+        "max_dd": 42.02,
+        "long_net": 38.72,
+        "short_net": 467.43
+      },
+      "outside": {
+        "net": 34.48,
+        "trades": 32,
+        "t": 0.47,
+        "dsr": 0.03172291250930026,
+        "hit": 0.469,
+        "max_dd": 52.52,
+        "long_net": 32.45,
+        "short_net": 2.03
+      },
+      "sealed": {
+        "net": 0.22,
+        "trades": 10,
+        "t": 0.05,
+        "dsr": NaN,
+        "hit": 0.5,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 0.22
+      },
+      "rank_train": 7
+    },
+    {
+      "id": "prem_fade_top3",
+      "family": "indicator",
+      "coins": "train_top3",
+      "builder": "prem_fade",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 174.74,
+        "trades": 8,
+        "t": 0.74,
+        "dsr": 0.059618232080845324,
+        "hit": 0.375,
+        "max_dd": 133.62,
+        "long_net": 189.26,
+        "short_net": -14.53
+      },
+      "heldout": {
+        "net": -217.73,
+        "trades": 15,
+        "t": -1.78,
+        "dsr": 4.092240434461214e-06,
+        "hit": 0.133,
+        "max_dd": 220.43,
+        "long_net": -138.33,
+        "short_net": -79.4
+      },
+      "outside": {
+        "net": -126.31,
+        "trades": 9,
+        "t": -1.54,
+        "dsr": 4.0200917987009976e-05,
+        "hit": 0.222,
+        "max_dd": 81.13,
+        "long_net": -71.88,
+        "short_net": -54.43
+      },
+      "sealed": {
+        "net": 8.22,
+        "trades": 3,
+        "t": 1.0,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 8.22
+      },
+      "rank_train": 8
+    },
+    {
+      "id": "vol_z_boll_all",
+      "family": "indicator",
+      "coins": "all",
+      "builder": "vol_z_boll",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 158.93,
+        "trades": 32,
+        "t": 1.58,
+        "dsr": 0.30300772153023253,
+        "hit": 0.531,
+        "max_dd": 44.33,
+        "long_net": 44.85,
+        "short_net": 114.08
+      },
+      "heldout": {
+        "net": 144.43,
+        "trades": 59,
+        "t": 1.05,
+        "dsr": 0.11835849186497677,
+        "hit": 0.407,
+        "max_dd": 114.95,
+        "long_net": -59.91,
+        "short_net": 204.34
+      },
+      "outside": {
+        "net": 85.72,
+        "trades": 14,
+        "t": 0.74,
+        "dsr": 0.057741342015730834,
+        "hit": 0.5,
+        "max_dd": 84.84,
+        "long_net": 85.33,
+        "short_net": 0.4
+      },
+      "sealed": {
+        "net": 10.05,
+        "trades": 13,
+        "t": 0.28,
+        "dsr": NaN,
+        "hit": 0.077,
+        "max_dd": 12.65,
+        "long_net": -11.9,
+        "short_net": 21.95
+      },
+      "rank_train": 9
+    },
+    {
+      "id": "vol_z_boll_majors",
+      "family": "indicator",
+      "coins": "majors",
+      "builder": "vol_z_boll",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 156.21,
+        "trades": 14,
+        "t": 1.59,
+        "dsr": 0.3244763243435536,
+        "hit": 0.643,
+        "max_dd": 36.8,
+        "long_net": 97.6,
+        "short_net": 58.61
+      },
+      "heldout": {
+        "net": -80.98,
+        "trades": 26,
+        "t": -0.84,
+        "dsr": 0.0006823567289220289,
+        "hit": 0.269,
+        "max_dd": 139.26,
+        "long_net": -141.34,
+        "short_net": 60.36
+      },
+      "outside": {
+        "net": 61.85,
+        "trades": 12,
+        "t": 0.91,
+        "dsr": 0.0908957311274386,
+        "hit": 0.75,
+        "max_dd": 30.47,
+        "long_net": 15.98,
+        "short_net": 45.86
+      },
+      "sealed": {
+        "net": -22.57,
+        "trades": 6,
+        "t": -11.33,
+        "dsr": NaN,
+        "hit": 0.0,
+        "max_dd": 12.28,
+        "long_net": -22.57,
+        "short_net": 0.0
+      },
+      "rank_train": 10
+    },
+    {
+      "id": "s55_all",
+      "family": "bench",
+      "coins": "all",
+      "builder": "genome",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "frozen S55",
+      "train": {
+        "net": 123.59,
+        "trades": 27,
+        "t": 0.89,
+        "dsr": 0.09709869612155869,
+        "hit": 0.481,
+        "max_dd": 77.37,
+        "long_net": 87.73,
+        "short_net": 35.86
+      },
+      "heldout": {
+        "net": 325.95,
+        "trades": 63,
+        "t": 2.01,
+        "dsr": 0.4065263842391277,
+        "hit": 0.825,
+        "max_dd": 69.69,
+        "long_net": -3.68,
+        "short_net": 329.63
+      },
+      "outside": {
+        "net": 74.82,
+        "trades": 22,
+        "t": 1.22,
+        "dsr": 0.17967096047182363,
+        "hit": 0.5,
+        "max_dd": 14.85,
+        "long_net": 29.2,
+        "short_net": 45.62
+      },
+      "sealed": {
+        "net": 0.22,
+        "trades": 10,
+        "t": 0.05,
+        "dsr": NaN,
+        "hit": 0.5,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 0.22
+      },
+      "rank_train": 11
+    },
+    {
+      "id": "prem_fade_majors",
+      "family": "indicator",
+      "coins": "majors",
+      "builder": "prem_fade",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 104.06,
+        "trades": 11,
+        "t": 0.61,
+        "dsr": 0.045639042245821604,
+        "hit": 0.636,
+        "max_dd": 172.31,
+        "long_net": 194.91,
+        "short_net": -90.85
+      },
+      "heldout": {
+        "net": -142.62,
+        "trades": 25,
+        "t": -1.25,
+        "dsr": 0.00015740348192283538,
+        "hit": 0.32,
+        "max_dd": 241.67,
+        "long_net": -223.29,
+        "short_net": 80.67
+      },
+      "outside": {
+        "net": -6.19,
+        "trades": 8,
+        "t": -0.09,
+        "dsr": 0.008144246120663667,
+        "hit": 0.375,
+        "max_dd": 15.16,
+        "long_net": -4.42,
+        "short_net": -1.78
+      },
+      "sealed": {
+        "net": 10.11,
+        "trades": 6,
+        "t": 1.73,
+        "dsr": NaN,
+        "hit": 0.5,
+        "max_dd": 0.0,
+        "long_net": -1.44,
+        "short_net": 11.56
+      },
+      "rank_train": 12
+    },
+    {
+      "id": "s55_train_top3",
+      "family": "coin_limit",
+      "coins": "train_top3",
+      "builder": "genome",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 55.23,
+        "trades": 9,
+        "t": 0.36,
+        "dsr": 0.025728382508755754,
+        "hit": 0.556,
+        "max_dd": 130.74,
+        "long_net": 81.36,
+        "short_net": -26.13
+      },
+      "heldout": {
+        "net": 116.87,
+        "trades": 22,
+        "t": 0.76,
+        "dsr": 0.048717829986453576,
+        "hit": 0.818,
+        "max_dd": 126.7,
+        "long_net": -1.72,
+        "short_net": 118.58
+      },
+      "outside": {
+        "net": -60.97,
+        "trades": 8,
+        "t": -0.86,
+        "dsr": 0.000864616874852342,
+        "hit": 0.375,
+        "max_dd": 62.47,
+        "long_net": -16.45,
+        "short_net": -44.52
+      },
+      "sealed": {
+        "net": 8.22,
+        "trades": 3,
+        "t": 1.0,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 8.22
+      },
+      "rank_train": 13
+    },
+    {
+      "id": "channel_rsi_top3",
+      "family": "indicator",
+      "coins": "train_top3",
+      "builder": "channel_rsi",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 45.43,
+        "trades": 12,
+        "t": 0.33,
+        "dsr": 0.022749934928422144,
+        "hit": 0.583,
+        "max_dd": 121.02,
+        "long_net": 73.26,
+        "short_net": -27.84
+      },
+      "heldout": {
+        "net": 18.48,
+        "trades": 18,
+        "t": 0.18,
+        "dsr": 0.0162545647257904,
+        "hit": 0.5,
+        "max_dd": 90.29,
+        "long_net": -116.82,
+        "short_net": 135.3
+      },
+      "outside": {
+        "net": -107.94,
+        "trades": 9,
+        "t": -1.27,
+        "dsr": 0.00014433053530443773,
+        "hit": 0.222,
+        "max_dd": 54.74,
+        "long_net": -61.69,
+        "short_net": -46.25
+      },
+      "sealed": {
+        "net": 8.22,
+        "trades": 3,
+        "t": 1.0,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 8.22
+      },
+      "rank_train": 14
+    },
+    {
+      "id": "s55_train_top5",
+      "family": "coin_limit",
+      "coins": "train_top5",
+      "builder": "genome",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 29.62,
+        "trades": 16,
+        "t": 0.18,
+        "dsr": 0.016051104738648236,
+        "hit": 0.438,
+        "max_dd": 165.79,
+        "long_net": 81.36,
+        "short_net": -51.74
+      },
+      "heldout": {
+        "net": 172.23,
+        "trades": 36,
+        "t": 1.12,
+        "dsr": 0.0920209784889498,
+        "hit": 0.889,
+        "max_dd": 170.15,
+        "long_net": -0.46,
+        "short_net": 172.69
+      },
+      "outside": {
+        "net": 12.91,
+        "trades": 11,
+        "t": 0.14,
+        "dsr": 0.014407851382255477,
+        "hit": 0.455,
+        "max_dd": 53.91,
+        "long_net": 0.52,
+        "short_net": 12.39
+      },
+      "sealed": {
+        "net": 9.7,
+        "trades": 5,
+        "t": 1.96,
+        "dsr": NaN,
+        "hit": 0.8,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 9.7
+      },
+      "rank_train": 15
+    },
+    {
+      "id": "prem_fade_all",
+      "family": "indicator",
+      "coins": "all",
+      "builder": "prem_fade",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 29.1,
+        "trades": 27,
+        "t": 0.26,
+        "dsr": 0.019944096641362596,
+        "hit": 0.296,
+        "max_dd": 108.48,
+        "long_net": 6.33,
+        "short_net": 22.77
+      },
+      "heldout": {
+        "net": -50.44,
+        "trades": 66,
+        "t": -0.53,
+        "dsr": 0.0021974527736715044,
+        "hit": 0.242,
+        "max_dd": 75.59,
+        "long_net": -141.13,
+        "short_net": 90.69
+      },
+      "outside": {
+        "net": -4.09,
+        "trades": 18,
+        "t": -0.05,
+        "dsr": 0.008916476078347613,
+        "hit": 0.167,
+        "max_dd": 22.38,
+        "long_net": 10.67,
+        "short_net": -14.75
+      },
+      "sealed": {
+        "net": -3.92,
+        "trades": 15,
+        "t": -0.56,
+        "dsr": NaN,
+        "hit": 0.533,
+        "max_dd": 5.43,
+        "long_net": -4.02,
+        "short_net": 0.11
+      },
+      "rank_train": 16
+    },
+    {
+      "id": "s55_btc_eth",
+      "family": "coin_limit",
+      "coins": "btc_eth",
+      "builder": "genome",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "heldout": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "outside": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "sealed": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "rank_train": 17
+    },
+    {
+      "id": "fg_btc_eth",
+      "family": "coin_limit",
+      "coins": "btc_eth",
+      "builder": "funding_gate",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "heldout": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "outside": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "sealed": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "rank_train": 18
+    },
+    {
+      "id": "fg_short_btc_eth",
+      "family": "coin_limit",
+      "coins": "btc_eth",
+      "builder": "funding_gate_short",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "heldout": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "outside": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "sealed": {
+        "net": 0.0,
+        "trades": 0,
+        "t": null,
+        "dsr": NaN,
+        "hit": null,
+        "max_dd": 0.0,
+        "long_net": null,
+        "short_net": null
+      },
+      "rank_train": 19
+    },
+    {
+      "id": "fg_train_top3",
+      "family": "coin_limit",
+      "coins": "train_top3",
+      "builder": "funding_gate",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -24.3,
+        "trades": 10,
+        "t": -0.36,
+        "dsr": 0.0036599292126372474,
+        "hit": 0.5,
+        "max_dd": 75.71,
+        "long_net": 0.0,
+        "short_net": -24.3
+      },
+      "heldout": {
+        "net": -33.56,
+        "trades": 17,
+        "t": -0.22,
+        "dsr": 0.00553133239025505,
+        "hit": 0.765,
+        "max_dd": 189.47,
+        "long_net": 0.0,
+        "short_net": -33.56
+      },
+      "outside": {
+        "net": -11.25,
+        "trades": 5,
+        "t": -0.17,
+        "dsr": 0.006542892621920426,
+        "hit": 0.6,
+        "max_dd": 39.67,
+        "long_net": 0.0,
+        "short_net": -11.25
+      },
+      "sealed": {
+        "net": 8.22,
+        "trades": 3,
+        "t": 1.0,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 8.22
+      },
+      "rank_train": 20
+    },
+    {
+      "id": "fg_short_train_top3",
+      "family": "coin_limit",
+      "coins": "train_top3",
+      "builder": "funding_gate_short",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -24.3,
+        "trades": 10,
+        "t": -0.36,
+        "dsr": 0.0036599292126372474,
+        "hit": 0.5,
+        "max_dd": 75.71,
+        "long_net": 0.0,
+        "short_net": -24.3
+      },
+      "heldout": {
+        "net": -33.56,
+        "trades": 17,
+        "t": -0.22,
+        "dsr": 0.00553133239025505,
+        "hit": 0.765,
+        "max_dd": 189.47,
+        "long_net": 0.0,
+        "short_net": -33.56
+      },
+      "outside": {
+        "net": -11.25,
+        "trades": 5,
+        "t": -0.17,
+        "dsr": 0.006542892621920426,
+        "hit": 0.6,
+        "max_dd": 39.67,
+        "long_net": 0.0,
+        "short_net": -11.25
+      },
+      "sealed": {
+        "net": 8.22,
+        "trades": 3,
+        "t": 1.0,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 8.22
+      },
+      "rank_train": 21
+    },
+    {
+      "id": "fg_voltarget_top3",
+      "family": "hybrid",
+      "coins": "train_top3",
+      "builder": "fg_voltarget",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -24.3,
+        "trades": 10,
+        "t": -0.36,
+        "dsr": 0.0036599292126372474,
+        "hit": 0.5,
+        "max_dd": 75.71,
+        "long_net": 0.0,
+        "short_net": -24.3
+      },
+      "heldout": {
+        "net": -33.56,
+        "trades": 17,
+        "t": -0.22,
+        "dsr": 0.00553133239025505,
+        "hit": 0.765,
+        "max_dd": 189.47,
+        "long_net": 0.0,
+        "short_net": -33.56
+      },
+      "outside": {
+        "net": -11.25,
+        "trades": 5,
+        "t": -0.17,
+        "dsr": 0.006542892621920426,
+        "hit": 0.6,
+        "max_dd": 39.67,
+        "long_net": 0.0,
+        "short_net": -11.25
+      },
+      "sealed": {
+        "net": 8.22,
+        "trades": 3,
+        "t": 1.0,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 8.22
+      },
+      "rank_train": 22
+    },
+    {
+      "id": "funding_carry_top3",
+      "family": "paper_carry",
+      "coins": "train_top3",
+      "builder": "funding_carry",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -33.53,
+        "trades": 12,
+        "t": -0.45,
+        "dsr": 0.002755804314143462,
+        "hit": 0.333,
+        "max_dd": 71.97,
+        "long_net": -0.05,
+        "short_net": -33.48
+      },
+      "heldout": {
+        "net": 11.35,
+        "trades": 20,
+        "t": 0.09,
+        "dsr": 0.012924475270512326,
+        "hit": 0.7,
+        "max_dd": 91.41,
+        "long_net": -36.77,
+        "short_net": 48.12
+      },
+      "outside": {
+        "net": -38.0,
+        "trades": 9,
+        "t": -0.51,
+        "dsr": 0.002418201808654541,
+        "hit": 0.222,
+        "max_dd": 63.92,
+        "long_net": -0.32,
+        "short_net": -37.68
+      },
+      "sealed": {
+        "net": 8.22,
+        "trades": 3,
+        "t": 1.0,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 8.22
+      },
+      "rank_train": 23
+    },
+    {
+      "id": "mom24_top3",
+      "family": "indicator",
+      "coins": "train_top3",
+      "builder": "mom24",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -36.67,
+        "trades": 11,
+        "t": -0.39,
+        "dsr": 0.003401547937338656,
+        "hit": 0.455,
+        "max_dd": 117.56,
+        "long_net": 0.02,
+        "short_net": -36.69
+      },
+      "heldout": {
+        "net": -159.19,
+        "trades": 18,
+        "t": -1.0,
+        "dsr": 0.0002079944018840707,
+        "hit": 0.611,
+        "max_dd": 230.9,
+        "long_net": -98.56,
+        "short_net": -60.63
+      },
+      "outside": {
+        "net": 80.07,
+        "trades": 9,
+        "t": 1.15,
+        "dsr": 0.11456383426439759,
+        "hit": 0.667,
+        "max_dd": 29.77,
+        "long_net": 56.16,
+        "short_net": 23.92
+      },
+      "sealed": {
+        "net": -10.69,
+        "trades": 3,
+        "t": -1.0,
+        "dsr": NaN,
+        "hit": 0.0,
+        "max_dd": 0.02,
+        "long_net": -10.69,
+        "short_net": 0.0
+      },
+      "rank_train": 24
+    },
+    {
+      "id": "fg_liq5",
+      "family": "coin_limit",
+      "coins": "liq5",
+      "builder": "funding_gate",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -43.29,
+        "trades": 13,
+        "t": -0.42,
+        "dsr": 0.0030655558787963666,
+        "hit": 0.308,
+        "max_dd": 103.03,
+        "long_net": 0.0,
+        "short_net": -43.29
+      },
+      "heldout": {
+        "net": 189.1,
+        "trades": 20,
+        "t": 1.28,
+        "dsr": 0.11448404393286554,
+        "hit": 0.85,
+        "max_dd": 109.52,
+        "long_net": 4.93,
+        "short_net": 184.17
+      },
+      "outside": {
+        "net": 14.05,
+        "trades": 5,
+        "t": 0.11,
+        "dsr": 0.013239226258468795,
+        "hit": 0.6,
+        "max_dd": 122.1,
+        "long_net": 59.38,
+        "short_net": -45.33
+      },
+      "sealed": {
+        "net": 8.12,
+        "trades": 2,
+        "t": 1.0,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 8.12
+      },
+      "rank_train": 25
+    },
+    {
+      "id": "fg_short_liq5",
+      "family": "coin_limit",
+      "coins": "liq5",
+      "builder": "funding_gate_short",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -43.29,
+        "trades": 13,
+        "t": -0.42,
+        "dsr": 0.0030655558787963666,
+        "hit": 0.308,
+        "max_dd": 103.03,
+        "long_net": 0.0,
+        "short_net": -43.29
+      },
+      "heldout": {
+        "net": 237.19,
+        "trades": 20,
+        "t": 1.39,
+        "dsr": 0.15176652249016898,
+        "hit": 0.9,
+        "max_dd": 109.52,
+        "long_net": 0.0,
+        "short_net": 237.19
+      },
+      "outside": {
+        "net": -35.57,
+        "trades": 4,
+        "t": -0.26,
+        "dsr": 0.005042322535483534,
+        "hit": 0.75,
+        "max_dd": 122.1,
+        "long_net": 0.0,
+        "short_net": -35.57
+      },
+      "sealed": {
+        "net": 8.12,
+        "trades": 2,
+        "t": 1.0,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 8.12
+      },
+      "rank_train": 26
+    },
+    {
+      "id": "fg_majors",
+      "family": "coin_limit",
+      "coins": "majors",
+      "builder": "funding_gate",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -43.43,
+        "trades": 12,
+        "t": -0.5,
+        "dsr": 0.0023711428963015813,
+        "hit": 0.25,
+        "max_dd": 83.94,
+        "long_net": 0.0,
+        "short_net": -43.43
+      },
+      "heldout": {
+        "net": 342.33,
+        "trades": 32,
+        "t": 2.95,
+        "dsr": 0.7503694634088253,
+        "hit": 0.875,
+        "max_dd": 33.7,
+        "long_net": 0.0,
+        "short_net": 342.33
+      },
+      "outside": {
+        "net": 80.41,
+        "trades": 6,
+        "t": 1.66,
+        "dsr": 0.18513658766136487,
+        "hit": 0.333,
+        "max_dd": 17.92,
+        "long_net": 57.26,
+        "short_net": 23.15
+      },
+      "sealed": {
+        "net": 11.56,
+        "trades": 4,
+        "t": 2.42,
+        "dsr": NaN,
+        "hit": 0.75,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 11.56
+      },
+      "rank_train": 27
+    },
+    {
+      "id": "fg_short_majors",
+      "family": "coin_limit",
+      "coins": "majors",
+      "builder": "funding_gate_short",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -43.43,
+        "trades": 12,
+        "t": -0.5,
+        "dsr": 0.0023711428963015813,
+        "hit": 0.25,
+        "max_dd": 83.94,
+        "long_net": 0.0,
+        "short_net": -43.43
+      },
+      "heldout": {
+        "net": 342.33,
+        "trades": 32,
+        "t": 2.95,
+        "dsr": 0.7503694634088253,
+        "hit": 0.875,
+        "max_dd": 33.7,
+        "long_net": 0.0,
+        "short_net": 342.33
+      },
+      "outside": {
+        "net": -12.19,
+        "trades": 10,
+        "t": -0.25,
+        "dsr": 0.005369803605300039,
+        "hit": 0.1,
+        "max_dd": 41.53,
+        "long_net": 0.0,
+        "short_net": -12.19
+      },
+      "sealed": {
+        "net": 11.56,
+        "trades": 4,
+        "t": 2.42,
+        "dsr": NaN,
+        "hit": 0.75,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 11.56
+      },
+      "rank_train": 28
+    },
+    {
+      "id": "xs_funding_all",
+      "family": "paper_xs_carry",
+      "coins": "all",
+      "builder": "xs_funding",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -45.01,
+        "trades": 15,
+        "t": -0.22,
+        "dsr": 0.0054513624386807735,
+        "hit": 0.533,
+        "max_dd": 236.92,
+        "long_net": 84.35,
+        "short_net": -129.36
+      },
+      "heldout": {
+        "net": -110.53,
+        "trades": 63,
+        "t": -1.08,
+        "dsr": 0.0002162274214416171,
+        "hit": 0.333,
+        "max_dd": 160.63,
+        "long_net": -161.57,
+        "short_net": 51.03
+      },
+      "outside": {
+        "net": -3.06,
+        "trades": 15,
+        "t": -0.05,
+        "dsr": 0.009067054900041616,
+        "hit": 0.467,
+        "max_dd": 67.46,
+        "long_net": -0.96,
+        "short_net": -2.1
+      },
+      "sealed": {
+        "net": -14.92,
+        "trades": 12,
+        "t": -1.35,
+        "dsr": NaN,
+        "hit": 0.333,
+        "max_dd": 1.92,
+        "long_net": -11.28,
+        "short_net": -3.64
+      },
+      "rank_train": 29
+    },
+    {
+      "id": "s55_majors",
+      "family": "coin_limit",
+      "coins": "majors",
+      "builder": "genome",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -45.73,
+        "trades": 11,
+        "t": -0.52,
+        "dsr": 0.0021814682980914046,
+        "hit": 0.273,
+        "max_dd": 83.94,
+        "long_net": 0.0,
+        "short_net": -45.73
+      },
+      "heldout": {
+        "net": 200.67,
+        "trades": 27,
+        "t": 1.73,
+        "dsr": 0.2675492371860525,
+        "hit": 0.852,
+        "max_dd": 51.04,
+        "long_net": -34.76,
+        "short_net": 235.43
+      },
+      "outside": {
+        "net": 76.35,
+        "trades": 9,
+        "t": 1.08,
+        "dsr": 0.12001953154773282,
+        "hit": 0.444,
+        "max_dd": 25.56,
+        "long_net": 37.66,
+        "short_net": 38.69
+      },
+      "sealed": {
+        "net": 11.53,
+        "trades": 5,
+        "t": 2.43,
+        "dsr": NaN,
+        "hit": 0.6,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 11.53
+      },
+      "rank_train": 30
+    },
+    {
+      "id": "s55_voltarget_majors",
+      "family": "hybrid",
+      "coins": "majors",
+      "builder": "genome_voltarget",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -45.73,
+        "trades": 11,
+        "t": -0.52,
+        "dsr": 0.0021814682980914046,
+        "hit": 0.273,
+        "max_dd": 83.94,
+        "long_net": 0.0,
+        "short_net": -45.73
+      },
+      "heldout": {
+        "net": 200.67,
+        "trades": 27,
+        "t": 1.73,
+        "dsr": 0.2675492371860525,
+        "hit": 0.852,
+        "max_dd": 51.04,
+        "long_net": -34.76,
+        "short_net": 235.43
+      },
+      "outside": {
+        "net": 76.35,
+        "trades": 9,
+        "t": 1.08,
+        "dsr": 0.12001953154773282,
+        "hit": 0.444,
+        "max_dd": 25.56,
+        "long_net": 37.66,
+        "short_net": 38.69
+      },
+      "sealed": {
+        "net": 11.53,
+        "trades": 5,
+        "t": 2.43,
+        "dsr": NaN,
+        "hit": 0.6,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 11.53
+      },
+      "rank_train": 31
+    },
+    {
+      "id": "funding_z_fade_majors",
+      "family": "paper_carry",
+      "coins": "majors",
+      "builder": "funding_z_fade",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -51.88,
+        "trades": 14,
+        "t": -0.55,
+        "dsr": 0.0019521744102408145,
+        "hit": 0.5,
+        "max_dd": 114.02,
+        "long_net": 7.01,
+        "short_net": -58.89
+      },
+      "heldout": {
+        "net": -30.74,
+        "trades": 25,
+        "t": -0.33,
+        "dsr": 0.004055745465429528,
+        "hit": 0.32,
+        "max_dd": 107.08,
+        "long_net": -121.46,
+        "short_net": 90.72
+      },
+      "outside": {
+        "net": 37.82,
+        "trades": 11,
+        "t": 0.76,
+        "dsr": 0.05586693870624504,
+        "hit": 0.455,
+        "max_dd": 22.15,
+        "long_net": 20.32,
+        "short_net": 17.5
+      },
+      "sealed": {
+        "net": 10.42,
+        "trades": 6,
+        "t": 1.69,
+        "dsr": NaN,
+        "hit": 0.667,
+        "max_dd": 0.0,
+        "long_net": -1.41,
+        "short_net": 11.83
+      },
+      "rank_train": 32
+    },
+    {
+      "id": "fg_cool12_top3",
+      "family": "hybrid",
+      "coins": "train_top3",
+      "builder": "funding_gate",
+      "cool": 12,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -59.13,
+        "trades": 10,
+        "t": -0.81,
+        "dsr": 0.0007918084797813307,
+        "hit": 0.4,
+        "max_dd": 94.63,
+        "long_net": 0.0,
+        "short_net": -59.13
+      },
+      "heldout": {
+        "net": 8.25,
+        "trades": 20,
+        "t": 0.05,
+        "dsr": 0.01171051807128548,
+        "hit": 0.8,
+        "max_dd": 174.02,
+        "long_net": 0.0,
+        "short_net": 8.25
+      },
+      "outside": {
+        "net": 39.4,
+        "trades": 6,
+        "t": 0.48,
+        "dsr": 0.03346518002581089,
+        "hit": 0.5,
+        "max_dd": 31.46,
+        "long_net": -5.67,
+        "short_net": 45.06
+      },
+      "sealed": {
+        "net": 14.71,
+        "trades": 4,
+        "t": 8.67,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 14.71
+      },
+      "rank_train": 33
+    },
+    {
+      "id": "s55_liq5",
+      "family": "coin_limit",
+      "coins": "liq5",
+      "builder": "genome",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -62.37,
+        "trades": 14,
+        "t": -0.65,
+        "dsr": 0.0013617049401782322,
+        "hit": 0.357,
+        "max_dd": 117.46,
+        "long_net": 0.0,
+        "short_net": -62.37
+      },
+      "heldout": {
+        "net": 249.08,
+        "trades": 22,
+        "t": 1.15,
+        "dsr": 0.11748321597730876,
+        "hit": 0.773,
+        "max_dd": 125.43,
+        "long_net": 17.83,
+        "short_net": 231.26
+      },
+      "outside": {
+        "net": 14.05,
+        "trades": 5,
+        "t": 0.11,
+        "dsr": 0.013239226258468795,
+        "hit": 0.6,
+        "max_dd": 122.1,
+        "long_net": 59.38,
+        "short_net": -45.33
+      },
+      "sealed": {
+        "net": 8.12,
+        "trades": 2,
+        "t": 1.0,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 8.12
+      },
+      "rank_train": 34
+    },
+    {
+      "id": "funding_z_fade_all",
+      "family": "paper_carry",
+      "coins": "all",
+      "builder": "funding_z_fade",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -63.65,
+        "trades": 16,
+        "t": -0.41,
+        "dsr": 0.0030730697162716925,
+        "hit": 0.438,
+        "max_dd": 227.23,
+        "long_net": 23.61,
+        "short_net": -87.26
+      },
+      "heldout": {
+        "net": -65.23,
+        "trades": 53,
+        "t": -0.64,
+        "dsr": 0.0014986309340203618,
+        "hit": 0.358,
+        "max_dd": 113.32,
+        "long_net": -139.8,
+        "short_net": 74.56
+      },
+      "outside": {
+        "net": 54.81,
+        "trades": 23,
+        "t": 0.8,
+        "dsr": 0.056866636548416394,
+        "hit": 0.478,
+        "max_dd": 34.03,
+        "long_net": 35.2,
+        "short_net": 19.61
+      },
+      "sealed": {
+        "net": 8.15,
+        "trades": 12,
+        "t": 1.01,
+        "dsr": NaN,
+        "hit": 0.417,
+        "max_dd": 0.0,
+        "long_net": -1.49,
+        "short_net": 9.64
+      },
+      "rank_train": 35
+    },
+    {
+      "id": "fade_AND_fg",
+      "family": "hybrid",
+      "coins": "majors",
+      "builder": "fade_and_fg",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -64.85,
+        "trades": 8,
+        "t": -0.78,
+        "dsr": 0.0008731662453447808,
+        "hit": 0.125,
+        "max_dd": 86.54,
+        "long_net": 2.95,
+        "short_net": -67.81
+      },
+      "heldout": {
+        "net": 266.34,
+        "trades": 22,
+        "t": 2.18,
+        "dsr": 0.603315184625785,
+        "hit": 0.864,
+        "max_dd": 32.73,
+        "long_net": 9.21,
+        "short_net": 257.13
+      },
+      "outside": {
+        "net": 51.81,
+        "trades": 6,
+        "t": 1.25,
+        "dsr": 0.11245211419174783,
+        "hit": 0.167,
+        "max_dd": 17.01,
+        "long_net": 54.33,
+        "short_net": -2.53
+      },
+      "sealed": {
+        "net": 12.97,
+        "trades": 3,
+        "t": 3.86,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 12.97
+      },
+      "rank_train": 36
+    },
+    {
+      "id": "funding_z_fade_top3",
+      "family": "paper_carry",
+      "coins": "train_top3",
+      "builder": "funding_z_fade",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -71.0,
+        "trades": 10,
+        "t": -0.5,
+        "dsr": 0.00230820223155187,
+        "hit": 0.2,
+        "max_dd": 191.08,
+        "long_net": -2.07,
+        "short_net": -68.93
+      },
+      "heldout": {
+        "net": 65.8,
+        "trades": 21,
+        "t": 0.57,
+        "dsr": 0.038767552996917476,
+        "hit": 0.571,
+        "max_dd": 60.97,
+        "long_net": -76.89,
+        "short_net": 142.69
+      },
+      "outside": {
+        "net": -107.83,
+        "trades": 9,
+        "t": -1.25,
+        "dsr": 0.00016902871222163052,
+        "hit": 0.111,
+        "max_dd": 56.58,
+        "long_net": -59.22,
+        "short_net": -48.61
+      },
+      "sealed": {
+        "net": 8.22,
+        "trades": 3,
+        "t": 1.0,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 8.22
+      },
+      "rank_train": 37
+    },
+    {
+      "id": "fade24_top3",
+      "family": "indicator",
+      "coins": "train_top3",
+      "builder": "fade24",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -74.84,
+        "trades": 11,
+        "t": -0.76,
+        "dsr": 0.0008818991344664018,
+        "hit": 0.636,
+        "max_dd": 141.06,
+        "long_net": -57.53,
+        "short_net": -17.31
+      },
+      "heldout": {
+        "net": 57.6,
+        "trades": 17,
+        "t": 0.33,
+        "dsr": 0.023830205271340166,
+        "hit": 0.294,
+        "max_dd": 91.47,
+        "long_net": -8.38,
+        "short_net": 65.97
+      },
+      "outside": {
+        "net": -126.34,
+        "trades": 9,
+        "t": -1.54,
+        "dsr": 4.0009859957002014e-05,
+        "hit": 0.111,
+        "max_dd": 81.11,
+        "long_net": -71.9,
+        "short_net": -54.45
+      },
+      "sealed": {
+        "net": 8.22,
+        "trades": 3,
+        "t": 1.0,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 8.22
+      },
+      "rank_train": 38
+    },
+    {
+      "id": "xs_short_top5",
+      "family": "hybrid",
+      "coins": "train_top5",
+      "builder": "xs_funding_short",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -91.9,
+        "trades": 14,
+        "t": -0.69,
+        "dsr": 0.001054340466484116,
+        "hit": 0.357,
+        "max_dd": 139.94,
+        "long_net": 0.0,
+        "short_net": -91.9
+      },
+      "heldout": {
+        "net": 210.75,
+        "trades": 29,
+        "t": 1.46,
+        "dsr": 0.18822381694603524,
+        "hit": 0.759,
+        "max_dd": 71.13,
+        "long_net": 0.0,
+        "short_net": 210.75
+      },
+      "outside": {
+        "net": -17.18,
+        "trades": 8,
+        "t": -0.35,
+        "dsr": 0.004005190022146166,
+        "hit": 0.125,
+        "max_dd": 43.95,
+        "long_net": 0.0,
+        "short_net": -17.18
+      },
+      "sealed": {
+        "net": 13.46,
+        "trades": 3,
+        "t": 1.69,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 13.46
+      },
+      "rank_train": 39
+    },
+    {
+      "id": "vol_z_boll_top3",
+      "family": "indicator",
+      "coins": "train_top3",
+      "builder": "vol_z_boll",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -94.46,
+        "trades": 10,
+        "t": -0.99,
+        "dsr": 0.00037445858950818645,
+        "hit": 0.4,
+        "max_dd": 119.36,
+        "long_net": -19.71,
+        "short_net": -74.75
+      },
+      "heldout": {
+        "net": 119.34,
+        "trades": 20,
+        "t": 1.02,
+        "dsr": 0.10499673315921887,
+        "hit": 0.5,
+        "max_dd": 70.47,
+        "long_net": -50.35,
+        "short_net": 169.69
+      },
+      "outside": {
+        "net": 99.46,
+        "trades": 9,
+        "t": 1.3,
+        "dsr": 0.14869896777179548,
+        "hit": 0.667,
+        "max_dd": 29.37,
+        "long_net": 72.77,
+        "short_net": 26.69
+      },
+      "sealed": {
+        "net": 6.12,
+        "trades": 3,
+        "t": 0.46,
+        "dsr": NaN,
+        "hit": 0.333,
+        "max_dd": 3.62,
+        "long_net": -5.42,
+        "short_net": 11.54
+      },
+      "rank_train": 40
+    },
+    {
+      "id": "fg_all",
+      "family": "bench",
+      "coins": "all",
+      "builder": "funding_gate",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "funding_gate arm",
+      "train": {
+        "net": -101.61,
+        "trades": 26,
+        "t": -0.86,
+        "dsr": 0.0007869824641027479,
+        "hit": 0.269,
+        "max_dd": 163.05,
+        "long_net": 0.0,
+        "short_net": -101.61
+      },
+      "heldout": {
+        "net": 313.03,
+        "trades": 51,
+        "t": 1.67,
+        "dsr": 0.31231880307404913,
+        "hit": 0.765,
+        "max_dd": 78.8,
+        "long_net": 10.5,
+        "short_net": 302.52
+      },
+      "outside": {
+        "net": 101.38,
+        "trades": 16,
+        "t": 1.18,
+        "dsr": 0.13416459922230284,
+        "hit": 0.25,
+        "max_dd": 43.52,
+        "long_net": 68.52,
+        "short_net": 32.87
+      },
+      "sealed": {
+        "net": 0.22,
+        "trades": 9,
+        "t": 0.05,
+        "dsr": NaN,
+        "hit": 0.556,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 0.22
+      },
+      "rank_train": 41
+    },
+    {
+      "id": "fg_voltarget",
+      "family": "hybrid",
+      "coins": "all",
+      "builder": "fg_voltarget",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "funding_gate + vol-target size",
+      "train": {
+        "net": -101.61,
+        "trades": 26,
+        "t": -0.86,
+        "dsr": 0.0007869824641027479,
+        "hit": 0.269,
+        "max_dd": 163.05,
+        "long_net": 0.0,
+        "short_net": -101.61
+      },
+      "heldout": {
+        "net": 312.99,
+        "trades": 53,
+        "t": 1.67,
+        "dsr": 0.31232130928701907,
+        "hit": 0.755,
+        "max_dd": 78.8,
+        "long_net": 10.47,
+        "short_net": 302.52
+      },
+      "outside": {
+        "net": 101.38,
+        "trades": 16,
+        "t": 1.18,
+        "dsr": 0.13416459922230284,
+        "hit": 0.25,
+        "max_dd": 43.52,
+        "long_net": 68.52,
+        "short_net": 32.87
+      },
+      "sealed": {
+        "net": 0.22,
+        "trades": 9,
+        "t": 0.05,
+        "dsr": NaN,
+        "hit": 0.556,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 0.22
+      },
+      "rank_train": 42
+    },
+    {
+      "id": "mom_AND_fg",
+      "family": "hybrid",
+      "coins": "all",
+      "builder": "mom_and_fg",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -110.1,
+        "trades": 14,
+        "t": -1.22,
+        "dsr": 0.00014628700940827466,
+        "hit": 0.214,
+        "max_dd": 123.57,
+        "long_net": 0.0,
+        "short_net": -110.1
+      },
+      "heldout": {
+        "net": 180.05,
+        "trades": 49,
+        "t": 1.2,
+        "dsr": 0.12811942675643279,
+        "hit": 0.816,
+        "max_dd": 116.38,
+        "long_net": 0.0,
+        "short_net": 180.05
+      },
+      "outside": {
+        "net": 23.14,
+        "trades": 11,
+        "t": 0.23,
+        "dsr": 0.01809310349511911,
+        "hit": 0.273,
+        "max_dd": 48.82,
+        "long_net": 0.0,
+        "short_net": 23.14
+      },
+      "sealed": {
+        "net": -2.0,
+        "trades": 4,
+        "t": -0.99,
+        "dsr": NaN,
+        "hit": 0.25,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": -2.0
+      },
+      "rank_train": 43
+    },
+    {
+      "id": "xs_funding_majors",
+      "family": "paper_xs_carry",
+      "coins": "majors",
+      "builder": "xs_funding",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -112.47,
+        "trades": 16,
+        "t": -1.37,
+        "dsr": 4.9815774685102454e-05,
+        "hit": 0.375,
+        "max_dd": 112.47,
+        "long_net": -1.45,
+        "short_net": -111.02
+      },
+      "heldout": {
+        "net": -132.14,
+        "trades": 23,
+        "t": -1.24,
+        "dsr": 0.00016000979844560392,
+        "hit": 0.478,
+        "max_dd": 166.35,
+        "long_net": -183.48,
+        "short_net": 51.34
+      },
+      "outside": {
+        "net": 33.24,
+        "trades": 9,
+        "t": 0.64,
+        "dsr": 0.04496794606268362,
+        "hit": 0.556,
+        "max_dd": 22.15,
+        "long_net": 15.85,
+        "short_net": 17.38
+      },
+      "sealed": {
+        "net": -3.4,
+        "trades": 6,
+        "t": -0.27,
+        "dsr": NaN,
+        "hit": 0.5,
+        "max_dd": 0.0,
+        "long_net": 0.59,
+        "short_net": -3.99
+      },
+      "rank_train": 44
+    },
+    {
+      "id": "fade24_all",
+      "family": "indicator",
+      "coins": "all",
+      "builder": "fade24",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -115.79,
+        "trades": 22,
+        "t": -0.89,
+        "dsr": 0.0005630494661276741,
+        "hit": 0.364,
+        "max_dd": 187.8,
+        "long_net": -68.7,
+        "short_net": -47.09
+      },
+      "heldout": {
+        "net": -48.31,
+        "trades": 63,
+        "t": -0.5,
+        "dsr": 0.002376115475341334,
+        "hit": 0.317,
+        "max_dd": 75.58,
+        "long_net": -140.95,
+        "short_net": 92.64
+      },
+      "outside": {
+        "net": -4.09,
+        "trades": 18,
+        "t": -0.05,
+        "dsr": 0.008916476078347613,
+        "hit": 0.167,
+        "max_dd": 22.38,
+        "long_net": 10.67,
+        "short_net": -14.75
+      },
+      "sealed": {
+        "net": -10.22,
+        "trades": 15,
+        "t": -1.27,
+        "dsr": NaN,
+        "hit": 0.333,
+        "max_dd": 9.13,
+        "long_net": -7.96,
+        "short_net": -2.26
+      },
+      "rank_train": 45
+    },
+    {
+      "id": "donchian_all",
+      "family": "indicator",
+      "coins": "all",
+      "builder": "donchian",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -160.93,
+        "trades": 23,
+        "t": -1.16,
+        "dsr": 0.00020261641222169002,
+        "hit": 0.478,
+        "max_dd": 201.09,
+        "long_net": -19.95,
+        "short_net": -140.98
+      },
+      "heldout": {
+        "net": 31.7,
+        "trades": 58,
+        "t": 0.21,
+        "dsr": 0.017538936731886,
+        "hit": 0.724,
+        "max_dd": 92.49,
+        "long_net": -80.65,
+        "short_net": 112.35
+      },
+      "outside": {
+        "net": -40.28,
+        "trades": 24,
+        "t": -0.47,
+        "dsr": 0.003058820408673224,
+        "hit": 0.292,
+        "max_dd": 95.52,
+        "long_net": -2.45,
+        "short_net": -37.83
+      },
+      "sealed": {
+        "net": -13.31,
+        "trades": 13,
+        "t": -0.65,
+        "dsr": NaN,
+        "hit": 0.231,
+        "max_dd": 0.0,
+        "long_net": -9.28,
+        "short_net": -4.03
+      },
+      "rank_train": 46
+    },
+    {
+      "id": "fg_train_top5",
+      "family": "coin_limit",
+      "coins": "train_top5",
+      "builder": "funding_gate",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -161.89,
+        "trades": 15,
+        "t": -1.61,
+        "dsr": 2.344804326570582e-05,
+        "hit": 0.333,
+        "max_dd": 175.41,
+        "long_net": 0.0,
+        "short_net": -161.89
+      },
+      "heldout": {
+        "net": 108.96,
+        "trades": 32,
+        "t": 0.76,
+        "dsr": 0.050454568058125426,
+        "hit": 0.906,
+        "max_dd": 161.07,
+        "long_net": 8.76,
+        "short_net": 100.2
+      },
+      "outside": {
+        "net": 26.11,
+        "trades": 8,
+        "t": 0.36,
+        "dsr": 0.023045528330510656,
+        "hit": 0.375,
+        "max_dd": 65.26,
+        "long_net": 56.7,
+        "short_net": -30.59
+      },
+      "sealed": {
+        "net": 9.75,
+        "trades": 4,
+        "t": 1.95,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 9.75
+      },
+      "rank_train": 47
+    },
+    {
+      "id": "fg_short_train_top5",
+      "family": "coin_limit",
+      "coins": "train_top5",
+      "builder": "funding_gate_short",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -161.89,
+        "trades": 15,
+        "t": -1.61,
+        "dsr": 2.344804326570582e-05,
+        "hit": 0.333,
+        "max_dd": 175.41,
+        "long_net": 0.0,
+        "short_net": -161.89
+      },
+      "heldout": {
+        "net": 120.27,
+        "trades": 36,
+        "t": 0.82,
+        "dsr": 0.055833217399798796,
+        "hit": 0.889,
+        "max_dd": 161.07,
+        "long_net": 0.0,
+        "short_net": 120.27
+      },
+      "outside": {
+        "net": -34.5,
+        "trades": 8,
+        "t": -0.51,
+        "dsr": 0.0025805116467980116,
+        "hit": 0.375,
+        "max_dd": 62.92,
+        "long_net": 0.0,
+        "short_net": -34.5
+      },
+      "sealed": {
+        "net": 9.75,
+        "trades": 4,
+        "t": 1.95,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 9.75
+      },
+      "rank_train": 48
+    },
+    {
+      "id": "donchian_top3",
+      "family": "indicator",
+      "coins": "train_top3",
+      "builder": "donchian",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -161.89,
+        "trades": 9,
+        "t": -1.11,
+        "dsr": 0.00037778372106167524,
+        "hit": 0.222,
+        "max_dd": 231.03,
+        "long_net": -30.42,
+        "short_net": -131.47
+      },
+      "heldout": {
+        "net": 108.19,
+        "trades": 21,
+        "t": 0.95,
+        "dsr": 0.08132950746369211,
+        "hit": 0.571,
+        "max_dd": 73.86,
+        "long_net": -47.76,
+        "short_net": 155.95
+      },
+      "outside": {
+        "net": -57.26,
+        "trades": 8,
+        "t": -0.86,
+        "dsr": 0.0006739840723420931,
+        "hit": 0.375,
+        "max_dd": 90.04,
+        "long_net": -9.8,
+        "short_net": -47.46
+      },
+      "sealed": {
+        "net": -18.11,
+        "trades": 3,
+        "t": -2.37,
+        "dsr": NaN,
+        "hit": 0.0,
+        "max_dd": 5.23,
+        "long_net": -10.61,
+        "short_net": -7.5
+      },
+      "rank_train": 49
+    },
+    {
+      "id": "genome_AND_volz",
+      "family": "hybrid",
+      "coins": "all",
+      "builder": "genome_and_volz",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -171.09,
+        "trades": 13,
+        "t": -1.3,
+        "dsr": 4.43131292633403e-05,
+        "hit": 0.308,
+        "max_dd": 186.3,
+        "long_net": 0.64,
+        "short_net": -171.73
+      },
+      "heldout": {
+        "net": 344.31,
+        "trades": 31,
+        "t": 2.15,
+        "dsr": 0.5785957702578346,
+        "hit": 0.806,
+        "max_dd": 54.45,
+        "long_net": 0.0,
+        "short_net": 344.31
+      },
+      "outside": {
+        "net": 10.73,
+        "trades": 11,
+        "t": 0.12,
+        "dsr": 0.013646062285431249,
+        "hit": 0.636,
+        "max_dd": 48.53,
+        "long_net": 0.0,
+        "short_net": 10.73
+      },
+      "sealed": {
+        "net": 21.95,
+        "trades": 1,
+        "t": 1.0,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 21.95
+      },
+      "rank_train": 50
+    },
+    {
+      "id": "genome_AND_rsi",
+      "family": "hybrid",
+      "coins": "all",
+      "builder": "genome_and_rsi",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "genome AND channel extreme",
+      "train": {
+        "net": -204.29,
+        "trades": 16,
+        "t": -1.61,
+        "dsr": 6.613051863890718e-06,
+        "hit": 0.125,
+        "max_dd": 219.25,
+        "long_net": -0.72,
+        "short_net": -203.57
+      },
+      "heldout": {
+        "net": 483.72,
+        "trades": 44,
+        "t": 2.36,
+        "dsr": 0.5640232411073236,
+        "hit": 0.659,
+        "max_dd": 63.36,
+        "long_net": 46.7,
+        "short_net": 437.02
+      },
+      "outside": {
+        "net": 9.3,
+        "trades": 14,
+        "t": 0.18,
+        "dsr": 0.015811236504606585,
+        "hit": 0.286,
+        "max_dd": 37.63,
+        "long_net": 11.6,
+        "short_net": -2.3
+      },
+      "sealed": {
+        "net": 4.0,
+        "trades": 5,
+        "t": 0.84,
+        "dsr": NaN,
+        "hit": 0.8,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 4.0
+      },
+      "rank_train": 51
+    },
+    {
+      "id": "donchian_majors",
+      "family": "indicator",
+      "coins": "majors",
+      "builder": "donchian",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -208.51,
+        "trades": 13,
+        "t": -2.03,
+        "dsr": 1.4164875197231197e-06,
+        "hit": 0.308,
+        "max_dd": 231.88,
+        "long_net": -45.21,
+        "short_net": -163.3
+      },
+      "heldout": {
+        "net": 183.61,
+        "trades": 33,
+        "t": 1.69,
+        "dsr": 0.302216413887127,
+        "hit": 0.758,
+        "max_dd": 50.01,
+        "long_net": -38.86,
+        "short_net": 222.47
+      },
+      "outside": {
+        "net": 55.14,
+        "trades": 10,
+        "t": 0.77,
+        "dsr": 0.06578757147348718,
+        "hit": 0.6,
+        "max_dd": 37.03,
+        "long_net": 25.71,
+        "short_net": 29.43
+      },
+      "sealed": {
+        "net": -9.47,
+        "trades": 1,
+        "t": -4.18,
+        "dsr": NaN,
+        "hit": 0.0,
+        "max_dd": 5.87,
+        "long_net": -9.47,
+        "short_net": 0.0
+      },
+      "rank_train": 52
+    },
+    {
+      "id": "funding_carry_majors",
+      "family": "paper_carry",
+      "coins": "majors",
+      "builder": "funding_carry",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -208.97,
+        "trades": 11,
+        "t": -1.66,
+        "dsr": 5.012575988339041e-06,
+        "hit": 0.182,
+        "max_dd": 211.96,
+        "long_net": 0.0,
+        "short_net": -208.97
+      },
+      "heldout": {
+        "net": 149.01,
+        "trades": 25,
+        "t": 1.27,
+        "dsr": 0.13373836243772885,
+        "hit": 0.72,
+        "max_dd": 93.91,
+        "long_net": -67.27,
+        "short_net": 216.28
+      },
+      "outside": {
+        "net": 35.98,
+        "trades": 13,
+        "t": 0.5,
+        "dsr": 0.035485441143455976,
+        "hit": 0.462,
+        "max_dd": 36.32,
+        "long_net": 0.19,
+        "short_net": 35.8
+      },
+      "sealed": {
+        "net": 10.42,
+        "trades": 6,
+        "t": 1.69,
+        "dsr": NaN,
+        "hit": 0.667,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 10.42
+      },
+      "rank_train": 53
+    },
+    {
+      "id": "mom24_majors",
+      "family": "indicator",
+      "coins": "majors",
+      "builder": "mom24",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -217.32,
+        "trades": 16,
+        "t": -1.97,
+        "dsr": 7.301739155529674e-07,
+        "hit": 0.062,
+        "max_dd": 220.4,
+        "long_net": -41.91,
+        "short_net": -175.41
+      },
+      "heldout": {
+        "net": 39.03,
+        "trades": 25,
+        "t": 0.39,
+        "dsr": 0.026623362055686994,
+        "hit": 0.4,
+        "max_dd": 122.87,
+        "long_net": -96.46,
+        "short_net": 135.49
+      },
+      "outside": {
+        "net": 36.46,
+        "trades": 13,
+        "t": 0.51,
+        "dsr": 0.03592307272838169,
+        "hit": 0.538,
+        "max_dd": 36.22,
+        "long_net": -0.87,
+        "short_net": 37.32
+      },
+      "sealed": {
+        "net": -21.71,
+        "trades": 6,
+        "t": -7.51,
+        "dsr": NaN,
+        "hit": 0.0,
+        "max_dd": 12.3,
+        "long_net": -15.42,
+        "short_net": -6.29
+      },
+      "rank_train": 54
+    },
+    {
+      "id": "mom24_all",
+      "family": "indicator",
+      "coins": "all",
+      "builder": "mom24",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -228.04,
+        "trades": 29,
+        "t": -1.54,
+        "dsr": 1.6284989044490494e-06,
+        "hit": 0.414,
+        "max_dd": 266.19,
+        "long_net": -22.47,
+        "short_net": -205.56
+      },
+      "heldout": {
+        "net": 150.32,
+        "trades": 67,
+        "t": 1.24,
+        "dsr": 0.1367248421015827,
+        "hit": 0.687,
+        "max_dd": 79.48,
+        "long_net": -42.83,
+        "short_net": 193.15
+      },
+      "outside": {
+        "net": 4.15,
+        "trades": 25,
+        "t": 0.05,
+        "dsr": 0.011604109735132817,
+        "hit": 0.4,
+        "max_dd": 69.58,
+        "long_net": 3.7,
+        "short_net": 0.45
+      },
+      "sealed": {
+        "net": -19.62,
+        "trades": 15,
+        "t": -4.15,
+        "dsr": NaN,
+        "hit": 0.067,
+        "max_dd": 12.17,
+        "long_net": -5.44,
+        "short_net": -14.18
+      },
+      "rank_train": 55
+    },
+    {
+      "id": "xs_funding_top3",
+      "family": "paper_xs_carry",
+      "coins": "train_top3",
+      "builder": "xs_funding",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "train": {
+        "net": -270.62,
+        "trades": 7,
+        "t": -2.27,
+        "dsr": 3.9954706210210134e-10,
+        "hit": 0.0,
+        "max_dd": 276.43,
+        "long_net": -83.68,
+        "short_net": -186.95
+      },
+      "heldout": {
+        "net": 1.85,
+        "trades": 18,
+        "t": 0.02,
+        "dsr": 0.010792746147095245,
+        "hit": 0.5,
+        "max_dd": 113.02,
+        "long_net": -110.47,
+        "short_net": 112.31
+      },
+      "outside": {
+        "net": -33.53,
+        "trades": 6,
+        "t": -0.57,
+        "dsr": 0.002141579182290132,
+        "hit": 0.333,
+        "max_dd": 49.47,
+        "long_net": -31.09,
+        "short_net": -2.44
+      },
+      "sealed": {
+        "net": 13.46,
+        "trades": 3,
+        "t": 1.69,
+        "dsr": NaN,
+        "hit": 1.0,
+        "max_dd": 0.0,
+        "long_net": 0.0,
+        "short_net": 13.46
+      },
+      "rank_train": 56
+    }
+  ]
+}

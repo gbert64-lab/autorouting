@@ -1,0 +1,582 @@
+{
+  "universes": {
+    "all": [
+      "KXAAVEPERP",
+      "KXADAPERP",
+      "KXBCHPERP",
+      "KXBNBPERP",
+      "KXBTCPERP",
+      "KXDOGEPERP",
+      "KXETHPERP",
+      "KXHYPEPERP",
+      "KXLINKPERP",
+      "KXLTCPERP",
+      "KXNEARPERP",
+      "KXSOLPERP",
+      "KXSUIPERP",
+      "KXUNIPERP",
+      "KXWLDPERP",
+      "KXXRPPERP",
+      "KXZECPERP"
+    ],
+    "majors": [
+      "KXADAPERP",
+      "KXBNBPERP",
+      "KXBTCPERP",
+      "KXDOGEPERP",
+      "KXETHPERP",
+      "KXLINKPERP",
+      "KXSOLPERP",
+      "KXXRPPERP"
+    ],
+    "train_top3": [
+      "KXHYPEPERP",
+      "KXUNIPERP",
+      "KXXRPPERP"
+    ],
+    "train_top5": [
+      "KXDOGEPERP",
+      "KXHYPEPERP",
+      "KXLINKPERP",
+      "KXUNIPERP",
+      "KXXRPPERP"
+    ],
+    "liq5": [
+      "KXETHPERP",
+      "KXHYPEPERP",
+      "KXSUIPERP",
+      "KXWLDPERP",
+      "KXZECPERP"
+    ],
+    "btc_eth": [
+      "KXBTCPERP",
+      "KXETHPERP"
+    ]
+  },
+  "train_top3": [
+    "KXUNIPERP",
+    "KXXRPPERP",
+    "KXHYPEPERP"
+  ],
+  "train_top5": [
+    "KXUNIPERP",
+    "KXXRPPERP",
+    "KXHYPEPERP",
+    "KXDOGEPERP",
+    "KXLINKPERP"
+  ],
+  "liq5": [
+    "KXWLDPERP",
+    "KXSUIPERP",
+    "KXZECPERP",
+    "KXHYPEPERP",
+    "KXETHPERP"
+  ],
+  "n": 56,
+  "variants": [
+    {
+      "id": "s55_all",
+      "family": "bench",
+      "coins": "all",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "frozen S55",
+      "builder": "genome"
+    },
+    {
+      "id": "fg_all",
+      "family": "bench",
+      "coins": "all",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "funding_gate arm",
+      "builder": "funding_gate"
+    },
+    {
+      "id": "s55_majors",
+      "family": "coin_limit",
+      "coins": "majors",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "genome"
+    },
+    {
+      "id": "fg_majors",
+      "family": "coin_limit",
+      "coins": "majors",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "funding_gate"
+    },
+    {
+      "id": "fg_short_majors",
+      "family": "coin_limit",
+      "coins": "majors",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "funding_gate_short"
+    },
+    {
+      "id": "s55_train_top3",
+      "family": "coin_limit",
+      "coins": "train_top3",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "genome"
+    },
+    {
+      "id": "fg_train_top3",
+      "family": "coin_limit",
+      "coins": "train_top3",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "funding_gate"
+    },
+    {
+      "id": "fg_short_train_top3",
+      "family": "coin_limit",
+      "coins": "train_top3",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "funding_gate_short"
+    },
+    {
+      "id": "s55_train_top5",
+      "family": "coin_limit",
+      "coins": "train_top5",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "genome"
+    },
+    {
+      "id": "fg_train_top5",
+      "family": "coin_limit",
+      "coins": "train_top5",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "funding_gate"
+    },
+    {
+      "id": "fg_short_train_top5",
+      "family": "coin_limit",
+      "coins": "train_top5",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "funding_gate_short"
+    },
+    {
+      "id": "s55_liq5",
+      "family": "coin_limit",
+      "coins": "liq5",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "genome"
+    },
+    {
+      "id": "fg_liq5",
+      "family": "coin_limit",
+      "coins": "liq5",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "funding_gate"
+    },
+    {
+      "id": "fg_short_liq5",
+      "family": "coin_limit",
+      "coins": "liq5",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "funding_gate_short"
+    },
+    {
+      "id": "s55_btc_eth",
+      "family": "coin_limit",
+      "coins": "btc_eth",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "genome"
+    },
+    {
+      "id": "fg_btc_eth",
+      "family": "coin_limit",
+      "coins": "btc_eth",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "funding_gate"
+    },
+    {
+      "id": "fg_short_btc_eth",
+      "family": "coin_limit",
+      "coins": "btc_eth",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "funding_gate_short"
+    },
+    {
+      "id": "funding_carry_all",
+      "family": "paper_carry",
+      "coins": "all",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "funding_carry"
+    },
+    {
+      "id": "funding_carry_majors",
+      "family": "paper_carry",
+      "coins": "majors",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "funding_carry"
+    },
+    {
+      "id": "funding_carry_top3",
+      "family": "paper_carry",
+      "coins": "train_top3",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "funding_carry"
+    },
+    {
+      "id": "funding_z_fade_all",
+      "family": "paper_carry",
+      "coins": "all",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "funding_z_fade"
+    },
+    {
+      "id": "funding_z_fade_majors",
+      "family": "paper_carry",
+      "coins": "majors",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "funding_z_fade"
+    },
+    {
+      "id": "funding_z_fade_top3",
+      "family": "paper_carry",
+      "coins": "train_top3",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "funding_z_fade"
+    },
+    {
+      "id": "xs_funding_all",
+      "family": "paper_xs_carry",
+      "coins": "all",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "xs_funding"
+    },
+    {
+      "id": "xs_funding_majors",
+      "family": "paper_xs_carry",
+      "coins": "majors",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "xs_funding"
+    },
+    {
+      "id": "xs_funding_top3",
+      "family": "paper_xs_carry",
+      "coins": "train_top3",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "xs_funding"
+    },
+    {
+      "id": "mom24_all",
+      "family": "indicator",
+      "coins": "all",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "mom24"
+    },
+    {
+      "id": "mom24_majors",
+      "family": "indicator",
+      "coins": "majors",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "mom24"
+    },
+    {
+      "id": "mom24_top3",
+      "family": "indicator",
+      "coins": "train_top3",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "mom24"
+    },
+    {
+      "id": "fade24_all",
+      "family": "indicator",
+      "coins": "all",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "fade24"
+    },
+    {
+      "id": "fade24_majors",
+      "family": "indicator",
+      "coins": "majors",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "fade24"
+    },
+    {
+      "id": "fade24_top3",
+      "family": "indicator",
+      "coins": "train_top3",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "fade24"
+    },
+    {
+      "id": "channel_rsi_all",
+      "family": "indicator",
+      "coins": "all",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "channel_rsi"
+    },
+    {
+      "id": "channel_rsi_majors",
+      "family": "indicator",
+      "coins": "majors",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "channel_rsi"
+    },
+    {
+      "id": "channel_rsi_top3",
+      "family": "indicator",
+      "coins": "train_top3",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "channel_rsi"
+    },
+    {
+      "id": "vol_z_boll_all",
+      "family": "indicator",
+      "coins": "all",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "vol_z_boll"
+    },
+    {
+      "id": "vol_z_boll_majors",
+      "family": "indicator",
+      "coins": "majors",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "vol_z_boll"
+    },
+    {
+      "id": "vol_z_boll_top3",
+      "family": "indicator",
+      "coins": "train_top3",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "vol_z_boll"
+    },
+    {
+      "id": "donchian_all",
+      "family": "indicator",
+      "coins": "all",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "donchian"
+    },
+    {
+      "id": "donchian_majors",
+      "family": "indicator",
+      "coins": "majors",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "donchian"
+    },
+    {
+      "id": "donchian_top3",
+      "family": "indicator",
+      "coins": "train_top3",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "donchian"
+    },
+    {
+      "id": "prem_fade_all",
+      "family": "indicator",
+      "coins": "all",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "prem_fade"
+    },
+    {
+      "id": "prem_fade_majors",
+      "family": "indicator",
+      "coins": "majors",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "prem_fade"
+    },
+    {
+      "id": "prem_fade_top3",
+      "family": "indicator",
+      "coins": "train_top3",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "prem_fade"
+    },
+    {
+      "id": "genome_OR_carry",
+      "family": "hybrid",
+      "coins": "all",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "genome OR funding carry",
+      "builder": "genome_or_carry"
+    },
+    {
+      "id": "genome_AND_rsi",
+      "family": "hybrid",
+      "coins": "all",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "genome AND channel extreme",
+      "builder": "genome_and_rsi"
+    },
+    {
+      "id": "genome_AND_volz",
+      "family": "hybrid",
+      "coins": "all",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "genome_and_volz"
+    },
+    {
+      "id": "fg_OR_xs",
+      "family": "hybrid",
+      "coins": "all",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "funding_gate OR XS carry",
+      "builder": "fg_or_xs"
+    },
+    {
+      "id": "fg_voltarget",
+      "family": "hybrid",
+      "coins": "all",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "funding_gate + vol-target size",
+      "builder": "fg_voltarget"
+    },
+    {
+      "id": "fg_voltarget_top3",
+      "family": "hybrid",
+      "coins": "train_top3",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "fg_voltarget"
+    },
+    {
+      "id": "s55_voltarget_majors",
+      "family": "hybrid",
+      "coins": "majors",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "genome_voltarget"
+    },
+    {
+      "id": "xs_short_top5",
+      "family": "hybrid",
+      "coins": "train_top5",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "xs_funding_short"
+    },
+    {
+      "id": "mom_AND_fg",
+      "family": "hybrid",
+      "coins": "all",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "mom_and_fg"
+    },
+    {
+      "id": "fade_AND_fg",
+      "family": "hybrid",
+      "coins": "majors",
+      "cool": 24,
+      "maxhold": 168,
+      "note": "",
+      "builder": "fade_and_fg"
+    },
+    {
+      "id": "genome_maxhold48",
+      "family": "hybrid",
+      "coins": "all",
+      "cool": 24,
+      "maxhold": 48,
+      "note": "tight time stop",
+      "builder": "genome"
+    },
+    {
+      "id": "fg_cool12_top3",
+      "family": "hybrid",
+      "coins": "train_top3",
+      "cool": 12,
+      "maxhold": 168,
+      "note": "",
+      "builder": "funding_gate"
+    }
+  ]
+}
