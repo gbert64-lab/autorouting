@@ -1,0 +1,57 @@
+{
+  "models_requested": [
+    "grok-4.7-high",
+    "composer-2.5",
+    "gpt-5.6-sol-high",
+    "muse-wonder-1.0-high",
+    "cursor-grok-4.6-high",
+    "gemini-4-carbon-high",
+    "cursor-grok-4.5-high",
+    "composer-2.5-fast"
+  ],
+  "models_available": [
+    "grok-4.7-high",
+    "composer-2.5",
+    "cursor-grok-4.6-high",
+    "cursor-grok-4.5-high",
+    "composer-2.5-fast"
+  ],
+  "models_blocked_weekly_usage": [
+    "gpt-5.6-sol-high",
+    "muse-wonder-1.0-high",
+    "gemini-4-carbon-high"
+  ],
+  "consensus": {
+    "promote_funding_gate": false,
+    "why": "Outside lift is a 16-trade discrete clump; DSR 0.185 << 0.95; survivors are one family not independent confirmations; OKX proxy ≠ Kalshi",
+    "hypothesis_worth_locked_followup": "funding_gate × both sides, cool fixed at 24 (not 12), no size grid, sealed post-2026-11-30 window",
+    "refuse": [
+      "Promote cool=12 from survivor DSR screen",
+      "Count duplicate size copies as confirmation",
+      "Chase heldout ~400 with weak outside",
+      "Claim edge at DSR 0.18"
+    ]
+  },
+  "reviews": {
+    "grok-4.7-high": {
+      "promote": false,
+      "next": "Lock funding_gate+both+cool24+fixed size; sealed block after 2026-11-30 vs frozen S55"
+    },
+    "composer-2.5": {
+      "promote": false,
+      "next": "funding_gate+both; outside-only with min trade count + bootstrap; fresh slice"
+    },
+    "cursor-grok-4.6-high": {
+      "promote": false,
+      "next": "funding_gate+both+cool24; embargoed WF median on sealed post-Nov-30 slice"
+    },
+    "cursor-grok-4.5-high": {
+      "promote": false,
+      "next": "Freeze funding_gate×both; longer window; cool in {0,6,24} exclude 12; min-trade floor"
+    },
+    "composer-2.5-fast": {
+      "promote": false,
+      "next": "One preregistered arm funding_gate×both cool=outside-median not 12; forward window"
+    }
+  }
+}

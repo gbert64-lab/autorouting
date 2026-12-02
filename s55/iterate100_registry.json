@@ -1,0 +1,905 @@
+{
+  "n": 100,
+  "variants": [
+    {
+      "id": "v000_raw_both_fixed_k3.0_c12",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 12
+    },
+    {
+      "id": "v001_raw_both_fixed_k3.0_c24",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 24
+    },
+    {
+      "id": "v002_raw_both_fixed_k3.0_c36",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 36
+    },
+    {
+      "id": "v003_raw_both_fixed_k3.0_c48",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 48
+    },
+    {
+      "id": "v004_funding_gate_both_fixed_k3.0_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 12
+    },
+    {
+      "id": "v005_funding_gate_both_fixed_k3.0_c24",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 24
+    },
+    {
+      "id": "v006_funding_gate_both_fixed_k3.0_c36",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 36
+    },
+    {
+      "id": "v007_funding_gate_both_fixed_k3.0_c48",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 48
+    },
+    {
+      "id": "v008_raw_short_only_fixed_k3.0_c12",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 12
+    },
+    {
+      "id": "v009_raw_short_only_fixed_k3.0_c24",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 24
+    },
+    {
+      "id": "v010_raw_short_only_fixed_k3.0_c36",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 36
+    },
+    {
+      "id": "v011_raw_short_only_fixed_k3.0_c48",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 48
+    },
+    {
+      "id": "v012_funding_gate_short_only_fixed_k3.0_c12",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 12
+    },
+    {
+      "id": "v013_funding_gate_short_only_fixed_k3.0_c24",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 24
+    },
+    {
+      "id": "v014_funding_gate_short_only_fixed_k3.0_c36",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 36
+    },
+    {
+      "id": "v015_funding_gate_short_only_fixed_k3.0_c48",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 48
+    },
+    {
+      "id": "v016_raw_both_vol9_k1.0_c12",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 12
+    },
+    {
+      "id": "v017_raw_both_vol9_k1.0_c24",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 24
+    },
+    {
+      "id": "v018_raw_both_vol9_k1.0_c36",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 36
+    },
+    {
+      "id": "v019_raw_both_vol9_k1.0_c48",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 48
+    },
+    {
+      "id": "v020_funding_gate_both_vol9_k1.0_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 12
+    },
+    {
+      "id": "v021_funding_gate_both_vol9_k1.0_c24",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 24
+    },
+    {
+      "id": "v022_funding_gate_both_vol9_k1.0_c36",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 36
+    },
+    {
+      "id": "v023_funding_gate_both_vol9_k1.0_c48",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 48
+    },
+    {
+      "id": "v024_raw_short_only_vol9_k1.0_c12",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 12
+    },
+    {
+      "id": "v025_raw_short_only_vol9_k1.0_c24",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 24
+    },
+    {
+      "id": "v026_raw_short_only_vol9_k1.0_c36",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 36
+    },
+    {
+      "id": "v027_raw_short_only_vol9_k1.0_c48",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 48
+    },
+    {
+      "id": "v028_funding_gate_short_only_vol9_k1.0_c12",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 12
+    },
+    {
+      "id": "v029_funding_gate_short_only_vol9_k1.0_c24",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 24
+    },
+    {
+      "id": "v030_funding_gate_short_only_vol9_k1.0_c36",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 36
+    },
+    {
+      "id": "v031_funding_gate_short_only_vol9_k1.0_c48",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 48
+    },
+    {
+      "id": "v032_raw_both_vol9_k1.5_c12",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 12
+    },
+    {
+      "id": "v033_raw_both_vol9_k1.5_c24",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 24
+    },
+    {
+      "id": "v034_raw_both_vol9_k1.5_c36",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 36
+    },
+    {
+      "id": "v035_raw_both_vol9_k1.5_c48",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 48
+    },
+    {
+      "id": "v036_funding_gate_both_vol9_k1.5_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 12
+    },
+    {
+      "id": "v037_funding_gate_both_vol9_k1.5_c24",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 24
+    },
+    {
+      "id": "v038_funding_gate_both_vol9_k1.5_c36",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 36
+    },
+    {
+      "id": "v039_funding_gate_both_vol9_k1.5_c48",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 48
+    },
+    {
+      "id": "v040_raw_short_only_vol9_k1.5_c12",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 12
+    },
+    {
+      "id": "v041_raw_short_only_vol9_k1.5_c24",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 24
+    },
+    {
+      "id": "v042_raw_short_only_vol9_k1.5_c36",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 36
+    },
+    {
+      "id": "v043_raw_short_only_vol9_k1.5_c48",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 48
+    },
+    {
+      "id": "v044_funding_gate_short_only_vol9_k1.5_c12",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 12
+    },
+    {
+      "id": "v045_funding_gate_short_only_vol9_k1.5_c24",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 24
+    },
+    {
+      "id": "v046_funding_gate_short_only_vol9_k1.5_c36",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 36
+    },
+    {
+      "id": "v047_funding_gate_short_only_vol9_k1.5_c48",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 48
+    },
+    {
+      "id": "v048_raw_both_vol9_k2.0_c12",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 12
+    },
+    {
+      "id": "v049_raw_both_vol9_k2.0_c24",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 24
+    },
+    {
+      "id": "v050_raw_both_vol9_k2.0_c36",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 36
+    },
+    {
+      "id": "v051_raw_both_vol9_k2.0_c48",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 48
+    },
+    {
+      "id": "v052_funding_gate_both_vol9_k2.0_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 12
+    },
+    {
+      "id": "v053_funding_gate_both_vol9_k2.0_c24",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 24
+    },
+    {
+      "id": "v054_funding_gate_both_vol9_k2.0_c36",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 36
+    },
+    {
+      "id": "v055_funding_gate_both_vol9_k2.0_c48",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 48
+    },
+    {
+      "id": "v056_raw_short_only_vol9_k2.0_c12",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 12
+    },
+    {
+      "id": "v057_raw_short_only_vol9_k2.0_c24",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 24
+    },
+    {
+      "id": "v058_raw_short_only_vol9_k2.0_c36",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 36
+    },
+    {
+      "id": "v059_raw_short_only_vol9_k2.0_c48",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 48
+    },
+    {
+      "id": "v060_funding_gate_short_only_vol9_k2.0_c12",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 12
+    },
+    {
+      "id": "v061_funding_gate_short_only_vol9_k2.0_c24",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 24
+    },
+    {
+      "id": "v062_funding_gate_short_only_vol9_k2.0_c36",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 36
+    },
+    {
+      "id": "v063_funding_gate_short_only_vol9_k2.0_c48",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 48
+    },
+    {
+      "id": "v064_raw_both_vol8_k1.0_c12",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 12
+    },
+    {
+      "id": "v065_raw_both_vol8_k1.0_c24",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 24
+    },
+    {
+      "id": "v066_raw_both_vol8_k1.0_c36",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 36
+    },
+    {
+      "id": "v067_raw_both_vol8_k1.0_c48",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 48
+    },
+    {
+      "id": "v068_funding_gate_both_vol8_k1.0_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 12
+    },
+    {
+      "id": "v069_funding_gate_both_vol8_k1.0_c24",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 24
+    },
+    {
+      "id": "v070_funding_gate_both_vol8_k1.0_c36",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 36
+    },
+    {
+      "id": "v071_funding_gate_both_vol8_k1.0_c48",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 48
+    },
+    {
+      "id": "v072_raw_short_only_vol8_k1.0_c12",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 12
+    },
+    {
+      "id": "v073_raw_short_only_vol8_k1.0_c24",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 24
+    },
+    {
+      "id": "v074_raw_short_only_vol8_k1.0_c36",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 36
+    },
+    {
+      "id": "v075_raw_short_only_vol8_k1.0_c48",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 48
+    },
+    {
+      "id": "v076_funding_gate_short_only_vol8_k1.0_c12",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 12
+    },
+    {
+      "id": "v077_funding_gate_short_only_vol8_k1.0_c24",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 24
+    },
+    {
+      "id": "v078_funding_gate_short_only_vol8_k1.0_c36",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 36
+    },
+    {
+      "id": "v079_funding_gate_short_only_vol8_k1.0_c48",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 48
+    },
+    {
+      "id": "v080_raw_both_vol8_k1.5_c12",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 12
+    },
+    {
+      "id": "v081_raw_both_vol8_k1.5_c24",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 24
+    },
+    {
+      "id": "v082_raw_both_vol8_k1.5_c36",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 36
+    },
+    {
+      "id": "v083_raw_both_vol8_k1.5_c48",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 48
+    },
+    {
+      "id": "v084_funding_gate_both_vol8_k1.5_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 12
+    },
+    {
+      "id": "v085_funding_gate_both_vol8_k1.5_c24",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 24
+    },
+    {
+      "id": "v086_funding_gate_both_vol8_k1.5_c36",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 36
+    },
+    {
+      "id": "v087_funding_gate_both_vol8_k1.5_c48",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 48
+    },
+    {
+      "id": "v088_raw_short_only_vol8_k1.5_c12",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 12
+    },
+    {
+      "id": "v089_raw_short_only_vol8_k1.5_c24",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 24
+    },
+    {
+      "id": "v090_raw_short_only_vol8_k1.5_c36",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 36
+    },
+    {
+      "id": "v091_raw_short_only_vol8_k1.5_c48",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 48
+    },
+    {
+      "id": "v092_funding_gate_short_only_vol8_k1.5_c12",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 12
+    },
+    {
+      "id": "v093_funding_gate_short_only_vol8_k1.5_c24",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 24
+    },
+    {
+      "id": "v094_funding_gate_short_only_vol8_k1.5_c36",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 36
+    },
+    {
+      "id": "v095_funding_gate_short_only_vol8_k1.5_c48",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 48
+    },
+    {
+      "id": "v096_raw_both_vol8_k2.0_c12",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 2.0,
+      "cool": 12
+    },
+    {
+      "id": "v097_raw_both_vol8_k2.0_c24",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 2.0,
+      "cool": 24
+    },
+    {
+      "id": "v098_raw_both_vol8_k2.0_c36",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 2.0,
+      "cool": 36
+    },
+    {
+      "id": "v099_raw_both_vol8_k2.0_c48",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 2.0,
+      "cool": 48
+    }
+  ]
+}

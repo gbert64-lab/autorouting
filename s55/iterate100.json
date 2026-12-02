@@ -1,0 +1,3460 @@
+{
+  "n": 100,
+  "data_note": "OKX PROXY \u2260 Kalshi",
+  "benchmark": {
+    "outside": {
+      "net": 77.36,
+      "t": 1.28,
+      "trades": 22,
+      "dsr": 0.039987642696061754,
+      "sharpe_daily": 0.3869010599411289,
+      "worst_day": -11.26,
+      "max_dd": 14.85
+    },
+    "heldout": {
+      "net": 325.95,
+      "t": 2.01,
+      "trades": 63,
+      "dsr": 0.12055756002504892,
+      "sharpe_daily": 0.2848898971430429,
+      "worst_day": -40.17,
+      "max_dd": 69.69
+    }
+  },
+  "distribution": {
+    "outside_mean": 59.945899999999995,
+    "outside_std": 35.61900588155007,
+    "outside_p10": 22.93,
+    "outside_p50": 49.62,
+    "outside_p90": 112.85,
+    "outside_max": 112.85,
+    "outside_min": 22.93,
+    "frac_outside_gt_bench": 0.24,
+    "heldout_mean": 272.01980000000003,
+    "dsr_mean": 0.09088868799180633,
+    "dsr_max": 0.3212260268774966,
+    "corr_outside_heldout": 0.5784267940154434
+  },
+  "factor_mean_outside": {
+    "entry": {
+      "raw": 48.38980769230769,
+      "funding_gate": 72.46499999999999
+    },
+    "side": {
+      "both": 89.89134615384614,
+      "short_only": 27.504999999999995
+    },
+    "cool": {
+      "12": 54.17999999999999,
+      "24": 61.94719999999998,
+      "36": 61.8212,
+      "48": 61.83519999999999
+    },
+    "size": {
+      "fixed:None:3.0": 59.518125,
+      "vol:9:1.0": 59.518125,
+      "vol:9:1.5": 59.518125,
+      "vol:9:2.0": 59.518125,
+      "vol:8:1.0": 59.518125,
+      "vol:8:1.5": 59.518125,
+      "vol:8:2.0": 70.21249999999999
+    }
+  },
+  "n_survivors_strict": 6,
+  "survivors_top": [
+    {
+      "id": "v004_funding_gate_both_fixed_k3.0_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 12,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 307.31,
+        "t": 1.96,
+        "trades": 76,
+        "dsr": 0.18497850243780622,
+        "sharpe_daily": 0.2768942474010253,
+        "worst_day": -31.03,
+        "max_dd": 28.63
+      },
+      "rank_outside": 1
+    },
+    {
+      "id": "v020_funding_gate_both_vol9_k1.0_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 12,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 307.31,
+        "t": 1.96,
+        "trades": 76,
+        "dsr": 0.18497850243780622,
+        "sharpe_daily": 0.2768942474010253,
+        "worst_day": -31.03,
+        "max_dd": 28.63
+      },
+      "rank_outside": 5
+    },
+    {
+      "id": "v036_funding_gate_both_vol9_k1.5_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 12,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 307.31,
+        "t": 1.96,
+        "trades": 76,
+        "dsr": 0.18497850243780622,
+        "sharpe_daily": 0.2768942474010253,
+        "worst_day": -31.03,
+        "max_dd": 28.63
+      },
+      "rank_outside": 9
+    },
+    {
+      "id": "v052_funding_gate_both_vol9_k2.0_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 12,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 307.31,
+        "t": 1.96,
+        "trades": 76,
+        "dsr": 0.18497850243780622,
+        "sharpe_daily": 0.2768942474010253,
+        "worst_day": -31.03,
+        "max_dd": 28.63
+      },
+      "rank_outside": 13
+    },
+    {
+      "id": "v068_funding_gate_both_vol8_k1.0_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 12,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 307.31,
+        "t": 1.96,
+        "trades": 76,
+        "dsr": 0.18497850243780622,
+        "sharpe_daily": 0.2768942474010253,
+        "worst_day": -31.03,
+        "max_dd": 28.63
+      },
+      "rank_outside": 17
+    },
+    {
+      "id": "v084_funding_gate_both_vol8_k1.5_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 12,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 307.31,
+        "t": 1.96,
+        "trades": 76,
+        "dsr": 0.18497850243780622,
+        "sharpe_daily": 0.2768942474010253,
+        "worst_day": -31.03,
+        "max_dd": 28.63
+      },
+      "rank_outside": 21
+    }
+  ],
+  "top10_outside": [
+    {
+      "id": "v004_funding_gate_both_fixed_k3.0_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 12,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 307.31,
+        "t": 1.96,
+        "trades": 76,
+        "dsr": 0.18497850243780622,
+        "sharpe_daily": 0.2768942474010253,
+        "worst_day": -31.03,
+        "max_dd": 28.63
+      },
+      "rank_outside": 1
+    },
+    {
+      "id": "v005_funding_gate_both_fixed_k3.0_c24",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 24,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 313.03,
+        "t": 1.67,
+        "trades": 51,
+        "dsr": 0.0770781969969625,
+        "sharpe_daily": 0.23659698052669975,
+        "worst_day": -40.44,
+        "max_dd": 78.8
+      },
+      "rank_outside": 2
+    },
+    {
+      "id": "v006_funding_gate_both_fixed_k3.0_c36",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 36,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 252.56,
+        "t": 1.28,
+        "trades": 52,
+        "dsr": 0.029984166260733636,
+        "sharpe_daily": 0.18142667472270116,
+        "worst_day": -58.34,
+        "max_dd": 93.59
+      },
+      "rank_outside": 3
+    },
+    {
+      "id": "v007_funding_gate_both_fixed_k3.0_c48",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 48,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 309.13,
+        "t": 1.71,
+        "trades": 62,
+        "dsr": 0.06370875773860313,
+        "sharpe_daily": 0.24167175643880498,
+        "worst_day": -49.3,
+        "max_dd": 96.59
+      },
+      "rank_outside": 4
+    },
+    {
+      "id": "v020_funding_gate_both_vol9_k1.0_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 12,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 307.31,
+        "t": 1.96,
+        "trades": 76,
+        "dsr": 0.18497850243780622,
+        "sharpe_daily": 0.2768942474010253,
+        "worst_day": -31.03,
+        "max_dd": 28.63
+      },
+      "rank_outside": 5
+    },
+    {
+      "id": "v021_funding_gate_both_vol9_k1.0_c24",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 24,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 312.99,
+        "t": 1.67,
+        "trades": 53,
+        "dsr": 0.07707922042845472,
+        "sharpe_daily": 0.23660744409213005,
+        "worst_day": -40.44,
+        "max_dd": 78.8
+      },
+      "rank_outside": 6
+    },
+    {
+      "id": "v022_funding_gate_both_vol9_k1.0_c36",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 36,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 252.56,
+        "t": 1.28,
+        "trades": 52,
+        "dsr": 0.029984166260733636,
+        "sharpe_daily": 0.18142667472270116,
+        "worst_day": -58.34,
+        "max_dd": 93.59
+      },
+      "rank_outside": 7
+    },
+    {
+      "id": "v023_funding_gate_both_vol9_k1.0_c48",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 48,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 310.06,
+        "t": 1.76,
+        "trades": 63,
+        "dsr": 0.07041454360554378,
+        "sharpe_daily": 0.24819729013632924,
+        "worst_day": -49.3,
+        "max_dd": 85.89
+      },
+      "rank_outside": 8
+    },
+    {
+      "id": "v036_funding_gate_both_vol9_k1.5_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 12,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 307.31,
+        "t": 1.96,
+        "trades": 76,
+        "dsr": 0.18497850243780622,
+        "sharpe_daily": 0.2768942474010253,
+        "worst_day": -31.03,
+        "max_dd": 28.63
+      },
+      "rank_outside": 9
+    },
+    {
+      "id": "v037_funding_gate_both_vol9_k1.5_c24",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 24,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 312.99,
+        "t": 1.67,
+        "trades": 53,
+        "dsr": 0.07707922042845472,
+        "sharpe_daily": 0.23660744409213005,
+        "worst_day": -40.44,
+        "max_dd": 78.8
+      },
+      "rank_outside": 10
+    }
+  ],
+  "bottom5_outside": [
+    {
+      "id": "v075_raw_short_only_vol8_k1.0_c48",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 48,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 116.88,
+        "t": 0.66,
+        "trades": 49,
+        "dsr": 0.004720037623556939,
+        "sharpe_daily": 0.09342287161830934,
+        "worst_day": -58.34,
+        "max_dd": 106.15
+      },
+      "rank_outside": 96
+    },
+    {
+      "id": "v088_raw_short_only_vol8_k1.5_c12",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 12,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 208.06,
+        "t": 1.55,
+        "trades": 79,
+        "dsr": 0.0452431941232716,
+        "sharpe_daily": 0.2193671286174692,
+        "worst_day": -39.24,
+        "max_dd": 90.65
+      },
+      "rank_outside": 97
+    },
+    {
+      "id": "v089_raw_short_only_vol8_k1.5_c24",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 24,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 251.74,
+        "t": 1.53,
+        "trades": 61,
+        "dsr": 0.047772967451638004,
+        "sharpe_daily": 0.2159055446499316,
+        "worst_day": -37.52,
+        "max_dd": 63.12
+      },
+      "rank_outside": 98
+    },
+    {
+      "id": "v090_raw_short_only_vol8_k1.5_c36",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 36,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 158.78,
+        "t": 0.88,
+        "trades": 53,
+        "dsr": 0.008755601043036354,
+        "sharpe_daily": 0.12471533109839951,
+        "worst_day": -58.35,
+        "max_dd": 108.53
+      },
+      "rank_outside": 99
+    },
+    {
+      "id": "v091_raw_short_only_vol8_k1.5_c48",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 48,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 116.88,
+        "t": 0.66,
+        "trades": 49,
+        "dsr": 0.004720037623556939,
+        "sharpe_daily": 0.09342287161830934,
+        "worst_day": -58.34,
+        "max_dd": 106.15
+      },
+      "rank_outside": 100
+    }
+  ],
+  "all": [
+    {
+      "id": "v004_funding_gate_both_fixed_k3.0_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 12,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 307.31,
+        "t": 1.96,
+        "trades": 76,
+        "dsr": 0.18497850243780622,
+        "sharpe_daily": 0.2768942474010253,
+        "worst_day": -31.03,
+        "max_dd": 28.63
+      },
+      "rank_outside": 1
+    },
+    {
+      "id": "v005_funding_gate_both_fixed_k3.0_c24",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 24,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 313.03,
+        "t": 1.67,
+        "trades": 51,
+        "dsr": 0.0770781969969625,
+        "sharpe_daily": 0.23659698052669975,
+        "worst_day": -40.44,
+        "max_dd": 78.8
+      },
+      "rank_outside": 2
+    },
+    {
+      "id": "v006_funding_gate_both_fixed_k3.0_c36",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 36,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 252.56,
+        "t": 1.28,
+        "trades": 52,
+        "dsr": 0.029984166260733636,
+        "sharpe_daily": 0.18142667472270116,
+        "worst_day": -58.34,
+        "max_dd": 93.59
+      },
+      "rank_outside": 3
+    },
+    {
+      "id": "v007_funding_gate_both_fixed_k3.0_c48",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 48,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 309.13,
+        "t": 1.71,
+        "trades": 62,
+        "dsr": 0.06370875773860313,
+        "sharpe_daily": 0.24167175643880498,
+        "worst_day": -49.3,
+        "max_dd": 96.59
+      },
+      "rank_outside": 4
+    },
+    {
+      "id": "v020_funding_gate_both_vol9_k1.0_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 12,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 307.31,
+        "t": 1.96,
+        "trades": 76,
+        "dsr": 0.18497850243780622,
+        "sharpe_daily": 0.2768942474010253,
+        "worst_day": -31.03,
+        "max_dd": 28.63
+      },
+      "rank_outside": 5
+    },
+    {
+      "id": "v021_funding_gate_both_vol9_k1.0_c24",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 24,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 312.99,
+        "t": 1.67,
+        "trades": 53,
+        "dsr": 0.07707922042845472,
+        "sharpe_daily": 0.23660744409213005,
+        "worst_day": -40.44,
+        "max_dd": 78.8
+      },
+      "rank_outside": 6
+    },
+    {
+      "id": "v022_funding_gate_both_vol9_k1.0_c36",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 36,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 252.56,
+        "t": 1.28,
+        "trades": 52,
+        "dsr": 0.029984166260733636,
+        "sharpe_daily": 0.18142667472270116,
+        "worst_day": -58.34,
+        "max_dd": 93.59
+      },
+      "rank_outside": 7
+    },
+    {
+      "id": "v023_funding_gate_both_vol9_k1.0_c48",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 48,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 310.06,
+        "t": 1.76,
+        "trades": 63,
+        "dsr": 0.07041454360554378,
+        "sharpe_daily": 0.24819729013632924,
+        "worst_day": -49.3,
+        "max_dd": 85.89
+      },
+      "rank_outside": 8
+    },
+    {
+      "id": "v036_funding_gate_both_vol9_k1.5_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 12,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 307.31,
+        "t": 1.96,
+        "trades": 76,
+        "dsr": 0.18497850243780622,
+        "sharpe_daily": 0.2768942474010253,
+        "worst_day": -31.03,
+        "max_dd": 28.63
+      },
+      "rank_outside": 9
+    },
+    {
+      "id": "v037_funding_gate_both_vol9_k1.5_c24",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 24,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 312.99,
+        "t": 1.67,
+        "trades": 53,
+        "dsr": 0.07707922042845472,
+        "sharpe_daily": 0.23660744409213005,
+        "worst_day": -40.44,
+        "max_dd": 78.8
+      },
+      "rank_outside": 10
+    },
+    {
+      "id": "v038_funding_gate_both_vol9_k1.5_c36",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 36,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 252.56,
+        "t": 1.28,
+        "trades": 52,
+        "dsr": 0.029984166260733636,
+        "sharpe_daily": 0.18142667472270116,
+        "worst_day": -58.34,
+        "max_dd": 93.59
+      },
+      "rank_outside": 11
+    },
+    {
+      "id": "v039_funding_gate_both_vol9_k1.5_c48",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 48,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 310.06,
+        "t": 1.76,
+        "trades": 63,
+        "dsr": 0.07041454360554378,
+        "sharpe_daily": 0.24819729013632924,
+        "worst_day": -49.3,
+        "max_dd": 85.89
+      },
+      "rank_outside": 12
+    },
+    {
+      "id": "v052_funding_gate_both_vol9_k2.0_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 12,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 307.31,
+        "t": 1.96,
+        "trades": 76,
+        "dsr": 0.18497850243780622,
+        "sharpe_daily": 0.2768942474010253,
+        "worst_day": -31.03,
+        "max_dd": 28.63
+      },
+      "rank_outside": 13
+    },
+    {
+      "id": "v053_funding_gate_both_vol9_k2.0_c24",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 24,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 312.99,
+        "t": 1.67,
+        "trades": 53,
+        "dsr": 0.07707922042845472,
+        "sharpe_daily": 0.23660744409213005,
+        "worst_day": -40.44,
+        "max_dd": 78.8
+      },
+      "rank_outside": 14
+    },
+    {
+      "id": "v054_funding_gate_both_vol9_k2.0_c36",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 36,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 252.56,
+        "t": 1.28,
+        "trades": 52,
+        "dsr": 0.029984166260733636,
+        "sharpe_daily": 0.18142667472270116,
+        "worst_day": -58.34,
+        "max_dd": 93.59
+      },
+      "rank_outside": 15
+    },
+    {
+      "id": "v055_funding_gate_both_vol9_k2.0_c48",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 48,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 310.06,
+        "t": 1.76,
+        "trades": 63,
+        "dsr": 0.07041454360554378,
+        "sharpe_daily": 0.24819729013632924,
+        "worst_day": -49.3,
+        "max_dd": 85.89
+      },
+      "rank_outside": 16
+    },
+    {
+      "id": "v068_funding_gate_both_vol8_k1.0_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 12,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 307.31,
+        "t": 1.96,
+        "trades": 76,
+        "dsr": 0.18497850243780622,
+        "sharpe_daily": 0.2768942474010253,
+        "worst_day": -31.03,
+        "max_dd": 28.63
+      },
+      "rank_outside": 17
+    },
+    {
+      "id": "v069_funding_gate_both_vol8_k1.0_c24",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 24,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 312.99,
+        "t": 1.67,
+        "trades": 53,
+        "dsr": 0.07707922042845472,
+        "sharpe_daily": 0.23660744409213005,
+        "worst_day": -40.44,
+        "max_dd": 78.8
+      },
+      "rank_outside": 18
+    },
+    {
+      "id": "v070_funding_gate_both_vol8_k1.0_c36",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 36,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 252.56,
+        "t": 1.28,
+        "trades": 52,
+        "dsr": 0.029984166260733636,
+        "sharpe_daily": 0.18142667472270116,
+        "worst_day": -58.34,
+        "max_dd": 93.59
+      },
+      "rank_outside": 19
+    },
+    {
+      "id": "v071_funding_gate_both_vol8_k1.0_c48",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 48,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 310.06,
+        "t": 1.76,
+        "trades": 63,
+        "dsr": 0.07041454360554378,
+        "sharpe_daily": 0.24819729013632924,
+        "worst_day": -49.3,
+        "max_dd": 85.89
+      },
+      "rank_outside": 20
+    },
+    {
+      "id": "v084_funding_gate_both_vol8_k1.5_c12",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 12,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 307.31,
+        "t": 1.96,
+        "trades": 76,
+        "dsr": 0.18497850243780622,
+        "sharpe_daily": 0.2768942474010253,
+        "worst_day": -31.03,
+        "max_dd": 28.63
+      },
+      "rank_outside": 21
+    },
+    {
+      "id": "v085_funding_gate_both_vol8_k1.5_c24",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 24,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 312.99,
+        "t": 1.67,
+        "trades": 53,
+        "dsr": 0.07707922042845472,
+        "sharpe_daily": 0.23660744409213005,
+        "worst_day": -40.44,
+        "max_dd": 78.8
+      },
+      "rank_outside": 22
+    },
+    {
+      "id": "v086_funding_gate_both_vol8_k1.5_c36",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 36,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 252.56,
+        "t": 1.28,
+        "trades": 52,
+        "dsr": 0.029984166260733636,
+        "sharpe_daily": 0.18142667472270116,
+        "worst_day": -58.34,
+        "max_dd": 93.59
+      },
+      "rank_outside": 23
+    },
+    {
+      "id": "v087_funding_gate_both_vol8_k1.5_c48",
+      "entry": "funding_gate",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 48,
+      "outside": {
+        "net": 112.85,
+        "t": 1.36,
+        "trades": 16,
+        "dsr": 0.033122717682865566,
+        "sharpe_daily": 0.41154982237675414,
+        "worst_day": -23.11,
+        "max_dd": 32.06
+      },
+      "heldout": {
+        "net": 310.06,
+        "t": 1.76,
+        "trades": 63,
+        "dsr": 0.07041454360554378,
+        "sharpe_daily": 0.24819729013632924,
+        "worst_day": -49.3,
+        "max_dd": 85.89
+      },
+      "rank_outside": 24
+    },
+    {
+      "id": "v001_raw_both_fixed_k3.0_c24",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 24,
+      "outside": {
+        "net": 77.36,
+        "t": 1.28,
+        "trades": 22,
+        "dsr": 0.039987642696061754,
+        "sharpe_daily": 0.3869010599411289,
+        "worst_day": -11.26,
+        "max_dd": 14.85
+      },
+      "heldout": {
+        "net": 325.95,
+        "t": 2.01,
+        "trades": 63,
+        "dsr": 0.12055756002504892,
+        "sharpe_daily": 0.2848898971430429,
+        "worst_day": -40.17,
+        "max_dd": 69.69
+      },
+      "rank_outside": 25
+    },
+    {
+      "id": "v017_raw_both_vol9_k1.0_c24",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 24,
+      "outside": {
+        "net": 77.36,
+        "t": 1.28,
+        "trades": 22,
+        "dsr": 0.039987642696061754,
+        "sharpe_daily": 0.3869010599411289,
+        "worst_day": -11.26,
+        "max_dd": 14.85
+      },
+      "heldout": {
+        "net": 331.19,
+        "t": 2.1,
+        "trades": 64,
+        "dsr": 0.14102009547100097,
+        "sharpe_daily": 0.2973341802427445,
+        "worst_day": -35.71,
+        "max_dd": 60.8
+      },
+      "rank_outside": 26
+    },
+    {
+      "id": "v033_raw_both_vol9_k1.5_c24",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 24,
+      "outside": {
+        "net": 77.36,
+        "t": 1.28,
+        "trades": 22,
+        "dsr": 0.039987642696061754,
+        "sharpe_daily": 0.3869010599411289,
+        "worst_day": -11.26,
+        "max_dd": 14.85
+      },
+      "heldout": {
+        "net": 331.19,
+        "t": 2.1,
+        "trades": 64,
+        "dsr": 0.14102009547100097,
+        "sharpe_daily": 0.2973341802427445,
+        "worst_day": -35.71,
+        "max_dd": 60.8
+      },
+      "rank_outside": 27
+    },
+    {
+      "id": "v049_raw_both_vol9_k2.0_c24",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 24,
+      "outside": {
+        "net": 77.36,
+        "t": 1.28,
+        "trades": 22,
+        "dsr": 0.039987642696061754,
+        "sharpe_daily": 0.3869010599411289,
+        "worst_day": -11.26,
+        "max_dd": 14.85
+      },
+      "heldout": {
+        "net": 331.19,
+        "t": 2.1,
+        "trades": 64,
+        "dsr": 0.14102009547100097,
+        "sharpe_daily": 0.2973341802427445,
+        "worst_day": -35.71,
+        "max_dd": 60.8
+      },
+      "rank_outside": 28
+    },
+    {
+      "id": "v065_raw_both_vol8_k1.0_c24",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 24,
+      "outside": {
+        "net": 77.36,
+        "t": 1.28,
+        "trades": 22,
+        "dsr": 0.039987642696061754,
+        "sharpe_daily": 0.3869010599411289,
+        "worst_day": -11.26,
+        "max_dd": 14.85
+      },
+      "heldout": {
+        "net": 331.19,
+        "t": 2.1,
+        "trades": 64,
+        "dsr": 0.14102009547100097,
+        "sharpe_daily": 0.2973341802427445,
+        "worst_day": -35.71,
+        "max_dd": 60.8
+      },
+      "rank_outside": 29
+    },
+    {
+      "id": "v081_raw_both_vol8_k1.5_c24",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 24,
+      "outside": {
+        "net": 77.36,
+        "t": 1.28,
+        "trades": 22,
+        "dsr": 0.039987642696061754,
+        "sharpe_daily": 0.3869010599411289,
+        "worst_day": -11.26,
+        "max_dd": 14.85
+      },
+      "heldout": {
+        "net": 331.19,
+        "t": 2.1,
+        "trades": 64,
+        "dsr": 0.14102009547100097,
+        "sharpe_daily": 0.2973341802427445,
+        "worst_day": -35.71,
+        "max_dd": 60.8
+      },
+      "rank_outside": 30
+    },
+    {
+      "id": "v097_raw_both_vol8_k2.0_c24",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 2.0,
+      "cool": 24,
+      "outside": {
+        "net": 77.36,
+        "t": 1.28,
+        "trades": 22,
+        "dsr": 0.039987642696061754,
+        "sharpe_daily": 0.3869010599411289,
+        "worst_day": -11.26,
+        "max_dd": 14.85
+      },
+      "heldout": {
+        "net": 331.19,
+        "t": 2.1,
+        "trades": 64,
+        "dsr": 0.14102009547100097,
+        "sharpe_daily": 0.2973341802427445,
+        "worst_day": -35.71,
+        "max_dd": 60.8
+      },
+      "rank_outside": 31
+    },
+    {
+      "id": "v003_raw_both_fixed_k3.0_c48",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 48,
+      "outside": {
+        "net": 76.96,
+        "t": 1.27,
+        "trades": 22,
+        "dsr": 0.03818079144178854,
+        "sharpe_daily": 0.3834885637813077,
+        "worst_day": -11.26,
+        "max_dd": 15.42
+      },
+      "heldout": {
+        "net": 330.47,
+        "t": 1.95,
+        "trades": 62,
+        "dsr": 0.11837105793749342,
+        "sharpe_daily": 0.2763097712399526,
+        "worst_day": -31.73,
+        "max_dd": 65.76
+      },
+      "rank_outside": 32
+    },
+    {
+      "id": "v019_raw_both_vol9_k1.0_c48",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 48,
+      "outside": {
+        "net": 76.96,
+        "t": 1.27,
+        "trades": 22,
+        "dsr": 0.03818079144178854,
+        "sharpe_daily": 0.3834885637813077,
+        "worst_day": -11.26,
+        "max_dd": 15.42
+      },
+      "heldout": {
+        "net": 332.63,
+        "t": 1.97,
+        "trades": 62,
+        "dsr": 0.12324327409755631,
+        "sharpe_daily": 0.2788992333410267,
+        "worst_day": -31.73,
+        "max_dd": 63.6
+      },
+      "rank_outside": 33
+    },
+    {
+      "id": "v035_raw_both_vol9_k1.5_c48",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 48,
+      "outside": {
+        "net": 76.96,
+        "t": 1.27,
+        "trades": 22,
+        "dsr": 0.03818079144178854,
+        "sharpe_daily": 0.3834885637813077,
+        "worst_day": -11.26,
+        "max_dd": 15.42
+      },
+      "heldout": {
+        "net": 332.63,
+        "t": 1.97,
+        "trades": 62,
+        "dsr": 0.12324327409755631,
+        "sharpe_daily": 0.2788992333410267,
+        "worst_day": -31.73,
+        "max_dd": 63.6
+      },
+      "rank_outside": 34
+    },
+    {
+      "id": "v051_raw_both_vol9_k2.0_c48",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 48,
+      "outside": {
+        "net": 76.96,
+        "t": 1.27,
+        "trades": 22,
+        "dsr": 0.03818079144178854,
+        "sharpe_daily": 0.3834885637813077,
+        "worst_day": -11.26,
+        "max_dd": 15.42
+      },
+      "heldout": {
+        "net": 332.63,
+        "t": 1.97,
+        "trades": 62,
+        "dsr": 0.12324327409755631,
+        "sharpe_daily": 0.2788992333410267,
+        "worst_day": -31.73,
+        "max_dd": 63.6
+      },
+      "rank_outside": 35
+    },
+    {
+      "id": "v067_raw_both_vol8_k1.0_c48",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 48,
+      "outside": {
+        "net": 76.96,
+        "t": 1.27,
+        "trades": 22,
+        "dsr": 0.03818079144178854,
+        "sharpe_daily": 0.3834885637813077,
+        "worst_day": -11.26,
+        "max_dd": 15.42
+      },
+      "heldout": {
+        "net": 332.63,
+        "t": 1.97,
+        "trades": 62,
+        "dsr": 0.12324327409755631,
+        "sharpe_daily": 0.2788992333410267,
+        "worst_day": -31.73,
+        "max_dd": 63.6
+      },
+      "rank_outside": 36
+    },
+    {
+      "id": "v083_raw_both_vol8_k1.5_c48",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 48,
+      "outside": {
+        "net": 76.96,
+        "t": 1.27,
+        "trades": 22,
+        "dsr": 0.03818079144178854,
+        "sharpe_daily": 0.3834885637813077,
+        "worst_day": -11.26,
+        "max_dd": 15.42
+      },
+      "heldout": {
+        "net": 332.63,
+        "t": 1.97,
+        "trades": 62,
+        "dsr": 0.12324327409755631,
+        "sharpe_daily": 0.2788992333410267,
+        "worst_day": -31.73,
+        "max_dd": 63.6
+      },
+      "rank_outside": 37
+    },
+    {
+      "id": "v099_raw_both_vol8_k2.0_c48",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 2.0,
+      "cool": 48,
+      "outside": {
+        "net": 76.96,
+        "t": 1.27,
+        "trades": 22,
+        "dsr": 0.03818079144178854,
+        "sharpe_daily": 0.3834885637813077,
+        "worst_day": -11.26,
+        "max_dd": 15.42
+      },
+      "heldout": {
+        "net": 332.63,
+        "t": 1.97,
+        "trades": 62,
+        "dsr": 0.12324327409755631,
+        "sharpe_daily": 0.2788992333410267,
+        "worst_day": -31.73,
+        "max_dd": 63.6
+      },
+      "rank_outside": 38
+    },
+    {
+      "id": "v002_raw_both_fixed_k3.0_c36",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 36,
+      "outside": {
+        "net": 76.91,
+        "t": 1.27,
+        "trades": 23,
+        "dsr": 0.03801955265544432,
+        "sharpe_daily": 0.3831380379673425,
+        "worst_day": -11.31,
+        "max_dd": 15.42
+      },
+      "heldout": {
+        "net": 417.95,
+        "t": 2.14,
+        "trades": 62,
+        "dsr": 0.3212260268774966,
+        "sharpe_daily": 0.30292191223539106,
+        "worst_day": -32.39,
+        "max_dd": 42.57
+      },
+      "rank_outside": 39
+    },
+    {
+      "id": "v018_raw_both_vol9_k1.0_c36",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 36,
+      "outside": {
+        "net": 76.91,
+        "t": 1.27,
+        "trades": 23,
+        "dsr": 0.03801955265544432,
+        "sharpe_daily": 0.3831380379673425,
+        "worst_day": -11.31,
+        "max_dd": 15.42
+      },
+      "heldout": {
+        "net": 417.73,
+        "t": 2.14,
+        "trades": 64,
+        "dsr": 0.3181735928602527,
+        "sharpe_daily": 0.3020191951307363,
+        "worst_day": -33.03,
+        "max_dd": 42.57
+      },
+      "rank_outside": 40
+    },
+    {
+      "id": "v034_raw_both_vol9_k1.5_c36",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 36,
+      "outside": {
+        "net": 76.91,
+        "t": 1.27,
+        "trades": 23,
+        "dsr": 0.03801955265544432,
+        "sharpe_daily": 0.3831380379673425,
+        "worst_day": -11.31,
+        "max_dd": 15.42
+      },
+      "heldout": {
+        "net": 417.73,
+        "t": 2.14,
+        "trades": 64,
+        "dsr": 0.3181735928602527,
+        "sharpe_daily": 0.3020191951307363,
+        "worst_day": -33.03,
+        "max_dd": 42.57
+      },
+      "rank_outside": 41
+    },
+    {
+      "id": "v050_raw_both_vol9_k2.0_c36",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 36,
+      "outside": {
+        "net": 76.91,
+        "t": 1.27,
+        "trades": 23,
+        "dsr": 0.03801955265544432,
+        "sharpe_daily": 0.3831380379673425,
+        "worst_day": -11.31,
+        "max_dd": 15.42
+      },
+      "heldout": {
+        "net": 417.73,
+        "t": 2.14,
+        "trades": 64,
+        "dsr": 0.3181735928602527,
+        "sharpe_daily": 0.3020191951307363,
+        "worst_day": -33.03,
+        "max_dd": 42.57
+      },
+      "rank_outside": 42
+    },
+    {
+      "id": "v066_raw_both_vol8_k1.0_c36",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 36,
+      "outside": {
+        "net": 76.91,
+        "t": 1.27,
+        "trades": 23,
+        "dsr": 0.03801955265544432,
+        "sharpe_daily": 0.3831380379673425,
+        "worst_day": -11.31,
+        "max_dd": 15.42
+      },
+      "heldout": {
+        "net": 417.73,
+        "t": 2.14,
+        "trades": 64,
+        "dsr": 0.3181735928602527,
+        "sharpe_daily": 0.3020191951307363,
+        "worst_day": -33.03,
+        "max_dd": 42.57
+      },
+      "rank_outside": 43
+    },
+    {
+      "id": "v082_raw_both_vol8_k1.5_c36",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 36,
+      "outside": {
+        "net": 76.91,
+        "t": 1.27,
+        "trades": 23,
+        "dsr": 0.03801955265544432,
+        "sharpe_daily": 0.3831380379673425,
+        "worst_day": -11.31,
+        "max_dd": 15.42
+      },
+      "heldout": {
+        "net": 417.73,
+        "t": 2.14,
+        "trades": 64,
+        "dsr": 0.3181735928602527,
+        "sharpe_daily": 0.3020191951307363,
+        "worst_day": -33.03,
+        "max_dd": 42.57
+      },
+      "rank_outside": 44
+    },
+    {
+      "id": "v098_raw_both_vol8_k2.0_c36",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 2.0,
+      "cool": 36,
+      "outside": {
+        "net": 76.91,
+        "t": 1.27,
+        "trades": 23,
+        "dsr": 0.03801955265544432,
+        "sharpe_daily": 0.3831380379673425,
+        "worst_day": -11.31,
+        "max_dd": 15.42
+      },
+      "heldout": {
+        "net": 417.73,
+        "t": 2.14,
+        "trades": 64,
+        "dsr": 0.3181735928602527,
+        "sharpe_daily": 0.3020191951307363,
+        "worst_day": -33.03,
+        "max_dd": 42.57
+      },
+      "rank_outside": 45
+    },
+    {
+      "id": "v000_raw_both_fixed_k3.0_c12",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 12,
+      "outside": {
+        "net": 49.62,
+        "t": 0.72,
+        "trades": 23,
+        "dsr": 0.006012062093470882,
+        "sharpe_daily": 0.21772428630981278,
+        "worst_day": -23.86,
+        "max_dd": 37.17
+      },
+      "heldout": {
+        "net": 290.31,
+        "t": 1.84,
+        "trades": 70,
+        "dsr": 0.15317832450156427,
+        "sharpe_daily": 0.26053644897616707,
+        "worst_day": -31.24,
+        "max_dd": 55.29
+      },
+      "rank_outside": 46
+    },
+    {
+      "id": "v016_raw_both_vol9_k1.0_c12",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 12,
+      "outside": {
+        "net": 49.62,
+        "t": 0.72,
+        "trades": 23,
+        "dsr": 0.006012062093470882,
+        "sharpe_daily": 0.21772428630981278,
+        "worst_day": -23.86,
+        "max_dd": 37.17
+      },
+      "heldout": {
+        "net": 290.31,
+        "t": 1.84,
+        "trades": 70,
+        "dsr": 0.15317832450156427,
+        "sharpe_daily": 0.26053644897616707,
+        "worst_day": -31.24,
+        "max_dd": 55.29
+      },
+      "rank_outside": 47
+    },
+    {
+      "id": "v032_raw_both_vol9_k1.5_c12",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 12,
+      "outside": {
+        "net": 49.62,
+        "t": 0.72,
+        "trades": 23,
+        "dsr": 0.006012062093470882,
+        "sharpe_daily": 0.21772428630981278,
+        "worst_day": -23.86,
+        "max_dd": 37.17
+      },
+      "heldout": {
+        "net": 290.31,
+        "t": 1.84,
+        "trades": 70,
+        "dsr": 0.15317832450156427,
+        "sharpe_daily": 0.26053644897616707,
+        "worst_day": -31.24,
+        "max_dd": 55.29
+      },
+      "rank_outside": 48
+    },
+    {
+      "id": "v048_raw_both_vol9_k2.0_c12",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 12,
+      "outside": {
+        "net": 49.62,
+        "t": 0.72,
+        "trades": 23,
+        "dsr": 0.006012062093470882,
+        "sharpe_daily": 0.21772428630981278,
+        "worst_day": -23.86,
+        "max_dd": 37.17
+      },
+      "heldout": {
+        "net": 290.31,
+        "t": 1.84,
+        "trades": 70,
+        "dsr": 0.15317832450156427,
+        "sharpe_daily": 0.26053644897616707,
+        "worst_day": -31.24,
+        "max_dd": 55.29
+      },
+      "rank_outside": 49
+    },
+    {
+      "id": "v064_raw_both_vol8_k1.0_c12",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 12,
+      "outside": {
+        "net": 49.62,
+        "t": 0.72,
+        "trades": 23,
+        "dsr": 0.006012062093470882,
+        "sharpe_daily": 0.21772428630981278,
+        "worst_day": -23.86,
+        "max_dd": 37.17
+      },
+      "heldout": {
+        "net": 290.31,
+        "t": 1.84,
+        "trades": 70,
+        "dsr": 0.15317832450156427,
+        "sharpe_daily": 0.26053644897616707,
+        "worst_day": -31.24,
+        "max_dd": 55.29
+      },
+      "rank_outside": 50
+    },
+    {
+      "id": "v080_raw_both_vol8_k1.5_c12",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 12,
+      "outside": {
+        "net": 49.62,
+        "t": 0.72,
+        "trades": 23,
+        "dsr": 0.006012062093470882,
+        "sharpe_daily": 0.21772428630981278,
+        "worst_day": -23.86,
+        "max_dd": 37.17
+      },
+      "heldout": {
+        "net": 290.31,
+        "t": 1.84,
+        "trades": 70,
+        "dsr": 0.15317832450156427,
+        "sharpe_daily": 0.26053644897616707,
+        "worst_day": -31.24,
+        "max_dd": 55.29
+      },
+      "rank_outside": 51
+    },
+    {
+      "id": "v096_raw_both_vol8_k2.0_c12",
+      "entry": "raw",
+      "side": "both",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 2.0,
+      "cool": 12,
+      "outside": {
+        "net": 49.62,
+        "t": 0.72,
+        "trades": 23,
+        "dsr": 0.006012062093470882,
+        "sharpe_daily": 0.21772428630981278,
+        "worst_day": -23.86,
+        "max_dd": 37.17
+      },
+      "heldout": {
+        "net": 290.31,
+        "t": 1.84,
+        "trades": 70,
+        "dsr": 0.15317832450156427,
+        "sharpe_daily": 0.26053644897616707,
+        "worst_day": -31.24,
+        "max_dd": 55.29
+      },
+      "rank_outside": 52
+    },
+    {
+      "id": "v012_funding_gate_short_only_fixed_k3.0_c12",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 12,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 222.88,
+        "t": 1.54,
+        "trades": 72,
+        "dsr": 0.04747924101959616,
+        "sharpe_daily": 0.2178079223142527,
+        "worst_day": -35.71,
+        "max_dd": 67.55
+      },
+      "rank_outside": 53
+    },
+    {
+      "id": "v013_funding_gate_short_only_fixed_k3.0_c24",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 24,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 264.83,
+        "t": 1.45,
+        "trades": 52,
+        "dsr": 0.041653254407656715,
+        "sharpe_daily": 0.20487939315821305,
+        "worst_day": -40.44,
+        "max_dd": 78.8
+      },
+      "rank_outside": 54
+    },
+    {
+      "id": "v014_funding_gate_short_only_fixed_k3.0_c36",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 36,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 201.22,
+        "t": 1.09,
+        "trades": 51,
+        "dsr": 0.014770356113498084,
+        "sharpe_daily": 0.15368049380940016,
+        "worst_day": -58.34,
+        "max_dd": 106.52
+      },
+      "rank_outside": 55
+    },
+    {
+      "id": "v015_funding_gate_short_only_fixed_k3.0_c48",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 48,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 322.82,
+        "t": 1.82,
+        "trades": 61,
+        "dsr": 0.07824312998909838,
+        "sharpe_daily": 0.2567432206756987,
+        "worst_day": -49.3,
+        "max_dd": 83.16
+      },
+      "rank_outside": 56
+    },
+    {
+      "id": "v028_funding_gate_short_only_vol9_k1.0_c12",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 12,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 222.88,
+        "t": 1.54,
+        "trades": 72,
+        "dsr": 0.04747924101959616,
+        "sharpe_daily": 0.2178079223142527,
+        "worst_day": -35.71,
+        "max_dd": 67.55
+      },
+      "rank_outside": 57
+    },
+    {
+      "id": "v029_funding_gate_short_only_vol9_k1.0_c24",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 24,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 264.83,
+        "t": 1.45,
+        "trades": 52,
+        "dsr": 0.041653254407656715,
+        "sharpe_daily": 0.20487939315821305,
+        "worst_day": -40.44,
+        "max_dd": 78.8
+      },
+      "rank_outside": 58
+    },
+    {
+      "id": "v030_funding_gate_short_only_vol9_k1.0_c36",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 36,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 201.22,
+        "t": 1.09,
+        "trades": 51,
+        "dsr": 0.014770356113498084,
+        "sharpe_daily": 0.15368049380940016,
+        "worst_day": -58.34,
+        "max_dd": 106.52
+      },
+      "rank_outside": 59
+    },
+    {
+      "id": "v031_funding_gate_short_only_vol9_k1.0_c48",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 48,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 328.07,
+        "t": 1.89,
+        "trades": 62,
+        "dsr": 0.09064025609547327,
+        "sharpe_daily": 0.2676410779931994,
+        "worst_day": -49.3,
+        "max_dd": 74.47
+      },
+      "rank_outside": 60
+    },
+    {
+      "id": "v044_funding_gate_short_only_vol9_k1.5_c12",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 12,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 222.88,
+        "t": 1.54,
+        "trades": 72,
+        "dsr": 0.04747924101959616,
+        "sharpe_daily": 0.2178079223142527,
+        "worst_day": -35.71,
+        "max_dd": 67.55
+      },
+      "rank_outside": 61
+    },
+    {
+      "id": "v045_funding_gate_short_only_vol9_k1.5_c24",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 24,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 264.83,
+        "t": 1.45,
+        "trades": 52,
+        "dsr": 0.041653254407656715,
+        "sharpe_daily": 0.20487939315821305,
+        "worst_day": -40.44,
+        "max_dd": 78.8
+      },
+      "rank_outside": 62
+    },
+    {
+      "id": "v046_funding_gate_short_only_vol9_k1.5_c36",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 36,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 201.22,
+        "t": 1.09,
+        "trades": 51,
+        "dsr": 0.014770356113498084,
+        "sharpe_daily": 0.15368049380940016,
+        "worst_day": -58.34,
+        "max_dd": 106.52
+      },
+      "rank_outside": 63
+    },
+    {
+      "id": "v047_funding_gate_short_only_vol9_k1.5_c48",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 48,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 328.07,
+        "t": 1.89,
+        "trades": 62,
+        "dsr": 0.09064025609547327,
+        "sharpe_daily": 0.2676410779931994,
+        "worst_day": -49.3,
+        "max_dd": 74.47
+      },
+      "rank_outside": 64
+    },
+    {
+      "id": "v060_funding_gate_short_only_vol9_k2.0_c12",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 12,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 222.88,
+        "t": 1.54,
+        "trades": 72,
+        "dsr": 0.04747924101959616,
+        "sharpe_daily": 0.2178079223142527,
+        "worst_day": -35.71,
+        "max_dd": 67.55
+      },
+      "rank_outside": 65
+    },
+    {
+      "id": "v061_funding_gate_short_only_vol9_k2.0_c24",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 24,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 264.83,
+        "t": 1.45,
+        "trades": 52,
+        "dsr": 0.041653254407656715,
+        "sharpe_daily": 0.20487939315821305,
+        "worst_day": -40.44,
+        "max_dd": 78.8
+      },
+      "rank_outside": 66
+    },
+    {
+      "id": "v062_funding_gate_short_only_vol9_k2.0_c36",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 36,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 201.22,
+        "t": 1.09,
+        "trades": 51,
+        "dsr": 0.014770356113498084,
+        "sharpe_daily": 0.15368049380940016,
+        "worst_day": -58.34,
+        "max_dd": 106.52
+      },
+      "rank_outside": 67
+    },
+    {
+      "id": "v063_funding_gate_short_only_vol9_k2.0_c48",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 48,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 328.07,
+        "t": 1.89,
+        "trades": 62,
+        "dsr": 0.09064025609547327,
+        "sharpe_daily": 0.2676410779931994,
+        "worst_day": -49.3,
+        "max_dd": 74.47
+      },
+      "rank_outside": 68
+    },
+    {
+      "id": "v076_funding_gate_short_only_vol8_k1.0_c12",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 12,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 222.88,
+        "t": 1.54,
+        "trades": 72,
+        "dsr": 0.04747924101959616,
+        "sharpe_daily": 0.2178079223142527,
+        "worst_day": -35.71,
+        "max_dd": 67.55
+      },
+      "rank_outside": 69
+    },
+    {
+      "id": "v077_funding_gate_short_only_vol8_k1.0_c24",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 24,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 264.83,
+        "t": 1.45,
+        "trades": 52,
+        "dsr": 0.041653254407656715,
+        "sharpe_daily": 0.20487939315821305,
+        "worst_day": -40.44,
+        "max_dd": 78.8
+      },
+      "rank_outside": 70
+    },
+    {
+      "id": "v078_funding_gate_short_only_vol8_k1.0_c36",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 36,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 201.22,
+        "t": 1.09,
+        "trades": 51,
+        "dsr": 0.014770356113498084,
+        "sharpe_daily": 0.15368049380940016,
+        "worst_day": -58.34,
+        "max_dd": 106.52
+      },
+      "rank_outside": 71
+    },
+    {
+      "id": "v079_funding_gate_short_only_vol8_k1.0_c48",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 48,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 328.07,
+        "t": 1.89,
+        "trades": 62,
+        "dsr": 0.09064025609547327,
+        "sharpe_daily": 0.2676410779931994,
+        "worst_day": -49.3,
+        "max_dd": 74.47
+      },
+      "rank_outside": 72
+    },
+    {
+      "id": "v092_funding_gate_short_only_vol8_k1.5_c12",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 12,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 222.88,
+        "t": 1.54,
+        "trades": 72,
+        "dsr": 0.04747924101959616,
+        "sharpe_daily": 0.2178079223142527,
+        "worst_day": -35.71,
+        "max_dd": 67.55
+      },
+      "rank_outside": 73
+    },
+    {
+      "id": "v093_funding_gate_short_only_vol8_k1.5_c24",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 24,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 264.83,
+        "t": 1.45,
+        "trades": 52,
+        "dsr": 0.041653254407656715,
+        "sharpe_daily": 0.20487939315821305,
+        "worst_day": -40.44,
+        "max_dd": 78.8
+      },
+      "rank_outside": 74
+    },
+    {
+      "id": "v094_funding_gate_short_only_vol8_k1.5_c36",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 36,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 201.22,
+        "t": 1.09,
+        "trades": 51,
+        "dsr": 0.014770356113498084,
+        "sharpe_daily": 0.15368049380940016,
+        "worst_day": -58.34,
+        "max_dd": 106.52
+      },
+      "rank_outside": 75
+    },
+    {
+      "id": "v095_funding_gate_short_only_vol8_k1.5_c48",
+      "entry": "funding_gate",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 48,
+      "outside": {
+        "net": 32.08,
+        "t": 0.33,
+        "trades": 16,
+        "dsr": 0.001668797252444898,
+        "sharpe_daily": 0.0999795950924563,
+        "worst_day": -37.95,
+        "max_dd": 48.82
+      },
+      "heldout": {
+        "net": 328.07,
+        "t": 1.89,
+        "trades": 62,
+        "dsr": 0.09064025609547327,
+        "sharpe_daily": 0.2676410779931994,
+        "worst_day": -49.3,
+        "max_dd": 74.47
+      },
+      "rank_outside": 76
+    },
+    {
+      "id": "v008_raw_short_only_fixed_k3.0_c12",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 12,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 208.06,
+        "t": 1.55,
+        "trades": 79,
+        "dsr": 0.0452431941232716,
+        "sharpe_daily": 0.2193671286174692,
+        "worst_day": -39.24,
+        "max_dd": 90.65
+      },
+      "rank_outside": 77
+    },
+    {
+      "id": "v009_raw_short_only_fixed_k3.0_c24",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 24,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 251.74,
+        "t": 1.53,
+        "trades": 61,
+        "dsr": 0.047772967451638004,
+        "sharpe_daily": 0.2159055446499316,
+        "worst_day": -37.52,
+        "max_dd": 63.12
+      },
+      "rank_outside": 78
+    },
+    {
+      "id": "v010_raw_short_only_fixed_k3.0_c36",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 36,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 158.78,
+        "t": 0.88,
+        "trades": 53,
+        "dsr": 0.008755601043036354,
+        "sharpe_daily": 0.12471533109839951,
+        "worst_day": -58.35,
+        "max_dd": 108.53
+      },
+      "rank_outside": 79
+    },
+    {
+      "id": "v011_raw_short_only_fixed_k3.0_c48",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "fixed",
+      "size_col": null,
+      "size_k": 3.0,
+      "cool": 48,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 116.88,
+        "t": 0.66,
+        "trades": 49,
+        "dsr": 0.004720037623556939,
+        "sharpe_daily": 0.09342287161830934,
+        "worst_day": -58.34,
+        "max_dd": 106.15
+      },
+      "rank_outside": 80
+    },
+    {
+      "id": "v024_raw_short_only_vol9_k1.0_c12",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 12,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 208.06,
+        "t": 1.55,
+        "trades": 79,
+        "dsr": 0.0452431941232716,
+        "sharpe_daily": 0.2193671286174692,
+        "worst_day": -39.24,
+        "max_dd": 90.65
+      },
+      "rank_outside": 81
+    },
+    {
+      "id": "v025_raw_short_only_vol9_k1.0_c24",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 24,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 251.74,
+        "t": 1.53,
+        "trades": 61,
+        "dsr": 0.047772967451638004,
+        "sharpe_daily": 0.2159055446499316,
+        "worst_day": -37.52,
+        "max_dd": 63.12
+      },
+      "rank_outside": 82
+    },
+    {
+      "id": "v026_raw_short_only_vol9_k1.0_c36",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 36,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 158.78,
+        "t": 0.88,
+        "trades": 53,
+        "dsr": 0.008755601043036354,
+        "sharpe_daily": 0.12471533109839951,
+        "worst_day": -58.35,
+        "max_dd": 108.53
+      },
+      "rank_outside": 83
+    },
+    {
+      "id": "v027_raw_short_only_vol9_k1.0_c48",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.0,
+      "cool": 48,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 116.88,
+        "t": 0.66,
+        "trades": 49,
+        "dsr": 0.004720037623556939,
+        "sharpe_daily": 0.09342287161830934,
+        "worst_day": -58.34,
+        "max_dd": 106.15
+      },
+      "rank_outside": 84
+    },
+    {
+      "id": "v040_raw_short_only_vol9_k1.5_c12",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 12,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 208.06,
+        "t": 1.55,
+        "trades": 79,
+        "dsr": 0.0452431941232716,
+        "sharpe_daily": 0.2193671286174692,
+        "worst_day": -39.24,
+        "max_dd": 90.65
+      },
+      "rank_outside": 85
+    },
+    {
+      "id": "v041_raw_short_only_vol9_k1.5_c24",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 24,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 251.74,
+        "t": 1.53,
+        "trades": 61,
+        "dsr": 0.047772967451638004,
+        "sharpe_daily": 0.2159055446499316,
+        "worst_day": -37.52,
+        "max_dd": 63.12
+      },
+      "rank_outside": 86
+    },
+    {
+      "id": "v042_raw_short_only_vol9_k1.5_c36",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 36,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 158.78,
+        "t": 0.88,
+        "trades": 53,
+        "dsr": 0.008755601043036354,
+        "sharpe_daily": 0.12471533109839951,
+        "worst_day": -58.35,
+        "max_dd": 108.53
+      },
+      "rank_outside": 87
+    },
+    {
+      "id": "v043_raw_short_only_vol9_k1.5_c48",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 1.5,
+      "cool": 48,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 116.88,
+        "t": 0.66,
+        "trades": 49,
+        "dsr": 0.004720037623556939,
+        "sharpe_daily": 0.09342287161830934,
+        "worst_day": -58.34,
+        "max_dd": 106.15
+      },
+      "rank_outside": 88
+    },
+    {
+      "id": "v056_raw_short_only_vol9_k2.0_c12",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 12,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 208.06,
+        "t": 1.55,
+        "trades": 79,
+        "dsr": 0.0452431941232716,
+        "sharpe_daily": 0.2193671286174692,
+        "worst_day": -39.24,
+        "max_dd": 90.65
+      },
+      "rank_outside": 89
+    },
+    {
+      "id": "v057_raw_short_only_vol9_k2.0_c24",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 24,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 251.74,
+        "t": 1.53,
+        "trades": 61,
+        "dsr": 0.047772967451638004,
+        "sharpe_daily": 0.2159055446499316,
+        "worst_day": -37.52,
+        "max_dd": 63.12
+      },
+      "rank_outside": 90
+    },
+    {
+      "id": "v058_raw_short_only_vol9_k2.0_c36",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 36,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 158.78,
+        "t": 0.88,
+        "trades": 53,
+        "dsr": 0.008755601043036354,
+        "sharpe_daily": 0.12471533109839951,
+        "worst_day": -58.35,
+        "max_dd": 108.53
+      },
+      "rank_outside": 91
+    },
+    {
+      "id": "v059_raw_short_only_vol9_k2.0_c48",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 9,
+      "size_k": 2.0,
+      "cool": 48,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 116.88,
+        "t": 0.66,
+        "trades": 49,
+        "dsr": 0.004720037623556939,
+        "sharpe_daily": 0.09342287161830934,
+        "worst_day": -58.34,
+        "max_dd": 106.15
+      },
+      "rank_outside": 92
+    },
+    {
+      "id": "v072_raw_short_only_vol8_k1.0_c12",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 12,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 208.06,
+        "t": 1.55,
+        "trades": 79,
+        "dsr": 0.0452431941232716,
+        "sharpe_daily": 0.2193671286174692,
+        "worst_day": -39.24,
+        "max_dd": 90.65
+      },
+      "rank_outside": 93
+    },
+    {
+      "id": "v073_raw_short_only_vol8_k1.0_c24",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 24,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 251.74,
+        "t": 1.53,
+        "trades": 61,
+        "dsr": 0.047772967451638004,
+        "sharpe_daily": 0.2159055446499316,
+        "worst_day": -37.52,
+        "max_dd": 63.12
+      },
+      "rank_outside": 94
+    },
+    {
+      "id": "v074_raw_short_only_vol8_k1.0_c36",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 36,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 158.78,
+        "t": 0.88,
+        "trades": 53,
+        "dsr": 0.008755601043036354,
+        "sharpe_daily": 0.12471533109839951,
+        "worst_day": -58.35,
+        "max_dd": 108.53
+      },
+      "rank_outside": 95
+    },
+    {
+      "id": "v075_raw_short_only_vol8_k1.0_c48",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.0,
+      "cool": 48,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 116.88,
+        "t": 0.66,
+        "trades": 49,
+        "dsr": 0.004720037623556939,
+        "sharpe_daily": 0.09342287161830934,
+        "worst_day": -58.34,
+        "max_dd": 106.15
+      },
+      "rank_outside": 96
+    },
+    {
+      "id": "v088_raw_short_only_vol8_k1.5_c12",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 12,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 208.06,
+        "t": 1.55,
+        "trades": 79,
+        "dsr": 0.0452431941232716,
+        "sharpe_daily": 0.2193671286174692,
+        "worst_day": -39.24,
+        "max_dd": 90.65
+      },
+      "rank_outside": 97
+    },
+    {
+      "id": "v089_raw_short_only_vol8_k1.5_c24",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 24,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 251.74,
+        "t": 1.53,
+        "trades": 61,
+        "dsr": 0.047772967451638004,
+        "sharpe_daily": 0.2159055446499316,
+        "worst_day": -37.52,
+        "max_dd": 63.12
+      },
+      "rank_outside": 98
+    },
+    {
+      "id": "v090_raw_short_only_vol8_k1.5_c36",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 36,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 158.78,
+        "t": 0.88,
+        "trades": 53,
+        "dsr": 0.008755601043036354,
+        "sharpe_daily": 0.12471533109839951,
+        "worst_day": -58.35,
+        "max_dd": 108.53
+      },
+      "rank_outside": 99
+    },
+    {
+      "id": "v091_raw_short_only_vol8_k1.5_c48",
+      "entry": "raw",
+      "side": "short_only",
+      "size_kind": "vol",
+      "size_col": 8,
+      "size_k": 1.5,
+      "cool": 48,
+      "outside": {
+        "net": 22.93,
+        "t": 0.25,
+        "trades": 21,
+        "dsr": 0.0012927468400203423,
+        "sharpe_daily": 0.07634046855382742,
+        "worst_day": -37.67,
+        "max_dd": 48.53
+      },
+      "heldout": {
+        "net": 116.88,
+        "t": 0.66,
+        "trades": 49,
+        "dsr": 0.004720037623556939,
+        "sharpe_daily": 0.09342287161830934,
+        "worst_day": -58.34,
+        "max_dd": 106.15
+      },
+      "rank_outside": 100
+    }
+  ]
+}

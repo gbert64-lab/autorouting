@@ -1,0 +1,56 @@
+{
+  "bench_outside": 77.36,
+  "bench_heldout": 325.95,
+  "bench_dsr": 0.12055756002504892,
+  "frac_beat_outside": 0.24,
+  "n_survivors_strict": 6,
+  "best_outside": "v004_funding_gate_both_fixed_k3.0_c12",
+  "best_outside_net": 112.85,
+  "best_outside_held": 307.31,
+  "best_outside_dsr": 0.18497850243780622,
+  "factor_mean_outside": {
+    "entry": {
+      "raw": 48.38980769230769,
+      "funding_gate": 72.46499999999999
+    },
+    "side": {
+      "both": 89.89134615384614,
+      "short_only": 27.504999999999995
+    },
+    "cool": {
+      "12": 54.17999999999999,
+      "24": 61.94719999999998,
+      "36": 61.8212,
+      "48": 61.83519999999999
+    },
+    "size": {
+      "fixed:None:3.0": 59.518125,
+      "vol:9:1.0": 59.518125,
+      "vol:9:1.5": 59.518125,
+      "vol:9:2.0": 59.518125,
+      "vol:8:1.0": 59.518125,
+      "vol:8:1.5": 59.518125,
+      "vol:8:2.0": 70.21249999999999
+    }
+  },
+  "top3": [
+    {
+      "id": "v004_funding_gate_both_fixed_k3.0_c12",
+      "outside": 112.85,
+      "heldout": 307.31,
+      "dsr": 0.18497850243780622
+    },
+    {
+      "id": "v005_funding_gate_both_fixed_k3.0_c24",
+      "outside": 112.85,
+      "heldout": 313.03,
+      "dsr": 0.0770781969969625
+    },
+    {
+      "id": "v006_funding_gate_both_fixed_k3.0_c36",
+      "outside": 112.85,
+      "heldout": 252.56,
+      "dsr": 0.029984166260733636
+    }
+  ]
+}
