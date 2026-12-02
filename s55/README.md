@@ -1,14 +1,45 @@
 # S55 (Everline genome xpr-13626)
 
-S55 is a perps trading strategy: the Everline genome xpr-13626, rebuilt and tested on Nov 30, 2026.
-Research only. Nothing in this folder trades or places orders, and there are no keys.
+Research-only rebuild of perps genome **xpr-13626**. Nothing here trades, places orders, or holds keys.
 
-Files
-- genome.json: the genome (parameters)
-- baseline.py / baseline.json: baseline strategy and its results
-- engine.py, sim.py, run.py, repro.py: simulator and reproduction scripts
-- NOTES.md, REPORT.md: how it was built and what it did
-- vs_baseline.png: chart vs. baseline
+## Verdict
 
-Key results (at $500, 12 bp): Nov 2026 holdout +$3.38/day (worst day -$39.30, t 1.19); blind short +$3.04.
-Later work found the genome is not a proven edge (deflated Sharpe 0.025). Data pickles (prep.pkl) are not included; they are rebuildable.
+**Not a proven edge.** Treat holdout PnL as anecdotal. Use the pre-registered protocol; if `robust.py` says `FAIL_NO_EDGE_CLAIM`, do not “fix” the genome to clear the gates.
+
+See `REVIEW.md` and `protocol.json`.
+
+## Files
+
+| File | Role |
+| --- | --- |
+| `genome.json` | Frozen genome under test (**do not retune**) |
+| `genome_min.json` | Algebraic simplification of `entry_long` only |
+| `protocol.json` | Pre-registered windows, N trials, pass gates |
+| `stats.py` / `test_stats.py` | Deflated Sharpe, PSR, bootstrap, complexity |
+| `robust.py` | Gate runner → `robust.json` (needs `prep.pkl`) |
+| `engine.py` `sim.py` `run.py` `repro.py` `tests.py` `sens.py` `extra.py` `charts.py` | Simulator / reproduction |
+| `baseline.py` / `baseline.json` | Blind long/short baseline (not the genome) |
+| `NOTES.md` `REPORT.md` `REVIEW.md` | Build notes, scores, anti-overfit review |
+
+`prep.pkl` and chart/CSV artifacts are not shipped; rebuild with `python run.py` when parquet candles/funding are available.
+
+## Anti-overfit rules
+
+1. Freeze the genome. Do not edit it to improve held-out metrics.  
+2. Declare `n_trials` and windows in `protocol.json` before iterating.  
+3. Prefer Deflated Sharpe + fee/grain stress + walk-forward over raw t-stats.  
+4. Full-sample (train+holdout) performance is **not** evidence.  
+5. Matching Muse’s dollar PnL is engine forensics, not alpha validation.
+
+## Quick checks (no market data)
+
+```bash
+python -m unittest test_stats.py
+```
+
+## Full robust suite (needs `/workspace/perps/parquet`)
+
+```bash
+python run.py
+python robust.py
+```

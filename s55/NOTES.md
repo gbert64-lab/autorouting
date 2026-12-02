@@ -8,3 +8,5 @@ Structural decode (exact, independent of definitions, assuming standard boolean/
 - exit == [-F19*(C23-|F12|) >= min(|C20+C10|, F7, F4+F12)] AND [(-F25*(C24-F9) <= min(C12*F22, F13)) OR (min(-C4,F10)/(F12*F9/C13) > F14+F16)]
 - size == max(K, |F9 + C2 + F13/C14|), K = |(C5-C20-C0)*Lag(C0,4)| a constant (0 if literals).
 Baseline (baseline.py/json): blind 19-coin short at 58-min bars, Oct 1-Nov 30: +$22.19 on $59.09 (19/19 coins up); blind long -$22.33.
+
+Anti-overfit (2026-12-02): `entry_long` simplifies to F13>C23 — see `genome_min.json`. Do not retune `genome.json` to held-out scores; use `protocol.json` + `robust.py`.

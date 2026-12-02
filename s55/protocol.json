@@ -1,0 +1,42 @@
+{
+  "name": "s55-xpr-13626-frozen-eval",
+  "purpose": "Score the frozen genome. Do not retune parameters, windows, fees, or grains to improve these metrics.",
+  "genome": "genome.json",
+  "genome_simplified": "genome_min.json",
+  "research_only": true,
+  "n_trials_declared": 1000,
+  "n_trials_rationale": "Conservative stand-in for Everline search volume (unknown population × generations). Overestimate on purpose so DSR stays hard to pass.",
+  "fee_bp_primary": 12,
+  "fee_bp_stress": [12, 20, 30],
+  "grain_minutes_primary": 58,
+  "grain_minutes_neighbors": [56, 57, 58, 59, 60],
+  "windows": {
+    "train": { "start": "2026-06-08", "end": "2026-09-30", "role": "in_sample_reference_only" },
+    "heldout": { "start": "2026-10-01", "end": "2026-11-19", "role": "primary_oos" },
+    "outside": { "start": "2026-11-20", "end": "2026-11-30", "role": "secondary_oos_short" },
+    "full": { "start": "2026-06-03", "end": "2026-11-30", "role": "do_not_optimize_against" }
+  },
+  "walk_forward": {
+    "start": "2026-06-08",
+    "end": "2026-11-30",
+    "train_days": 45,
+    "test_days": 15,
+    "embargo_days": 2
+  },
+  "pass_gates": {
+    "comment": "All gates must pass on heldout book form before claiming edge. Failing any gate => no edge claim.",
+    "heldout_dsr_min": 0.95,
+    "heldout_boot_p_mean_le_0_max": 0.10,
+    "grain_sign_agreement_min": 0.8,
+    "fee_stress_net_positive": true,
+    "simplified_genome_same_sign_heldout": true,
+    "forbid_train_based_selection": true
+  },
+  "forbidden": [
+    "Edit genome.json to raise heldout PnL / t / DSR",
+    "Cherry-pick fee, grain, or window after seeing results",
+    "Report full-sample t-stat as evidence of edge",
+    "Treat Muse dollar match as validation of alpha",
+    "Claim edge when DSR < heldout_dsr_min"
+  ]
+}

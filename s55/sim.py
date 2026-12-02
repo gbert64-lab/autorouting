@@ -1,9 +1,24 @@
-import sys, json, numpy as np, pandas as pd, pickle, datetime as dt
+import sys, json, numpy as np, pandas as pd, pickle, datetime as dt, os
 sys.path.insert(0,'.'); import engine as E
-b,f,M=pickle.load(open('prep.pkl','rb'))
+b=f=M=None
+
+def load_prep(path='prep.pkl'):
+    """Load feature cache. Call explicitly, or first prep_sig/run will try prep.pkl."""
+    global b,f,M
+    b,f,M=pickle.load(open(path,'rb'))
+    return M
+
+def _ensure_prep():
+    global M
+    if M is None:
+        if not os.path.exists('prep.pkl'):
+            raise FileNotFoundError('prep.pkl missing — run: python run.py')
+        load_prep('prep.pkl')
+
 def D(s): return dt.date.fromisoformat(s)
 
 def prep_sig(G):
+    _ensure_prep()
     S={}
     for t,m in M.items():
         L,Sh,X,sz=E.signals(G,m['FX']); S[t]=(L,Sh,X,sz)
@@ -19,6 +34,7 @@ def segments(m,d0,d1):
     return seg
 
 def run(G,d0,d1,fee_bp=12,book=False,start_eq=500.0,S=None,maxhold=168,cool=24,notional=1600,liq=True):
+    _ensure_prep()
     d0,d1=D(d0),D(d1); fee=fee_bp/1e4
     S=S or prep_sig(G)
     seg={t:segments(M[t],d0,d1) for t in M}

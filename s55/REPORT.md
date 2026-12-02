@@ -2,6 +2,8 @@
 Written Nov 30 2026 (MST). Offline only. Engine re-implemented on the box from the text definitions in Muse msg 1a2303dfe8204655 (untrusted); no Muse code was run. Data: /workspace/perps/parquet candles_c1 + funding. No c2, no orders, no keys.
 Files: engine.py sim.py run.py tests.py extra.py sens.py charts.py; tests.json extra.json sens.json; trades_*.csv daily_*.csv.
 
+**Update 2026-12-02:** Anti-overfit protocol added (`protocol.json`, `stats.py`, `robust.py`, `REVIEW.md`). Genome left frozen. Raw tables below are historical rebuild numbers — **not** a license to claim edge. Gate with `python robust.py`.
+
 ## Reproduction
 - Per-market held-out Oct 1-Nov 19, 12 bp: mine +$15,736.64 / 130 positions (Muse: +$12,722.63 / 130). Count matches exactly; $ is 24% higher.
   Halves: A mine +$5,034.14/70 vs +$3,368.14; B mine +$9,630.06/68 vs +$10,503.93. Fees mine $1,406.56 vs $1,887.68; funding mine +$529.49 vs +$392.65; liquidations mine 0 vs 1.
