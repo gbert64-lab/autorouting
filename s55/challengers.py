@@ -98,16 +98,58 @@ def _rule_s55_funding_gate(M, size=3.0):
     return S
 
 
+def _vol_size(FX, col=9, k=1.5, lo=0.5, hi=3.0):
+    v = FX[:, col]
+    with np.errstate(all="ignore"):
+        sz = np.clip(k / np.maximum(v, 1e-3), lo, hi)
+    return np.where(np.isfinite(sz), sz, 0.0)
+
+
 def _rule_s55_vol_target(M):
     base, _ = _genome_signals("genome.json", M)
     S = {}
     for t, m in M.items():
         L0, S0, X0, _ = base[t]
-        f9 = m["FX"][:, 9]
-        with np.errstate(all="ignore"):
-            sz = np.clip(1.5 / np.maximum(f9, 1e-3), 0.5, 3.0)
-        sz = np.where(np.isfinite(sz), sz, 0.0)
-        S[t] = (L0, S0, X0, sz)
+        S[t] = (L0, S0, X0, _vol_size(m["FX"], 9))
+    return S
+
+
+def _rule_s55_vol_f8(M):
+    base, _ = _genome_signals("genome.json", M)
+    S = {}
+    for t, m in M.items():
+        L0, S0, X0, _ = base[t]
+        S[t] = (L0, S0, X0, _vol_size(m["FX"], 8))
+    return S
+
+
+def _rule_s55_vol_funding(M):
+    gated = _rule_s55_funding_gate(M, size=3.0)
+    S = {}
+    for t, m in M.items():
+        L, Sh, X, _ = gated[t]
+        S[t] = (L, Sh, X, _vol_size(m["FX"], 9))
+    return S
+
+
+def _rule_s55_short_only(M, size=3.0):
+    base, _ = _genome_signals("genome.json", M)
+    S = {}
+    for t, m in M.items():
+        _, S0, X0, _ = base[t]
+        L = np.zeros(len(m["FX"]), dtype=bool)
+        sz = np.full(len(m["FX"]), size, dtype=float)
+        S[t] = (L, S0, X0, sz)
+    return S
+
+
+def _rule_s55_vol_short_only(M):
+    base, _ = _genome_signals("genome.json", M)
+    S = {}
+    for t, m in M.items():
+        _, S0, X0, _ = base[t]
+        L = np.zeros(len(m["FX"]), dtype=bool)
+        S[t] = (L, S0, X0, _vol_size(m["FX"], 9))
     return S
 
 
@@ -137,6 +179,14 @@ def build_all(M: dict, spec_path: str | Path | None = None):
                 out[cid] = _rule_s55_funding_gate(M, **p)
             elif cid == "s55_vol_target":
                 out[cid] = _rule_s55_vol_target(M)
+            elif cid == "s55_vol_f8":
+                out[cid] = _rule_s55_vol_f8(M)
+            elif cid == "s55_vol_funding":
+                out[cid] = _rule_s55_vol_funding(M)
+            elif cid == "s55_short_only":
+                out[cid] = _rule_s55_short_only(M, **p)
+            elif cid == "s55_vol_short_only":
+                out[cid] = _rule_s55_vol_short_only(M)
             else:
                 raise ValueError(cid)
             genomes[cid] = {"id": cid, "rule": True, "params": p}

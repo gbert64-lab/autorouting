@@ -25,9 +25,25 @@
 3. **`s55_funding_gate`** is more interesting on the **outside** window (+112 vs +77) but loses held-out, so it fails the locked win rule.
 4. **Nobody has an edge** under Deflated Sharpe (S55 DSR ≈ 0.12 ≪ 0.95 gate). Beating S55’s backtest path ≠ proven forward EV.
 
+## Round 3 (outside-primary, no new thresholds)
+
+Win rule: outside > S55 **and** WF median ≥ S55 **and** held-out ≥ 90% of S55 **and** DSR ≥ S55 **and** fee20 > 0.
+
+| System | Outside | Held-out | DSR | WF worst | Beats R3? |
+| --- | ---: | ---: | ---: | ---: | --- |
+| s55_frozen | 77.36 | 325.95 | 0.121 | (see json) | benchmark |
+| s55_vol_target | 77.36 | 331.19 | 0.141 | -112.65 | no (outside tie) |
+| s55_vol_f8 | 77.36 | 331.19 | ~same | ~same | no |
+| s55_funding_gate | **112.85** | 313.03 | 0.077 | — | no (DSR fail) |
+| s55_vol_funding | **112.85** | 312.99 | < S55 | — | no (DSR fail) |
+| short-only variants | 22.93 | 251.74 | — | — | no |
+
+**Verdict: `NO_ROUND3_WINNER`.** Funding gate looks better outside but fails Deflated Sharpe vs S55 — we do **not** promote it. Vol-target remains a tiny held-out bump without outside improvement.
+
 ## Reproduce
 
 ```bash
 python fetch_proxy_data.py   # OKX public → /workspace/perps/parquet
-python bakeoff.py            # writes bakeoff.json + bakeoff.png
+python bakeoff.py            # round 1/2
+python bakeoff_round3.py     # outside-primary overlays
 ```
