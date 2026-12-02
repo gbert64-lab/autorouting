@@ -1,0 +1,40 @@
+{
+  "purpose": "25 locked robustness loops on the frozen consensus arm. No new entry/cool/size search.",
+  "arm": {
+    "entry": "funding_gate",
+    "side": "both",
+    "size_kind": "fixed",
+    "size_k": 3.0,
+    "cool": 24
+  },
+  "benchmark": "s55_frozen cool=24 size=3",
+  "success_metric": "arm_net > s55_net on that loop",
+  "promote_rule": "Do NOT promote from these loops alone. Promotion still requires sealed pass + DSR gate.",
+  "loops": [
+    {"id": "L01", "kind": "window", "start": "2026-06-08", "end": "2026-06-22", "fee_bp": 12},
+    {"id": "L02", "kind": "window", "start": "2026-06-23", "end": "2026-07-07", "fee_bp": 12},
+    {"id": "L03", "kind": "window", "start": "2026-07-08", "end": "2026-07-22", "fee_bp": 12},
+    {"id": "L04", "kind": "window", "start": "2026-07-23", "end": "2026-08-06", "fee_bp": 12},
+    {"id": "L05", "kind": "window", "start": "2026-08-07", "end": "2026-08-21", "fee_bp": 12},
+    {"id": "L06", "kind": "window", "start": "2026-08-22", "end": "2026-09-05", "fee_bp": 12},
+    {"id": "L07", "kind": "window", "start": "2026-09-06", "end": "2026-09-20", "fee_bp": 12},
+    {"id": "L08", "kind": "window", "start": "2026-09-21", "end": "2026-10-05", "fee_bp": 12},
+    {"id": "L09", "kind": "window", "start": "2026-10-06", "end": "2026-10-20", "fee_bp": 12},
+    {"id": "L10", "kind": "window", "start": "2026-10-21", "end": "2026-11-04", "fee_bp": 12},
+    {"id": "L11", "kind": "window", "start": "2026-11-05", "end": "2026-11-19", "fee_bp": 12},
+    {"id": "L12", "kind": "window", "start": "2026-11-20", "end": "2026-11-30", "fee_bp": 12},
+    {"id": "L13", "kind": "window", "start": "2026-12-01", "end": "2026-12-02", "fee_bp": 12},
+    {"id": "L14", "kind": "fee", "start": "2026-11-20", "end": "2026-11-30", "fee_bp": 8},
+    {"id": "L15", "kind": "fee", "start": "2026-11-20", "end": "2026-11-30", "fee_bp": 12},
+    {"id": "L16", "kind": "fee", "start": "2026-11-20", "end": "2026-11-30", "fee_bp": 16},
+    {"id": "L17", "kind": "fee", "start": "2026-11-20", "end": "2026-11-30", "fee_bp": 20},
+    {"id": "L18", "kind": "fee", "start": "2026-11-20", "end": "2026-11-30", "fee_bp": 24},
+    {"id": "L19", "kind": "fee", "start": "2026-10-01", "end": "2026-11-19", "fee_bp": 8},
+    {"id": "L20", "kind": "fee", "start": "2026-10-01", "end": "2026-11-19", "fee_bp": 20},
+    {"id": "L21", "kind": "coins", "start": "2026-11-20", "end": "2026-11-30", "fee_bp": 12, "coins": "majors"},
+    {"id": "L22", "kind": "coins", "start": "2026-11-20", "end": "2026-11-30", "fee_bp": 12, "coins": "alts"},
+    {"id": "L23", "kind": "coins", "start": "2026-10-01", "end": "2026-11-19", "fee_bp": 12, "coins": "majors"},
+    {"id": "L24", "kind": "coins", "start": "2026-10-01", "end": "2026-11-19", "fee_bp": 12, "coins": "alts"},
+    {"id": "L25", "kind": "null_shuffle", "start": "2026-11-20", "end": "2026-11-30", "fee_bp": 12, "seed": 7}
+  ]
+}

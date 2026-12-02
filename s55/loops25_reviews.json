@@ -1,0 +1,14 @@
+{
+  "purpose": "Outside review of 25 locked robustness loops — no promotion authority from loops alone",
+  "reviews": [
+    {
+      "model": "grok-4.7-high",
+      "verdict": "Do not promote.",
+      "strongest_positive": "Fee-stress 5/7 and coin slices 3/4; on the null window arm still above S55 (+101 vs +75).",
+      "strongest_negative": "Calendar 4/13 with large L06 loss; prior sealed fail; real PnL below null p95; 13/25 is a coin flip.",
+      "independence_concern": "L14–L20 reuse overlapping late windows; OKX perps remain a proxy for Kalshi.",
+      "mind_change": "Pre-registered non-overlapping sealed window with enough trades, arm strictly above S55, DSR ≥ 0.95, and real PnL above null p95."
+    }
+  ],
+  "consensus": "Do not promote. FAIL_LOOPS25_NO_PROMOTE."
+}
