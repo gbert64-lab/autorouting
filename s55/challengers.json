@@ -1,0 +1,81 @@
+{
+  "purpose": "Pre-registered challengers to beat frozen S55. Thresholds locked before scoring. Do not retune to heldout.",
+  "benchmark": "s55_frozen",
+  "primary_metric": "heldout_book_12bp_net",
+  "secondary_metrics": ["heldout_dsr", "walk_forward_frac_positive", "fee20_heldout_net"],
+  "win_rule": "Challenger wins only if heldout_book_12bp_net > S55 AND heldout_dsr >= S55 heldout_dsr AND fee20_heldout_net > 0",
+  "data": "binance_usdm_proxy (not Kalshi); labeled PROXY — directional evidence only",
+  "shared_sim": {
+    "fee_bp": 12,
+    "fee_stress_bp": 20,
+    "maxhold": 168,
+    "cool": 24,
+    "notional": 1600,
+    "book_start_eq": 500
+  },
+  "challengers": [
+    {
+      "id": "s55_frozen",
+      "role": "benchmark",
+      "kind": "genome",
+      "path": "genome.json",
+      "hypothesis": "Everline evolved genome xpr-13626"
+    },
+    {
+      "id": "s55_min",
+      "role": "ablation",
+      "kind": "genome",
+      "path": "genome_min.json",
+      "hypothesis": "entry_long collapses to range-wide only"
+    },
+    {
+      "id": "funding_fade",
+      "role": "challenger",
+      "kind": "rule",
+      "hypothesis": "Fade stretched funding: long when funding MA low, short when high; exit when |funding MA| cools",
+      "params": { "enter": 80.0, "exit": 30.0, "size": 3.0 }
+    },
+    {
+      "id": "range_fade",
+      "role": "challenger",
+      "kind": "rule",
+      "hypothesis": "Wide range (F13) after up-move fades short; after down-move fades long; exit when range compresses",
+      "params": { "range_enter": 500.0, "range_exit": 200.0, "ret_gate": 5.0, "size": 3.0 }
+    },
+    {
+      "id": "premium_fade",
+      "role": "challenger",
+      "kind": "rule",
+      "hypothesis": "Fade EMA premium F4: short rich, long cheap",
+      "params": { "enter": 25.0, "exit": 8.0, "size": 3.0 }
+    },
+    {
+      "id": "mom_cont",
+      "role": "challenger",
+      "kind": "rule",
+      "hypothesis": "Continue short-horizon momentum when F0 and F2 agree in sign",
+      "params": { "ret1": 8.0, "ret24": 20.0, "size": 3.0 }
+    },
+    {
+      "id": "blind_short",
+      "role": "baseline",
+      "kind": "rule",
+      "hypothesis": "Always short (direction baseline)",
+      "params": { "size": 3.0 }
+    },
+    {
+      "id": "s55_funding_gate",
+      "role": "challenger",
+      "kind": "rule",
+      "hypothesis": "S55 entries only when funding MA agrees (long iff F7<0, short iff F7>0)",
+      "params": { "size": 3.0 }
+    },
+    {
+      "id": "s55_vol_target",
+      "role": "challenger",
+      "kind": "rule",
+      "hypothesis": "S55 side/exit, size = clip(1.5 / max(F9,1e-3), 0.5, 3)",
+      "params": {}
+    }
+  ]
+}

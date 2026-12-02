@@ -13,3 +13,7 @@ baseline_cum_pnl.png
 baseline_per_coin.png
 !vs_baseline.png
 !old_vs_new.png
+!bakeoff.png
+# heavy proxy market data (rebuild via fetch_proxy_data.py)
+/workspace/perps/
+../perps/

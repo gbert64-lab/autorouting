@@ -38,9 +38,13 @@ See `REVIEW.md` and `protocol.json`.
 python -m unittest test_stats.py
 ```
 
-## Full robust suite (needs `/workspace/perps/parquet`)
+## Full robust suite / bake-off (needs market parquet)
 
 ```bash
-python run.py
+python fetch_proxy_data.py   # OKX public proxy → /workspace/perps/parquet
+python run.py                # or bakeoff.py builds prep itself
 python robust.py
+python bakeoff.py            # challengers vs frozen S55 → bakeoff.json / bakeoff.png
 ```
+
+See `BAKEOFF.md`. Proxy ≠ Kalshi tape.
