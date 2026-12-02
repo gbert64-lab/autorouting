@@ -6,9 +6,10 @@ sens.json
 *.csv
 __pycache__/
 *.pyc
-# regenerated charts (keep checked-in vs_baseline.png from the research pack)
+# regenerated charts (keep checked-in research figures)
 cum_pnl_book.png
 per_trade_bars.png
 baseline_cum_pnl.png
 baseline_per_coin.png
 !vs_baseline.png
+!old_vs_new.png
