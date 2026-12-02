@@ -19,9 +19,10 @@ See `REVIEW.md` and `protocol.json`.
 | `robust.py` | Gate runner → `robust.json` (needs `prep.pkl`) |
 | `engine.py` `sim.py` `run.py` `repro.py` `tests.py` `sens.py` `extra.py` `charts.py` | Simulator / reproduction |
 | `baseline.py` / `baseline.json` | Blind long/short baseline (not the genome) |
+| `vs_baseline.png` | Genome vs blind-short chart from the Nov 30 rebuild |
 | `NOTES.md` `REPORT.md` `REVIEW.md` | Build notes, scores, anti-overfit review |
 
-`prep.pkl` and chart/CSV artifacts are not shipped; rebuild with `python run.py` when parquet candles/funding are available.
+`prep.pkl` and most chart/CSV artifacts are not shipped; rebuild with `python run.py` when parquet candles/funding are available.
 
 ## Anti-overfit rules
 
