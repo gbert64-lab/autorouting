@@ -80,6 +80,7 @@ class ChampConfig:
     spread_shock: float | None = None  # if set, skip a fill when this open's spread exceeds this multiple of the prior 24h median spread
     skip_utc_hours: tuple[int, ...] = ()  # if set, skip a fill whose UTC hour is in this set. Empty reproduces the frozen books.
     skip_weekend: bool = False  # if set, skip a fill on Saturday or Sunday UTC. Positions already open still exit.
+    skip_monday: bool = False  # if set, skip a fill on Monday UTC. Positions already open still exit.
     cool_after_stop: int | None = None  # if set, a hard-stop close waits this many bars instead of `cool`
     min_abs_ret24: float | None = None  # if set, skip a new fade whose absolute prior 24h return is below this
     max_bar_jump: float | None = None  # if set, skip a new fade when the hour that just closed moved more than this in either direction
@@ -169,6 +170,7 @@ def run_champ_slots(
     n_spread_skip = 0
     n_hour_skip = 0
     n_weekend_skip = 0
+    n_monday_skip = 0
     n_stop_cool = 0
     n_small_skip = 0
     n_jump_skip = 0
@@ -324,6 +326,9 @@ def run_champ_slots(
                         continue
                     if cfg.skip_weekend and int(dt[i].dayofweek) >= 5:
                         n_weekend_skip += 1
+                        continue
+                    if cfg.skip_monday and int(dt[i].dayofweek) == 0:
+                        n_monday_skip += 1
                         continue
                     cands.append((sc, j, sd, retries))
                 cands.sort(key=lambda x: (-x[0], (x[1] + i) % n_c))
@@ -614,7 +619,7 @@ def run_champ_slots(
         "trades": len(tr_df), "maker_fills": maker_fills, "taker_fills": taker_fills,
         "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip,
         "oi_skips": n_oi_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
-        "weekend_skips": n_weekend_skip, "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
+        "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
         "jump_skips": n_jump_skip, "semi_skips": n_semi_skip, "vol_skips": n_vol_skip,
         "extreme_skips": n_extreme_skip, "ac_skips": n_ac_skip, "back_skips": n_back_skip,
         "disp_skips": n_disp_skip,
