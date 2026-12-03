@@ -1,0 +1,16 @@
+{
+  "purpose": "External skeptical audit of 100% real Kalshi production /margin results",
+  "reviews": [
+    {
+      "model": "grok-4.7-high",
+      "verdict": "The funding-floor bug is real, but K0 is not a confirmed edge — still a trap for serious capital; at most a pre-registered micro/paper pilot.",
+      "flaws": [
+        "DSR(N=1000) is ~0.11 on a 63-day OOS window; annualized SE on 63 days is ~2.5, and boot_p=0.003 ignores genome search plus 6-slot allocator and >200bp mask choices.",
+        "Large share of K0's edge sits in thinner alts (K1 liquid-only train is +8.2%) while tails are unprotected 7d shorts (VVV -$2k, ZEC -$1k); 83-day KXSILVER fills were smaller/sparser than 1-day implied.",
+        "Changed from 1-coin 58m legacy book to 6-slot 60m book; OOS still had -0.54 beta in a -37% market; bull-tape result is train-only."
+      ],
+      "first_action": "Run 30 days pre-registered paper (or minimum size) on the separate perps account: frozen genome on top-6 liquid names only, hard short loss cap, logging every fill's realized half-spread and confirming ~15% short rate and <=8bp all-in cost before scaling."
+    }
+  ],
+  "consensus": "REAL_KALSHI_REHABILITATES_TO_MICRO_PAPER_PILOT_ONLY — not proven live scale edge yet."
+}
