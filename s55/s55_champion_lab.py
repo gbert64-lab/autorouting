@@ -86,6 +86,7 @@ class ChampConfig:
     semi_ratio: float | None = None  # if set, skip a fade whose prior-24h realized semivariance against the trade exceeds this multiple of the other side
     vol_spike: float | None = None  # if set, skip a new fade when this hour's dollar volume exceeds this multiple of the prior-24h median hour
     near_extreme: float | None = None  # if set, skip a fade whose close is still within this fraction of the prior-24h high (short) or low (long)
+    max_autocorr: float | None = None  # if set, skip a new fade whose prior-48h lag-1 hourly autocorrelation exceeds this
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -172,6 +173,11 @@ def run_champ_slots(
     n_semi_skip = 0
     n_vol_skip = 0
     n_extreme_skip = 0
+    n_ac_skip = 0
+    ac48 = None
+    if cfg.max_autocorr is not None:
+        rets = pd.DataFrame(C).pct_change()
+        ac48 = rets.rolling(48, min_periods=24).corr(rets.shift(1)).values
     hi24 = lo24 = None
     if cfg.near_extreme is not None:
         hi24 = pd.DataFrame(H).rolling(24, min_periods=12).max().values
@@ -515,6 +521,11 @@ def run_champ_slots(
                         if prev > 0 and np.isfinite(now) and abs(now / prev - 1.0) > cfg.max_bar_jump:
                             l_on = s_on = False
                             n_jump_skip += 1
+                    if l_on != s_on and cfg.max_autocorr is not None:
+                        a = float(ac48[i, j])
+                        if np.isfinite(a) and a > cfg.max_autocorr:
+                            l_on = s_on = False
+                            n_ac_skip += 1
                     if l_on != s_on and cfg.near_extreme is not None:
                         close = float(C[i, j])
                         if l_on and close > 0:
@@ -575,7 +586,7 @@ def run_champ_slots(
         "oi_skips": n_oi_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
         "jump_skips": n_jump_skip, "semi_skips": n_semi_skip, "vol_skips": n_vol_skip,
-        "extreme_skips": n_extreme_skip,
+        "extreme_skips": n_extreme_skip, "ac_skips": n_ac_skip,
     }
 
 

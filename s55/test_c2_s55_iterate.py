@@ -38,6 +38,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.semi_ratio is None
     assert cfg.vol_spike is None
     assert cfg.near_extreme is None
+    assert cfg.max_autocorr is None
 
 
 def test_rounds_keep_frozen_books():
@@ -175,3 +176,11 @@ def test_rounds_keep_frozen_books():
         assert r24["results"][book]["near_1pct"]["fit"]["ret"] < r24["results"][book]["base"]["fit"]["ret"]
     assert r24["activity"]["near_1pct"]["S55_trades"] < r24["activity"]["base"]["S55_trades"]
     assert r24["results"]["S55"]["near_1pct"]["val"]["ret"] > r24["results"]["S55"]["base"]["val"]["ret"]
+    r25 = json.loads((ROOT / "c2_s55_iterate25.json").read_text())
+    for book, verdict in r25["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+        assert r25["results"][book]["ac_pos"]["fit"]["ret"] < r25["results"][book]["base"]["fit"]["ret"]
+    assert r25["activity"]["ac_pos"]["S55_trades"] < r25["activity"]["base"]["S55_trades"]
+    assert r25["results"]["C2_taker"]["ac_pos"]["val"]["ret"] < 0
+    assert r25["results"]["C2_maker"]["ac_pos"]["val"]["ret"] < 0
