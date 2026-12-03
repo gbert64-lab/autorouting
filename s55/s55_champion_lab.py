@@ -106,6 +106,7 @@ class ChampConfig:
     carry_unwind_bp: float | None = None  # if set, skip a long when lagged 24h funding rose by more than this many bp over the prior day, and a short when it fell by more than this. Distinct from the funding-level veto.
     sign_count: int | None = None  # if set, skip a fade when at least this many of the prior 24 hourly returns have the sign being faded. A count, not a consecutive streak.
     early_volume: float | None = None  # if set, skip a fade when the first 12 hours hold at least this fraction of the 24h dollar volume and moved in the direction being faded
+    carry_slope_bp: float | None = None  # if set, skip a long when lagged 24h funding exceeds the prior six days' daily pace by more than this many bp, and a short when it is cheaper by more than this. The slope, not the level and not the one-day change.
 
 
 def _ny_cash_open(ts) -> bool:
@@ -156,7 +157,10 @@ def run_champ_slots(
     ret168 = panel["ret168"] if cfg.skip_trend_vs_stop else None
     vol24h = panel["vol24h_usd"] if cfg.min_vol24h_usd is not None else None
     ret24 = panel["ret24"] if (cfg.fade_relative or cfg.skip_short_bounce is not None or cfg.min_abs_ret24 is not None) else None
-    fr24 = panel["fr24"] if (cfg.adverse_funding_bp is not None or cfg.carry_unwind_bp is not None) else None
+    fr24 = panel["fr24"] if (
+        cfg.adverse_funding_bp is not None or cfg.carry_unwind_bp is not None or cfg.carry_slope_bp is not None
+    ) else None
+    fr168 = panel["fr168"] if cfg.carry_slope_bp is not None else None
     oi_chg24 = panel["oi_chg24"] if (cfg.oi_build_min is not None or cfg.oi_drop_min is not None) else None
     if (cfg.oi_build_min is not None or cfg.oi_drop_min is not None) and ret24 is None:
         ret24 = panel["ret24"]
@@ -197,6 +201,7 @@ def run_champ_slots(
     n_carry_skip = 0
     n_sign_skip = 0
     n_early_vol_skip = 0
+    n_slope_skip = 0
     pos24 = neg24 = None
     if cfg.sign_count is not None:
         step = np.full_like(C, np.nan)
@@ -821,6 +826,15 @@ def run_champ_slots(
                             if (l_on and moved > hurdle) or (s_on and moved < -hurdle):
                                 l_on = s_on = False
                                 n_carry_skip += 1
+                    if l_on != s_on and cfg.carry_slope_bp is not None and i >= 168:
+                        now_fr = float(fr24[i - 1, j])
+                        week_fr = float(fr168[i - 1, j])
+                        if np.isfinite(now_fr) and np.isfinite(week_fr):
+                            slope = now_fr - (week_fr - now_fr) / 6.0
+                            hurdle = cfg.carry_slope_bp * 1e-4
+                            if (l_on and slope > hurdle) or (s_on and slope < -hurdle):
+                                l_on = s_on = False
+                                n_slope_skip += 1
                     if l_on != s_on and cfg.sign_count is not None:
                         n_up = float(pos24[i, j])
                         n_dn = float(neg24[i, j])
@@ -856,7 +870,7 @@ def run_champ_slots(
     return tr_df, eq, {
         "trades": len(tr_df), "maker_fills": maker_fills, "taker_fills": taker_fills,
         "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip, "carry_skips": n_carry_skip,
-        "sign_skips": n_sign_skip, "early_vol_skips": n_early_vol_skip,
+        "sign_skips": n_sign_skip, "early_vol_skips": n_early_vol_skip, "slope_skips": n_slope_skip,
         "oi_skips": n_oi_skip, "oi_drop_skips": n_oidrop_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip,
         "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,

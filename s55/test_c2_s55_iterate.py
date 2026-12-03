@@ -58,6 +58,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.carry_unwind_bp is None
     assert cfg.sign_count is None
     assert cfg.early_volume is None
+    assert cfg.carry_slope_bp is None
 
 
 def test_rounds_keep_frozen_books():
@@ -352,3 +353,13 @@ def test_rounds_keep_frozen_books():
     assert r44["results"]["C2_maker"]["early70"]["val"]["ret"] < r44["results"]["C2_maker"]["base"]["val"]["ret"]
     assert r44["activity"]["early70"]["S55_skips"] > 0
     assert r44["activity"]["early70"]["S55_trades"] == r44["activity"]["base"]["S55_trades"]
+    r45 = json.loads((ROOT / "c2_s55_iterate45.json").read_text())
+    for book, verdict in r45["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+    assert r45["results"]["S55"]["slope1"]["fit"]["ret"] > r45["results"]["S55"]["base"]["fit"]["ret"]
+    assert r45["results"]["S55"]["slope1"]["val"]["ret"] < r45["results"]["S55"]["base"]["val"]["ret"]
+    assert r45["results"]["C2_taker"]["slope1"]["fit"]["ret"] < r45["results"]["C2_taker"]["base"]["fit"]["ret"]
+    assert r45["results"]["C2_maker"]["slope1"]["fit"]["ret"] < r45["results"]["C2_maker"]["base"]["fit"]["ret"]
+    assert r45["results"]["C2_maker"]["slope1"]["val"]["ret"] < r45["results"]["C2_maker"]["base"]["val"]["ret"] + 1.0
+    assert r45["activity"]["slope1"]["S55_trades"] < r45["activity"]["base"]["S55_trades"]
