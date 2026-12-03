@@ -1,5 +1,5 @@
 {
-  "count": 11,
+  "count": 12,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -68,6 +68,12 @@
       "round": 18,
       "rule": "skip_weekend",
       "result": "No nominee. Refusing Saturday and Sunday fills cut the fit return on all three books and made September worse on all three. Live S55 fit fell from +25.4% to +19.1%. The later window looks better and is not a result. skip_weekend stays off."
+    },
+    {
+      "n": 12,
+      "round": 19,
+      "rule": "cool_after_stop 72",
+      "result": "C2 maker clears the written gate at 72 hours: fit +43.1% versus +42.5%, September +12.0% versus +7.9%, and October-December +63.6% versus +59.5%. The 96-hour neighbor also clears that book. The 48-hour neighbor misses the fit window. Live S55 and the C2 taker blend do not clear. cool_after_stop stays unset."
     }
   ]
 }

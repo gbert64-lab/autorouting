@@ -80,6 +80,7 @@ class ChampConfig:
     spread_shock: float | None = None  # if set, skip a fill when this open's spread exceeds this multiple of the prior 24h median spread
     skip_utc_hours: tuple[int, ...] = ()  # if set, skip a fill whose UTC hour is in this set. Empty reproduces the frozen books.
     skip_weekend: bool = False  # if set, skip a fill on Saturday or Sunday UTC. Positions already open still exit.
+    cool_after_stop: int | None = None  # if set, a hard-stop close waits this many bars instead of `cool`
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -160,6 +161,7 @@ def run_champ_slots(
     n_spread_skip = 0
     n_hour_skip = 0
     n_weekend_skip = 0
+    n_stop_cool = 0
     sp_med = None
     if cfg.spread_shock is not None:
         sp_med = pd.DataFrame(SP_O).rolling(24, min_periods=12).median().shift(1).values
@@ -176,7 +178,7 @@ def run_champ_slots(
         return q if q >= 1.0 else 0.0
 
     def close_pos(j: int, i: int, px: float, reason: str, fee_rate: float):
-        nonlocal cash
+        nonlocal cash, n_stop_cool
         q, p = qty[j], pos[j]
         fe = abs(q) * px * fee_rate
         gross = p * q * (px - entry_px[j])
@@ -197,7 +199,13 @@ def run_champ_slots(
         trade_fee[j] = 0.0; trade_fund[j] = 0.0; realized_gross[j] = 0.0
         entry_notional[j] = 0.0
         scale_done[j] = False; extended[j] = False; stop_pct[j] = cfg.hard_stop_pct
-        cool_n = cfg.cool_after_win if (cfg.cool_after_win is not None and net > 0) else cfg.cool
+        if cfg.cool_after_stop is not None and reason == "stop":
+            cool_n = cfg.cool_after_stop
+            n_stop_cool += 1
+        elif cfg.cool_after_win is not None and net > 0:
+            cool_n = cfg.cool_after_win
+        else:
+            cool_n = cfg.cool
         cool_until[j] = i + cool_n
 
     def scale_half(j: int, i: int, px: float, fee_rate: float):
@@ -495,7 +503,7 @@ def run_champ_slots(
         "trades": len(tr_df), "maker_fills": maker_fills, "taker_fills": taker_fills,
         "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip,
         "oi_skips": n_oi_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
-        "weekend_skips": n_weekend_skip,
+        "weekend_skips": n_weekend_skip, "stop_cools": n_stop_cool,
     }
 
 

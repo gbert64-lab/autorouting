@@ -1,4 +1,4 @@
-"""Locks the iteration result: overlays default off, and only S55 has a gate pass, which stays unpublished."""
+"""Locks the iteration result: overlays default off. Gate passes stay unpublished."""
 from __future__ import annotations
 
 import json
@@ -32,6 +32,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.spread_shock is None
     assert cfg.skip_utc_hours == ()
     assert cfg.skip_weekend is False
+    assert cfg.cool_after_stop is None
 
 
 def test_rounds_keep_frozen_books():
@@ -121,3 +122,17 @@ def test_rounds_keep_frozen_books():
         assert verdict["meaningful_oos_change"] is False, (book, verdict)
         assert r18["results"][book]["no_weekend"]["fit"]["ret"] < r18["results"][book]["base"]["fit"]["ret"]
     assert r18["activity"]["no_weekend"]["S55_skips"] > 0
+    r19 = json.loads((ROOT / "c2_s55_iterate19.json").read_text())
+    assert r19["verdict"]["S55"]["nominee_from_fit_and_val"] is None
+    assert r19["verdict"]["C2_taker"]["nominee_from_fit_and_val"] is None
+    assert r19["verdict"]["C2_maker"]["nominee_from_fit_and_val"] == "stop_72"
+    assert r19["verdict"]["C2_maker"]["meaningful_oos_change"] is True
+    sens = r19["stop_sensitivity_not_used_for_selection"]
+    maker_base = r19["results"]["C2_maker"]["base"]
+    assert sens["48"]["C2_maker"]["fit"]["ret"] < maker_base["fit"]["ret"]
+    m96 = sens["96"]["C2_maker"]
+    assert m96["fit"]["ret"] >= maker_base["fit"]["ret"]
+    assert m96["val"]["ret"] >= maker_base["val"]["ret"] + 1.0
+    assert m96["val"]["sh"] >= maker_base["val"]["sh"]
+    assert m96["oos"]["ret"] >= maker_base["oos"]["ret"] + 1.0
+    assert r19["activity"]["stop_72"]["S55_stops"] > 0
