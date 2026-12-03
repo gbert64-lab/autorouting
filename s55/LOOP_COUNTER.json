@@ -1,5 +1,5 @@
 {
-  "count": 29,
+  "count": 30,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -176,6 +176,12 @@
       "round": 36,
       "rule": "path_eff 0.5",
       "result": "No nominee. Skipping a fade whose 24-hour move is more than half the distance traveled missed the fit return on all three books. Live S55 fit fell from +25.4% to +18.7%. September rose on live S55 and is not a result. path_eff stays unset."
+    },
+    {
+      "n": 30,
+      "round": 37,
+      "rule": "agree_bars 72",
+      "result": "No nominee. Skipping a fade whose prior day has the same sign as the prior three days cut live S55 fit from +25.4% to +6.9% and sent September from +2.3% to -3.1%. Both C2 books missed the fit window and finished September negative. agree_bars stays unset."
     }
   ]
 }
