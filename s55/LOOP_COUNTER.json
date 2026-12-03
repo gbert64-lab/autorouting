@@ -1,5 +1,5 @@
 {
-  "count": 68,
+  "count": 69,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -410,6 +410,12 @@
       "round": 75,
       "rule": "oi_corr",
       "result": "No nominee. Skipping a fade when the correlation of the hourly return with the leave-one-out change in the other names' open interest was above 0.3 missed the fit window on every book. Live S55 fit +25.41 to +5.86 and September +2.33 to +2.61. C2 taker fit +39.32 to +12.95 and September +10.38 to +6.19. C2 maker fit +42.51 to +12.73 and September +7.93 to +4.73. September's rise on live S55 is not a result. The later window is not a result. Binance was not consulted. oi_corr stays unset."
+    },
+    {
+      "n": 69,
+      "round": 76,
+      "rule": "book_clock",
+      "result": "No nominee. Skipping a fade when at least 60% of the trailing 24-hour dollar volume printed while the leave-one-out book was moving the same way missed the fit window on every book. Live S55 fit +25.41 to +22.98 and September +2.33 to +7.31. C2 taker fit +39.32 to +29.75 and September +10.38 to +3.49. C2 maker fit +42.51 to +31.05 and September +7.93 to -2.57. September's rise on live S55 is not a result. The later window is not a result. Binance was not consulted. book_clock stays unset."
     }
   ]
 }
