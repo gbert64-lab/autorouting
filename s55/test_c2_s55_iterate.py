@@ -68,6 +68,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.absorb_oi is None
     assert cfg.lead_6h is None
     assert cfg.dow_bar is False
+    assert cfg.hour_break is False
 
 
 def test_rounds_keep_frozen_books():
@@ -456,3 +457,11 @@ def test_rounds_keep_frozen_books():
     assert r54["results"]["S55"]["dow"]["val"]["ret"] < 0
     assert r54["results"]["C2_maker"]["dow"]["val"]["ret"] < 0
     assert r54["activity"]["dow"]["S55_trades"] < r54["activity"]["base"]["S55_trades"]
+    r55 = json.loads((ROOT / "c2_s55_iterate55.json").read_text())
+    for book, verdict in r55["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+        assert r55["results"][book]["brk"]["fit"]["ret"] < r55["results"][book]["base"]["fit"]["ret"]
+        assert r55["results"][book]["brk"]["val"]["ret"] < 0
+    assert r55["results"]["S55"]["brk"]["val"]["dd"] > r55["results"]["S55"]["base"]["val"]["dd"] + 1.0
+    assert r55["activity"]["brk"]["S55_trades"] < r55["activity"]["base"]["S55_trades"]
