@@ -1,5 +1,5 @@
 {
-  "count": 62,
+  "count": 63,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -374,6 +374,12 @@
       "round": 69,
       "rule": "book_match",
       "result": "No nominee. Skipping a fade when the other names moved more than 1% and this coin stayed within 0.25% of them missed the fit window on every book. Live S55 fit +25.41 to +20.23. September +2.33 to +7.68 is not a result. C2 taker fit +39.32 to +38.95 and September +10.38 to +10.26. C2 maker fit +42.51 to +42.16 and September +7.93 to +7.94. The later window is not a result. Binance was not consulted. book_match stays unset."
+    },
+    {
+      "n": 63,
+      "round": 70,
+      "rule": "thin_oi",
+      "result": "No nominee. Skipping a fade when open interest is below half the coin's own trailing 168-hour median cleared the fit window on live S55 and the C2 taker blend. Live S55 September +2.33 to +2.37, short of one percentage point. C2 taker September stayed +10.38. C2 maker fit +42.51 to +42.18. The later window is not a result. Binance was not consulted. thin_oi stays unset."
     }
   ]
 }
