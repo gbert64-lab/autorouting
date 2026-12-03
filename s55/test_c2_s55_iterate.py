@@ -36,6 +36,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.min_abs_ret24 is None
     assert cfg.max_bar_jump is None
     assert cfg.semi_ratio is None
+    assert cfg.vol_spike is None
 
 
 def test_rounds_keep_frozen_books():
@@ -159,3 +160,10 @@ def test_rounds_keep_frozen_books():
         assert r22["results"][book]["semi_2x"]["fit"]["ret"] < r22["results"][book]["base"]["fit"]["ret"]
         assert r22["results"][book]["semi_2x"]["val"]["ret"] < 0
     assert r22["activity"]["semi_2x"]["S55_trades"] < r22["activity"]["base"]["S55_trades"]
+    r23 = json.loads((ROOT / "c2_s55_iterate23.json").read_text())
+    for book, verdict in r23["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+        assert r23["results"][book]["vol_2x"]["fit"]["ret"] < r23["results"][book]["base"]["fit"]["ret"]
+        assert r23["results"][book]["vol_2x"]["val"]["ret"] < 0
+    assert r23["activity"]["vol_2x"]["S55_trades"] < r23["activity"]["base"]["S55_trades"]

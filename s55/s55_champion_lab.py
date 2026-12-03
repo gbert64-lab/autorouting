@@ -84,6 +84,7 @@ class ChampConfig:
     min_abs_ret24: float | None = None  # if set, skip a new fade whose absolute prior 24h return is below this
     max_bar_jump: float | None = None  # if set, skip a new fade when the hour that just closed moved more than this in either direction
     semi_ratio: float | None = None  # if set, skip a fade whose prior-24h realized semivariance against the trade exceeds this multiple of the other side
+    vol_spike: float | None = None  # if set, skip a new fade when this hour's dollar volume exceeds this multiple of the prior-24h median hour
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -168,6 +169,10 @@ def run_champ_slots(
     n_small_skip = 0
     n_jump_skip = 0
     n_semi_skip = 0
+    n_vol_skip = 0
+    vol_med = None
+    if cfg.vol_spike is not None:
+        vol_med = pd.DataFrame(panel["V"]).rolling(24, min_periods=12).median().shift(1).values
     semi_dn = semi_up = None
     if cfg.semi_ratio is not None:
         bar_ret = np.full_like(C, np.nan)
@@ -504,6 +509,12 @@ def run_champ_slots(
                         if prev > 0 and np.isfinite(now) and abs(now / prev - 1.0) > cfg.max_bar_jump:
                             l_on = s_on = False
                             n_jump_skip += 1
+                    if l_on != s_on and cfg.vol_spike is not None:
+                        traded = float(panel["V"][i, j])
+                        base = float(vol_med[i, j])
+                        if np.isfinite(traded) and np.isfinite(base) and base > 0 and traded > cfg.vol_spike * base:
+                            l_on = s_on = False
+                            n_vol_skip += 1
                     if l_on != s_on and cfg.semi_ratio is not None and np.isfinite(semi_n[i, j]) and semi_n[i, j] >= 12:
                         down = float(semi_dn[i, j])
                         up = float(semi_up[i, j])
@@ -545,7 +556,7 @@ def run_champ_slots(
         "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip,
         "oi_skips": n_oi_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
-        "jump_skips": n_jump_skip, "semi_skips": n_semi_skip,
+        "jump_skips": n_jump_skip, "semi_skips": n_semi_skip, "vol_skips": n_vol_skip,
     }
 
 
