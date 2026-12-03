@@ -81,6 +81,7 @@ class ChampConfig:
     skip_utc_hours: tuple[int, ...] = ()  # if set, skip a fill whose UTC hour is in this set. Empty reproduces the frozen books.
     skip_weekend: bool = False  # if set, skip a fill on Saturday or Sunday UTC. Positions already open still exit.
     cool_after_stop: int | None = None  # if set, a hard-stop close waits this many bars instead of `cool`
+    min_abs_ret24: float | None = None  # if set, skip a new fade whose absolute prior 24h return is below this
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -118,7 +119,7 @@ def run_champ_slots(
     vol72 = panel["vol72"]
     ret168 = panel["ret168"] if cfg.skip_trend_vs_stop else None
     vol24h = panel["vol24h_usd"] if cfg.min_vol24h_usd is not None else None
-    ret24 = panel["ret24"] if (cfg.fade_relative or cfg.skip_short_bounce is not None) else None
+    ret24 = panel["ret24"] if (cfg.fade_relative or cfg.skip_short_bounce is not None or cfg.min_abs_ret24 is not None) else None
     fr24 = panel["fr24"] if cfg.adverse_funding_bp is not None else None
     oi_chg24 = panel["oi_chg24"] if cfg.oi_build_min is not None else None
     if cfg.oi_build_min is not None and ret24 is None:
@@ -162,6 +163,7 @@ def run_champ_slots(
     n_hour_skip = 0
     n_weekend_skip = 0
     n_stop_cool = 0
+    n_small_skip = 0
     sp_med = None
     if cfg.spread_shock is not None:
         sp_med = pd.DataFrame(SP_O).rolling(24, min_periods=12).median().shift(1).values
@@ -475,6 +477,11 @@ def run_champ_slots(
                             traded = float(vol24h[i, j])
                             if (not np.isfinite(traded)) or traded < cfg.min_vol24h_usd:
                                 l_on = s_on = False
+                    if l_on != s_on and cfg.min_abs_ret24 is not None:
+                        rj = float(ret24[i, j])
+                        if (not np.isfinite(rj)) or abs(rj) < cfg.min_abs_ret24:
+                            l_on = s_on = False
+                            n_small_skip += 1
                     if l_on != s_on and cfg.oi_build_min is not None:
                         rj = float(ret24[i, j])
                         doj = float(oi_chg24[i, j])
@@ -503,7 +510,7 @@ def run_champ_slots(
         "trades": len(tr_df), "maker_fills": maker_fills, "taker_fills": taker_fills,
         "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip,
         "oi_skips": n_oi_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
-        "weekend_skips": n_weekend_skip, "stop_cools": n_stop_cool,
+        "weekend_skips": n_weekend_skip, "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
     }
 
 

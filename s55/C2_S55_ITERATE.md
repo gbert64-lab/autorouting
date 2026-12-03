@@ -1,6 +1,6 @@
-# C2 and live S55: nineteen locked rounds
+# C2 and live S55: twenty locked rounds
 
-Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September. Round 9 skips names under $1M of trailing volume and loses September. Round 10 cuts a loser at 72 hours and misses the fit window on every book. Round 11 keeps only a cross-sectional fade and misses both the fit window and September. Round 12 skips new shorts after a broad up day and clears the gate for live S55 at one threshold. The neighbors do not, so the switch stays off. Round 13 gives a winner one extra day at the hold cap and misses the fit window on every book. Round 14 skips a new trade that would pay more than 1 bp of trailing funding. Live S55's fit rises and September misses. Both C2 blends miss the fit window. Round 15 skips a fade into a 5% open-interest build and misses the fit window on every book. Round 16 skips a fill when the open spread has doubled versus the coin's own prior day. It does not bind on live S55 or the C2 taker blend until after September, and it makes the C2 maker September worse. Round 17 refuses new fills in the six thinnest UTC hours and misses the fit window on every book. Round 18 refuses new fills on Saturday and Sunday and misses the fit window on every book. Round 19 waits 72 hours after a hard stop. The C2 maker blend clears the written gate at 72 hours and again at 96 hours. The 48-hour neighbor misses the fit window, and live S55 and the C2 taker blend do not clear, so the switch stays off.
+Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September. Round 9 skips names under $1M of trailing volume and loses September. Round 10 cuts a loser at 72 hours and misses the fit window on every book. Round 11 keeps only a cross-sectional fade and misses both the fit window and September. Round 12 skips new shorts after a broad up day and clears the gate for live S55 at one threshold. The neighbors do not, so the switch stays off. Round 13 gives a winner one extra day at the hold cap and misses the fit window on every book. Round 14 skips a new trade that would pay more than 1 bp of trailing funding. Live S55's fit rises and September misses. Both C2 blends miss the fit window. Round 15 skips a fade into a 5% open-interest build and misses the fit window on every book. Round 16 skips a fill when the open spread has doubled versus the coin's own prior day. It does not bind on live S55 or the C2 taker blend until after September, and it makes the C2 maker September worse. Round 17 refuses new fills in the six thinnest UTC hours and misses the fit window on every book. Round 18 refuses new fills on Saturday and Sunday and misses the fit window on every book. Round 19 waits 72 hours after a hard stop. The C2 maker blend clears the written gate at 72 hours and again at 96 hours. The 48-hour neighbor misses the fit window, and live S55 and the C2 taker blend do not clear, so the switch stays off. Round 20 skips a fade smaller than 2% and misses the fit window on every book.
 
 Fees are the FCM Tier-0 override: 12.0 / 2.0 bp crypto and equities, 0.72 / 0.12 bp metals and indices. Engine is `run_champ_slots`. C2 is the frozen six-config blend (weights 10, 9, 6, 2, 2, 1 over 30), taker and maker separately. Live S55 is the 15% stop, taker, no profit-lock, no vol-scale, no bandit book. Genome `xpr-13626` was not edited.
 
@@ -331,3 +331,22 @@ Live S55 misses the fit-return gate (+20.2% versus +25.4%). The C2 taker blend c
 September clears by 4.0 percentage points. The out-of-sample return clears by 4.1 percentage points, Sharpe is 6.49 versus 6.43, and the drawdown is smaller.
 
 Neighbors, checked after the gate and not used to pick: 48 hours misses the C2 maker fit window (+40.7% versus +42.5%) and September (+2.8%). 96 hours also clears the C2 maker gate: fit +44.0%, September +11.6% / Sharpe 5.37 / drawdown 3.9%, and October–December +63.0% / 6.91 / 3.6%. The pass is not a single hour, and it is not the whole neighborhood. The shorter neighbor misses. Live S55 and the C2 taker blend do not clear at 72 hours. A shared default would cut the live S55 fit window. `cool_after_stop` stays unset. The train checksum is still $12,891.28.
+
+## Round 20 — do not fade a prior-day move smaller than 2%
+
+Novy-Marx and Velikov (Review of Financial Studies, 2016) show that an anomaly has to clear its trading costs. A taker round trip on these names is 24 bp. Two percent is eight of those round trips. The same cost multiple was used to skip a short after a broad up day. Here it is applied to the coin's own prior day. A new fade is skipped when the absolute 24-hour return is below 2%. Before any profit was computed, 54% of fit-window signal bars were under that line. The profit of that half was not used.
+
+It fires. Live S55 goes from 107 trades to 101. The C2 taker blend goes from 694 to 670. The C2 maker blend goes from 685 to 659.
+
+Every book misses the fit-return gate, and September is worse on every book. Live S55 fit falls from +25.4% to +12.0%. C2 taker falls from +39.3% to +22.5%. C2 maker falls from +42.5% to +23.1%. No nominee.
+
+| Book | Fit | September | Oct 1–Dec 2 |
+|---|---|---|---|
+| S55 frozen | +25.4% / 2.64 / 12.4% | +2.3% / 0.90 / 5.8% | +51.8% / 5.67 / 7.1% |
+| S55, 2% move floor | +12.0% / 1.48 / 12.4% | +0.7% / 0.41 / 5.8% | +41.6% / 4.26 / 8.1% |
+| C2 taker frozen | +39.3% / 4.61 / 7.6% | +10.4% / 4.61 / 3.8% | +56.3% / 6.70 / 3.8% |
+| C2 taker, 2% move floor | +22.5% / 3.11 / 9.4% | +3.9% / 1.94 / 4.4% | +44.2% / 5.52 / 4.5% |
+| C2 maker frozen | +42.5% / 4.95 / 6.7% | +7.9% / 3.44 / 4.0% | +59.5% / 6.43 / 4.5% |
+| C2 maker, 2% move floor | +23.1% / 3.20 / 9.2% | +1.6% / 0.78 / 4.3% | +48.9% / 5.86 / 4.6% |
+
+`min_abs_ret24` stays unset. The train checksum is still $12,891.28.
