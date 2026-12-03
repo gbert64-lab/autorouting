@@ -122,6 +122,7 @@ class ChampConfig:
     season_volume: float | None = None  # if set, skip a short when this hour's dollar volume exceeds this multiple of the volume 24 hours earlier and the hour's return is positive, and a long when the volume exceeds the multiple and the hour's return is negative. The same hour yesterday, not the trailing median.
     oi_run: bool = False  # if set, skip a short when open interest rose in each of the last three hours and the three-hour return is positive, and a long when open interest fell in each of those hours and the three-hour return is negative. A streak of inventory changes, not a daily open-interest size.
     oi_half: bool = False  # if set, skip a short when this coin's 24-hour open-interest increase is more than half the book's net increase and the day is up, and a long when this coin's decrease is more than half the book's net decrease and the day is down. One name's share of the book's new positions.
+    vol_lead: float | None = None  # if set, skip a short when lagged volume's correlation with the next hour's return, over the 23 hours ending here, exceeds this and the day is up, and a long when that correlation is below the negative of this and the day is down. Volume that leads the return, not a volume spike and not the first half's share.
 
 
 def _ny_cash_open(ts) -> bool:
@@ -232,6 +233,7 @@ def run_champ_slots(
     n_svol_skip = 0
     n_oirun_skip = 0
     n_oihalf_skip = 0
+    n_vollead_skip = 0
     week_ret = None
     absorb_quiet = None
     absorb_flow = None
@@ -355,6 +357,14 @@ def run_champ_slots(
                 oihalf_s[i_half] = ok_half & (row_half > 0.5 * net_half) & np.isfinite(day_half) & (day_half > 0.0)
             elif net_half < 0.0:
                 oihalf_l[i_half] = ok_half & (row_half < 0.5 * net_half) & np.isfinite(day_half) & (day_half < 0.0)
+    vol_lead_c = None
+    if cfg.vol_lead is not None:
+        step_vl = np.full_like(C, np.nan)
+        with np.errstate(all="ignore"):
+            step_vl[1:] = C[1:] / C[:-1] - 1.0
+        ret_vl = pd.DataFrame(step_vl)
+        vol_vl = pd.DataFrame(np.asarray(panel["V"], dtype=float)).shift(1)
+        vol_lead_c = ret_vl.rolling(23, min_periods=12).corr(vol_vl).to_numpy()
     book_lead = None
     abs_ac48 = None
     if cfg.abs_ac is not None:
@@ -1175,6 +1185,15 @@ def run_champ_slots(
                         if (s_on and bool(oihalf_s[i, j])) or (l_on and bool(oihalf_l[i, j])):
                             l_on = s_on = False
                             n_oihalf_skip += 1
+                    if l_on != s_on and cfg.vol_lead is not None and i >= 24:
+                        lead_vl = float(vol_lead_c[i, j])
+                        day_vl = float(panel["ret24"][i, j])
+                        if np.isfinite(lead_vl) and np.isfinite(day_vl) and (
+                            (s_on and lead_vl > cfg.vol_lead and day_vl > 0.0)
+                            or (l_on and lead_vl < -cfg.vol_lead and day_vl < 0.0)
+                        ):
+                            l_on = s_on = False
+                            n_vollead_skip += 1
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))
@@ -1190,7 +1209,7 @@ def run_champ_slots(
         "sign_skips": n_sign_skip, "early_vol_skips": n_early_vol_skip, "slope_skips": n_slope_skip,
         "coskew_skips": n_coskew_skip, "widen_skips": n_widen_skip, "catch_skips": n_catch_skip,
         "week_skips": n_week_skip, "lead_skips": n_lead_skip, "cluster_skips": n_cluster_skip,
-        "absorb_skips": n_absorb_skip, "lead6_skips": n_lead6_skip, "dow_skips": n_dow_skip, "brk_skips": n_brk_skip, "xs_skips": n_xs_skip, "season_skips": n_season_skip, "svol_skips": n_svol_skip, "oirun_skips": n_oirun_skip, "oihalf_skips": n_oihalf_skip,
+        "absorb_skips": n_absorb_skip, "lead6_skips": n_lead6_skip, "dow_skips": n_dow_skip, "brk_skips": n_brk_skip, "xs_skips": n_xs_skip, "season_skips": n_season_skip, "svol_skips": n_svol_skip, "oirun_skips": n_oirun_skip, "oihalf_skips": n_oihalf_skip, "vollead_skips": n_vollead_skip,
         "oi_skips": n_oi_skip, "oi_drop_skips": n_oidrop_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip,
         "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
