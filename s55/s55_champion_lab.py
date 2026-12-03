@@ -92,6 +92,7 @@ class ChampConfig:
     back_loaded: float | None = None  # if set, skip a fade when the last 6h return exceeds this fraction of the 24h return, in the direction being faded
     min_dispersion: float | None = None  # if set, skip a new fade when the cross-sectional std of prior-24h returns is below this
     round_trip: float | None = None  # if set, skip a fade when the prior-24h high-low range is at least this fraction of price and the close-to-close return is less than half that range
+    max_book_resid: float | None = None  # if set, skip a fade whose prior-24h return shares the book's sign and sits within this residual of the other names
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -201,6 +202,16 @@ def run_champ_slots(
         lo_r = pd.DataFrame(L).rolling(24, min_periods=24).min().values
         with np.errstate(all="ignore"):
             trip_rng = (hi_r - lo_r) / C
+    n_book_skip = 0
+    book_mean = None
+    book_n = None
+    if cfg.max_book_resid is not None:
+        ret_b = panel["ret24"]
+        finite_b = np.isfinite(ret_b)
+        book_n = finite_b.sum(axis=1)
+        filled_b = np.where(finite_b, ret_b, 0.0)
+        with np.errstate(all="ignore"):
+            book_mean = (filled_b.sum(axis=1)[:, None] - filled_b) / np.maximum(book_n[:, None] - 1, 1)
     ac48 = None
     if cfg.max_autocorr is not None:
         rets = pd.DataFrame(C).pct_change()
@@ -557,6 +568,15 @@ def run_champ_slots(
                         if np.isfinite(span) and np.isfinite(day_net) and span >= cfg.round_trip and abs(day_net) < 0.5 * span:
                             l_on = s_on = False
                             n_trip_skip += 1
+                    if l_on != s_on and cfg.max_book_resid is not None:
+                        rj = float(panel["ret24"][i, j])
+                        peer = float(book_mean[i, j])
+                        if (
+                            np.isfinite(rj) and np.isfinite(peer) and int(book_n[i]) >= 4
+                            and np.sign(rj) == np.sign(peer) and abs(rj - peer) < cfg.max_book_resid
+                        ):
+                            l_on = s_on = False
+                            n_book_skip += 1
                     if l_on != s_on and cfg.min_dispersion is not None:
                         spread = float(disp24[i])
                         if np.isfinite(spread) and int(disp_n[i]) >= 4 and spread < cfg.min_dispersion:
@@ -647,7 +667,7 @@ def run_champ_slots(
         "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
         "jump_skips": n_jump_skip, "semi_skips": n_semi_skip, "vol_skips": n_vol_skip,
         "extreme_skips": n_extreme_skip, "ac_skips": n_ac_skip, "back_skips": n_back_skip,
-        "disp_skips": n_disp_skip, "trip_skips": n_trip_skip,
+        "disp_skips": n_disp_skip, "trip_skips": n_trip_skip, "book_skips": n_book_skip,
     }
 
 
