@@ -126,6 +126,7 @@ class ChampConfig:
     vol_lead: float | None = None  # if set, skip a short when lagged volume's correlation with the next hour's return, over the 23 hours ending here, exceeds this and the day is up, and a long when that correlation is below the negative of this and the day is down. Volume that leads the return, not a volume spike and not the first half's share.
     vol_level: float | None = None  # if set, skip a fade when the trailing 72-hour realized volatility exceeds this multiple of the coin's own median 72-hour volatility over the prior 168 hours. A high-volatility level, not a cluster of large hours and not a four-hour range shock.
     vol_common: float | None = None  # if set, skip a fade when the correlation of this coin's hourly dollar volume with the leave-one-out book volume, over the prior 48 hours, exceeds this. Common volume, not a spike and not volume leading the return.
+    flow_corr: float | None = None  # if set, skip a short when this coin's hourly return correlates with the change in the other names' dollar volume, over the prior 24 hours, above this and the day is up, and a long when that correlation is below the negative of this and the day is down. The return versus the book's activity, not common volume and not volume leading the return.
 
 
 def _ny_cash_open(ts) -> bool:
@@ -244,6 +245,7 @@ def run_champ_slots(
     n_vollead_skip = 0
     n_vollevel_skip = 0
     n_volcommon_skip = 0
+    n_flow_skip = 0
     week_ret = None
     absorb_quiet = None
     absorb_flow = None
@@ -389,6 +391,17 @@ def run_champ_slots(
         for j_c in range(C.shape[1]):
             other_v = v_book - v_own.iloc[:, j_c]
             vol_common_c[:, j_c] = v_own.iloc[:, j_c].rolling(48, min_periods=24).corr(other_v).to_numpy()
+    flow_corr_c = None
+    if cfg.flow_corr is not None:
+        step_f = np.full_like(C, np.nan)
+        with np.errstate(all="ignore"):
+            step_f[1:] = C[1:] / C[:-1] - 1.0
+        v_own_f = pd.DataFrame(np.asarray(panel["V"], dtype=float))
+        v_book_f = v_own_f.sum(axis=1, min_count=4)
+        flow_corr_c = np.full(C.shape, np.nan)
+        for j_f in range(C.shape[1]):
+            d_other = (v_book_f - v_own_f.iloc[:, j_f]).diff()
+            flow_corr_c[:, j_f] = pd.Series(step_f[:, j_f]).rolling(24, min_periods=12).corr(d_other).to_numpy()
     book_lead = None
     abs_ac48 = None
     if cfg.abs_ac is not None:
@@ -1230,6 +1243,15 @@ def run_champ_slots(
                         if np.isfinite(cv) and cv > cfg.vol_common:
                             l_on = s_on = False
                             n_volcommon_skip += 1
+                    if l_on != s_on and cfg.flow_corr is not None:
+                        fc = float(flow_corr_c[i, j])
+                        day_f = float(panel["ret24"][i, j])
+                        if np.isfinite(fc) and np.isfinite(day_f) and (
+                            (s_on and fc > cfg.flow_corr and day_f > 0.0)
+                            or (l_on and fc < -cfg.flow_corr and day_f < 0.0)
+                        ):
+                            l_on = s_on = False
+                            n_flow_skip += 1
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))
@@ -1245,7 +1267,7 @@ def run_champ_slots(
         "sign_skips": n_sign_skip, "early_vol_skips": n_early_vol_skip, "slope_skips": n_slope_skip,
         "coskew_skips": n_coskew_skip, "widen_skips": n_widen_skip, "catch_skips": n_catch_skip,
         "week_skips": n_week_skip, "lead_skips": n_lead_skip, "cluster_skips": n_cluster_skip,
-        "absorb_skips": n_absorb_skip, "lead6_skips": n_lead6_skip, "dow_skips": n_dow_skip, "brk_skips": n_brk_skip, "xs_skips": n_xs_skip, "season_skips": n_season_skip, "svol_skips": n_svol_skip, "oirun_skips": n_oirun_skip, "oihalf_skips": n_oihalf_skip, "vollead_skips": n_vollead_skip, "vollevel_skips": n_vollevel_skip, "volcommon_skips": n_volcommon_skip,
+        "absorb_skips": n_absorb_skip, "lead6_skips": n_lead6_skip, "dow_skips": n_dow_skip, "brk_skips": n_brk_skip, "xs_skips": n_xs_skip, "season_skips": n_season_skip, "svol_skips": n_svol_skip, "oirun_skips": n_oirun_skip, "oihalf_skips": n_oihalf_skip, "vollead_skips": n_vollead_skip, "vollevel_skips": n_vollevel_skip, "volcommon_skips": n_volcommon_skip, "flow_skips": n_flow_skip,
         "oi_skips": n_oi_skip, "oi_drop_skips": n_oidrop_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip, "macro_skips": n_macro_skip,
         "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
