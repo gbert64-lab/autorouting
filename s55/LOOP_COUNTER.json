@@ -1,5 +1,5 @@
 {
-  "count": 2,
+  "count": 3,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -14,6 +14,12 @@
       "round": 9,
       "rule": "min_vol24h_usd 1000000",
       "result": "No nominee. Fit improved on all three books and September did not. S55 September went negative. min_vol24h_usd stays unset."
+    },
+    {
+      "n": 3,
+      "round": 10,
+      "rule": "loser_exit_bars 72",
+      "result": "No nominee. The clock fired often and missed the fit-return gate on all three books. Later windows were not used. loser_exit_bars stays unset."
     }
   ]
 }

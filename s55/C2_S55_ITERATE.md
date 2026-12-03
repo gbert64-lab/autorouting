@@ -1,6 +1,6 @@
-# C2 and live S55: nine locked rounds
+# C2 and live S55: ten locked rounds
 
-Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September. Round 9 skips names under $1M of trailing volume and loses September.
+Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September. Round 9 skips names under $1M of trailing volume and loses September. Round 10 cuts a loser at 72 hours and misses the fit window on every book.
 
 Fees are the FCM Tier-0 override: 12.0 / 2.0 bp crypto and equities, 0.72 / 0.12 bp metals and indices. Engine is `run_champ_slots`. C2 is the frozen six-config blend (weights 10, 9, 6, 2, 2, 1 over 30), taker and maker separately. Live S55 is the 15% stop, taker, no profit-lock, no vol-scale, no bandit book. Genome `xpr-13626` was not edited.
 
@@ -143,3 +143,22 @@ The fit window improves on every book. September does not.
 | C2 maker under $1M skipped | +47.1% / 5.70 / 4.3% | +8.3% / 3.96 / 4.0% | +52.9% / 6.31 / 3.7% |
 
 S55 September goes negative and the drawdown is 7.69% against a 6.78% gate. C2 taker September is +9.82% versus +10.38%. C2 maker September is +8.28%, short of the required +8.93%. No nominee. `min_vol24h_usd` stays unset. The train checksum is still $12,891.28.
+
+## Round 10 — exit a loser at half the planned hold
+
+The frozen hold is 168 hours. Half of that is 72. Kaminski and Lo (Journal of Investment Management, 2014) find that stop rules help momentum and hurt mean-reverting books. This book's fit-window profits came from fading the prior day, so a clock that cuts a loser early is the case their paper says should fail. Winners stay on the genome exit, the hard stop, and the 168-hour cap. The mark is the close mark the engine already stores. The exit fills at the next open.
+
+It fires. Over the full window the clock closes 66 live-S55 trades, 342 trades in the C2 taker blend, and 355 in the C2 maker blend.
+
+The fit window is the gate, and every book misses it. September and the out-of-sample window are not allowed to repair that.
+
+| Book | Fit | September | Oct 1–Dec 2 |
+|---|---|---|---|
+| S55 frozen | +25.4% / 2.64 / 12.4% | +2.3% / 0.90 / 5.8% | +51.8% / 5.67 / 7.1% |
+| S55 loser at 72h | +15.9% / 1.76 / 12.4% | +5.6% / 1.77 / 5.9% | +71.6% / 7.00 / 4.6% |
+| C2 taker frozen | +39.3% / 4.61 / 7.6% | +10.4% / 4.61 / 3.8% | +56.3% / 6.70 / 3.8% |
+| C2 taker loser at 72h | +24.3% / 3.11 / 9.2% | +10.6% / 4.32 / 4.4% | +55.6% / 6.18 / 4.3% |
+| C2 maker frozen | +42.5% / 4.95 / 6.7% | +7.9% / 3.44 / 4.0% | +59.5% / 6.43 / 4.5% |
+| C2 maker loser at 72h | +27.0% / 3.43 / 8.0% | +3.1% / 1.47 / 5.1% | +51.2% / 6.15 / 4.0% |
+
+Live S55's later windows look better and are not a result. The fit return fell from +25.4% to +15.9%. Both C2 blends miss the fit return by about 15 percentage points. No nominee. `loser_exit_bars` stays unset. The train checksum is still $12,891.28.

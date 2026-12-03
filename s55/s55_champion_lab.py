@@ -71,6 +71,7 @@ class ChampConfig:
     book_vol_hi: float = 1.35  # upper clip for book_vol_scale; 1.35 matches the per-coin scaler. Not a fitted knob.
     maker_entries: str = ""  # "" follows maker_first. "short" makes short entries maker and leaves longs on maker_first.
     min_vol24h_usd: float | None = None  # if set, skip a new entry when trailing 24h dollar volume is below this
+    loser_exit_bars: int | None = None  # if set, a position still down at this age exits next open. Winners keep the normal hold.
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -388,7 +389,13 @@ def run_champ_slots(
                 day_halted = True
         for j in range(n_c):
             if pos[j] != 0:
-                if i - entry_i[j] >= cfg.maxhold:
+                loser_due = False
+                if cfg.loser_exit_bars is not None and entry_px[j] > 0 and (i - entry_i[j]) >= cfg.loser_exit_bars:
+                    mark_ret = pos[j] * (last_mk[j] / entry_px[j] - 1.0)
+                    loser_due = mark_ret < 0.0
+                if loser_due:
+                    pend_close[j] = "loser_time"
+                elif i - entry_i[j] >= cfg.maxhold:
                     pend_close[j] = "maxhold"
                 elif (not cfg.ignore_genome_exit) and X_sig[i, j]:
                     pend_close[j] = "exit"

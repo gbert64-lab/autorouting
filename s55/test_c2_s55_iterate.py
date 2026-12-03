@@ -23,6 +23,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.book_vol_hi == 1.35
     assert cfg.maker_entries == ""
     assert cfg.min_vol24h_usd is None
+    assert cfg.loser_exit_bars is None
 
 
 def test_rounds_keep_frozen_books():
@@ -56,3 +57,8 @@ def test_rounds_keep_frozen_books():
     for book, verdict in r9["verdict"].items():
         assert verdict["meaningful_oos_change"] is False, (book, verdict)
     assert r9["trades"]["vol_floor_1m"]["S55"] < r9["trades"]["base"]["S55"]
+    r10 = json.loads((ROOT / "c2_s55_iterate10.json").read_text())
+    for book, verdict in r10["verdict"].items():
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+        assert r10["results"][book]["loser_72"]["fit"]["ret"] < r10["results"][book]["base"]["fit"]["ret"]
+    assert r10["loser_time_exits"]["loser_72"]["S55"] > 0
