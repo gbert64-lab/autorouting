@@ -1,6 +1,6 @@
-# C2 and live S55: eleven locked rounds
+# C2 and live S55: twelve locked rounds
 
-Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September. Round 9 skips names under $1M of trailing volume and loses September. Round 10 cuts a loser at 72 hours and misses the fit window on every book. Round 11 keeps only a cross-sectional fade and misses both the fit window and September.
+Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September. Round 9 skips names under $1M of trailing volume and loses September. Round 10 cuts a loser at 72 hours and misses the fit window on every book. Round 11 keeps only a cross-sectional fade and misses both the fit window and September. Round 12 skips new shorts after a broad up day and clears the gate for live S55 at one threshold. The neighbors do not, so the switch stays off.
 
 Fees are the FCM Tier-0 override: 12.0 / 2.0 bp crypto and equities, 0.72 / 0.12 bp metals and indices. Engine is `run_champ_slots`. C2 is the frozen six-config blend (weights 10, 9, 6, 2, 2, 1 over 30), taker and maker separately. Live S55 is the 15% stop, taker, no profit-lock, no vol-scale, no bandit book. Genome `xpr-13626` was not edited.
 
@@ -181,3 +181,22 @@ Inside the engine the path is not that list. Full-sample trade counts fall from 
 | C2 maker relative fade | +25.5% / 4.62 / 4.2% | −1.5% / −0.51 / 5.7% | +67.3% / 7.42 / 4.3% |
 
 The later window looks better and is not a result. No nominee. `fade_relative` stays off. The train checksum is still $12,891.28.
+
+## Round 12 — no new short after a broad up day
+
+Daniel and Moskowitz (Journal of Financial Economics, 2016) show that a short momentum book crashes when the market rebounds. This book is short the names the genome flags. A new short is skipped when the equal-weight prior 24-hour return of the ten names is above +2%. Two percent is eight taker round-trips at 24 bp. It is not their scaling constant. Before the run, the only look was a count: the rule would have blocked 11 of 31 fit-window live-S55 shorts. Longs are unchanged.
+
+It fires. Full-sample short counts fall from 82 to 70 on live S55, from 533 to 457 on the C2 taker blend, and from 536 to 449 on the C2 maker blend.
+
+At +2%, live S55 clears the written gate:
+
+| | Fit return / Sharpe / DD | September | Oct 1–Dec 2 |
+|---|---|---|---|
+| Frozen | +25.4% / 2.64 / 12.4% | +2.3% / 0.90 / 5.8% | +51.8% / 5.67 / 7.1% |
+| No short after +2% | +40.6% / 3.56 / 10.2% | +3.5% / 1.18 / 6.0% | +62.5% / 6.42 / 4.5% |
+
+September clears by 0.16 percentage point (+3.49% versus the required +3.33%). The drawdown of 6.02% is inside the 6.78% allowance.
+
+Both C2 blends miss September. C2 taker fit rises to +50.6% and September falls to +8.9% from +10.4%. C2 maker September falls to +2.4% from +7.9%.
+
+Neighbors of +2%, run after the gate and not used to pick: +1% misses September (+0.4%, drawdown 10.4%). +3% clears fit and September (+4.0% / Sharpe 1.31 / drawdown 5.8%) and misses the out-of-sample Sharpe test by 0.04 (5.63 versus 5.67). The full pass is one threshold wide. `skip_short_bounce` stays unset. The train checksum is still $12,891.28.

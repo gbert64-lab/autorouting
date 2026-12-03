@@ -1,5 +1,5 @@
 {
-  "count": 4,
+  "count": 5,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -26,6 +26,12 @@
       "round": 11,
       "rule": "fade_relative",
       "result": "No nominee. Relative fades missed the fit window and September on all three books. The later window was not used. fade_relative stays off."
+    },
+    {
+      "n": 5,
+      "round": 12,
+      "rule": "skip_short_bounce 0.02",
+      "result": "Live S55 clears the written gate at +2%. September clears by 0.16 percentage point. Both C2 blends miss September. A +1% neighbor misses September and a +3% neighbor misses out-of-sample Sharpe by 0.04. skip_short_bounce stays unset."
     }
   ]
 }
