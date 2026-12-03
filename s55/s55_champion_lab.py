@@ -135,6 +135,7 @@ class ChampConfig:
     oi_against: bool = False  # if set, skip a short when this coin's open interest is higher than 24 hours ago, the other names' open interest is lower, and the day is up. Skip a long on the mirror. At least four other names must be finite. Inventory that moved against the book, not a thin level and not one name's share of a book that is itself adding.
     down_beta: float | None = None  # if set, skip a short when the downside beta of this coin's hourly return on the leave-one-out book, over the prior 72 hours, is above this and the day is up. Skip a long when that beta is below this and the day is down. Only hours the book fell count, and at least 12 of them, with four other names. The premium for falling with the book, not a 72-hour volatility level.
     vol_hhi: float | None = None  # if set, skip a short when the Herfindahl of the prior 24 hourly dollar volumes is above this and the day is up. Skip a long on the mirror. At least 12 hours must have positive volume. The concentration of the day's volume, not one hour versus its median and not the share in the first half.
+    repeat_high: int | None = None  # if set, skip a short when at least this many of the last 6 hours printed a high above the high of the prior 18 hours and the day is up. Skip a long when at least this many of the last 6 hours printed a low under the low of the prior 18 hours and the day is down. The first 18 hours need 12 finite bars. A repeated break of the day's earlier extreme, not a close sitting on that extreme.
 
 
 def _ny_cash_open(ts) -> bool:
@@ -266,6 +267,7 @@ def run_champ_slots(
     n_against_skip = 0
     n_down_skip = 0
     n_hhi_skip = 0
+    n_repeat_skip = 0
     week_ret = None
     absorb_quiet = None
     absorb_flow = None
@@ -565,6 +567,29 @@ def run_champ_slots(
         )
         hhi_short = hhi_hit & (day_h > 0)
         hhi_long = hhi_hit & (day_h < 0)
+    rep_short = None
+    if cfg.repeat_high is not None:
+        h_r = np.asarray(panel["H"], dtype=float)
+        l_r = np.asarray(panel["L"], dtype=float)
+        day_r = np.asarray(panel["ret24"], dtype=float)
+        n_hi = np.full(h_r.shape, np.nan)
+        n_lo = np.full(h_r.shape, np.nan)
+        for t in range(23, h_r.shape[0]):
+            early_h = h_r[t - 23 : t - 5]
+            early_l = l_r[t - 23 : t - 5]
+            late_h = h_r[t - 5 : t + 1]
+            late_l = l_r[t - 5 : t + 1]
+            cnt = np.isfinite(early_h).sum(axis=0)
+            hh = np.where(np.isfinite(early_h), early_h, -np.inf).max(axis=0)
+            ll = np.where(np.isfinite(early_l), early_l, np.inf).min(axis=0)
+            hh = np.where(np.isfinite(hh) & (hh > -np.inf), hh, np.nan)
+            ll = np.where(np.isfinite(ll) & (ll < np.inf), ll, np.nan)
+            ok = cnt >= 12
+            n_hi[t] = np.where(ok & np.isfinite(hh), np.sum(np.isfinite(late_h) & (late_h > hh), axis=0), np.nan)
+            n_lo[t] = np.where(ok & np.isfinite(ll) & (ll > 0), np.sum(np.isfinite(late_l) & (late_l < ll), axis=0), np.nan)
+        need = int(cfg.repeat_high)
+        rep_short = np.isfinite(n_hi) & (n_hi >= need) & np.isfinite(day_r) & (day_r > 0)
+        rep_long = np.isfinite(n_lo) & (n_lo >= need) & np.isfinite(day_r) & (day_r < 0)
     book_lead = None
     abs_ac48 = None
     if cfg.abs_ac is not None:
@@ -1454,6 +1479,11 @@ def run_champ_slots(
                     ):
                         l_on = s_on = False
                         n_hhi_skip += 1
+                    if l_on != s_on and cfg.repeat_high is not None and (
+                        (s_on and bool(rep_short[i, j])) or (l_on and bool(rep_long[i, j]))
+                    ):
+                        l_on = s_on = False
+                        n_repeat_skip += 1
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))
@@ -1469,7 +1499,7 @@ def run_champ_slots(
         "sign_skips": n_sign_skip, "early_vol_skips": n_early_vol_skip, "slope_skips": n_slope_skip,
         "coskew_skips": n_coskew_skip, "widen_skips": n_widen_skip, "catch_skips": n_catch_skip,
         "week_skips": n_week_skip, "lead_skips": n_lead_skip, "cluster_skips": n_cluster_skip,
-        "absorb_skips": n_absorb_skip, "lead6_skips": n_lead6_skip, "dow_skips": n_dow_skip, "brk_skips": n_brk_skip, "xs_skips": n_xs_skip, "season_skips": n_season_skip, "svol_skips": n_svol_skip, "oirun_skips": n_oirun_skip, "oihalf_skips": n_oihalf_skip, "vollead_skips": n_vollead_skip, "vollevel_skips": n_vollevel_skip, "volcommon_skips": n_volcommon_skip, "flow_skips": n_flow_skip, "dip_skips": n_dip_skip, "span_skips": n_span_skip, "match_skips": n_match_skip, "thin_skips": n_thin_skip, "against_skips": n_against_skip, "down_skips": n_down_skip, "hhi_skips": n_hhi_skip,
+        "absorb_skips": n_absorb_skip, "lead6_skips": n_lead6_skip, "dow_skips": n_dow_skip, "brk_skips": n_brk_skip, "xs_skips": n_xs_skip, "season_skips": n_season_skip, "svol_skips": n_svol_skip, "oirun_skips": n_oirun_skip, "oihalf_skips": n_oihalf_skip, "vollead_skips": n_vollead_skip, "vollevel_skips": n_vollevel_skip, "volcommon_skips": n_volcommon_skip, "flow_skips": n_flow_skip, "dip_skips": n_dip_skip, "span_skips": n_span_skip, "match_skips": n_match_skip, "thin_skips": n_thin_skip, "against_skips": n_against_skip, "down_skips": n_down_skip, "hhi_skips": n_hhi_skip, "repeat_skips": n_repeat_skip,
         "oi_skips": n_oi_skip, "oi_drop_skips": n_oidrop_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip, "macro_skips": n_macro_skip, "futures_skips": n_futures_skip,
         "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
