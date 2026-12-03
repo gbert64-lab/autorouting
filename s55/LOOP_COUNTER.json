@@ -1,5 +1,5 @@
 {
-  "count": 57,
+  "count": 58,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -344,6 +344,12 @@
       "round": 64,
       "rule": "skip_macro_hour",
       "result": "No nominee. Refusing a new fill in the New York hour that contains the 8:30 macro release left September short of one percentage point on every book. Live S55 fit and September were unchanged. The later window is not a result. Binance was not consulted. skip_macro_hour stays off."
+    },
+    {
+      "n": 58,
+      "round": 65,
+      "rule": "flow_corr",
+      "result": "No nominee. Skipping a fade when the hourly return's correlation with the change in the other names' volume exceeds 0.3 raised the fit window on every book. Live S55 September rose from +2.33% to +4.47% and the drawdown widened from 5.78% to 6.86%, past the 6.78% allowance. Both C2 blends missed September. The later window is not a result. Binance was not consulted. flow_corr stays unset."
     }
   ]
 }
