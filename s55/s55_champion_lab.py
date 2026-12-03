@@ -88,6 +88,7 @@ class ChampConfig:
     near_extreme: float | None = None  # if set, skip a fade whose close is still within this fraction of the prior-24h high (short) or low (long)
     max_autocorr: float | None = None  # if set, skip a new fade whose prior-48h lag-1 hourly autocorrelation exceeds this
     back_loaded: float | None = None  # if set, skip a fade when the last 6h return exceeds this fraction of the 24h return, in the direction being faded
+    min_dispersion: float | None = None  # if set, skip a new fade when the cross-sectional std of prior-24h returns is below this
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -182,6 +183,12 @@ def run_champ_slots(
         with np.errstate(all="ignore"):
             r6[6:] = C[6:] / C[:-6] - 1.0
         r24_back = panel["ret24"]
+    n_disp_skip = 0
+    disp24 = None
+    if cfg.min_dispersion is not None:
+        with np.errstate(all="ignore"):
+            disp24 = np.nanstd(panel["ret24"], axis=1)
+        disp_n = np.isfinite(panel["ret24"]).sum(axis=1)
     ac48 = None
     if cfg.max_autocorr is not None:
         rets = pd.DataFrame(C).pct_change()
@@ -529,6 +536,11 @@ def run_champ_slots(
                         if prev > 0 and np.isfinite(now) and abs(now / prev - 1.0) > cfg.max_bar_jump:
                             l_on = s_on = False
                             n_jump_skip += 1
+                    if l_on != s_on and cfg.min_dispersion is not None:
+                        spread = float(disp24[i])
+                        if np.isfinite(spread) and int(disp_n[i]) >= 4 and spread < cfg.min_dispersion:
+                            l_on = s_on = False
+                            n_disp_skip += 1
                     if l_on != s_on and cfg.back_loaded is not None:
                         recent = float(r6[i, j])
                         day = float(r24_back[i, j])
@@ -605,6 +617,7 @@ def run_champ_slots(
         "weekend_skips": n_weekend_skip, "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
         "jump_skips": n_jump_skip, "semi_skips": n_semi_skip, "vol_skips": n_vol_skip,
         "extreme_skips": n_extreme_skip, "ac_skips": n_ac_skip, "back_skips": n_back_skip,
+        "disp_skips": n_disp_skip,
     }
 
 
