@@ -1,5 +1,5 @@
 {
-  "count": 33,
+  "count": 34,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -200,6 +200,12 @@
       "round": 40,
       "rule": "skip_cash_open",
       "result": "No nominee. Refusing a new fill in the New York 9 o'clock hour raised live S55 fit from +25.4% to +31.5%. September rose from +2.3% to +2.6%, short of one percentage point. C2 taker September fell from +10.4% to +3.6%. C2 maker missed the fit window. skip_cash_open stays off."
+    },
+    {
+      "n": 34,
+      "round": 41,
+      "rule": "range_expand 2",
+      "result": "No nominee. Skipping a fade when the last four hours' high-low range was more than twice the recent pace sent live S55 fit from +25.4% to -3.6% and September from +2.3% to -4.1%. Both C2 books missed the fit window and finished September worse. range_expand stays unset."
     }
   ]
 }
