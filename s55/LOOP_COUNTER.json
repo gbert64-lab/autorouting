@@ -1,5 +1,5 @@
 {
-  "count": 19,
+  "count": 20,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -116,6 +116,12 @@
       "round": 26,
       "rule": "back_loaded 0.5",
       "result": "No nominee. Skipping a fade whose 24-hour move is still arriving in the last 6 hours cut the fit return on all three books. Live S55 fit fell from +25.4% to -2.1%. September rose on live S55 and is not a result. back_loaded stays unset."
+    },
+    {
+      "n": 20,
+      "round": 27,
+      "rule": "min_dispersion 0.01",
+      "result": "No nominee. Skipping a fade when the ten names' prior-day returns have less than 1% cross-sectional dispersion cut the fit return on all three books. Live S55 fit fell from +25.4% to +18.9%. September was a little higher and did not clear the one-percentage-point test. min_dispersion stays unset."
     }
   ]
 }
