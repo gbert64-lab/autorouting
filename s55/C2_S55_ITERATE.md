@@ -1,6 +1,6 @@
-# C2 and live S55: fourteen locked rounds
+# C2 and live S55: fifteen locked rounds
 
-Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September. Round 9 skips names under $1M of trailing volume and loses September. Round 10 cuts a loser at 72 hours and misses the fit window on every book. Round 11 keeps only a cross-sectional fade and misses both the fit window and September. Round 12 skips new shorts after a broad up day and clears the gate for live S55 at one threshold. The neighbors do not, so the switch stays off. Round 13 gives a winner one extra day at the hold cap and misses the fit window on every book. Round 14 skips a new trade that would pay more than 1 bp of trailing funding. Live S55's fit rises and September misses. Both C2 blends miss the fit window.
+Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September. Round 9 skips names under $1M of trailing volume and loses September. Round 10 cuts a loser at 72 hours and misses the fit window on every book. Round 11 keeps only a cross-sectional fade and misses both the fit window and September. Round 12 skips new shorts after a broad up day and clears the gate for live S55 at one threshold. The neighbors do not, so the switch stays off. Round 13 gives a winner one extra day at the hold cap and misses the fit window on every book. Round 14 skips a new trade that would pay more than 1 bp of trailing funding. Live S55's fit rises and September misses. Both C2 blends miss the fit window. Round 15 skips a fade into a 5% open-interest build and misses the fit window on every book.
 
 Fees are the FCM Tier-0 override: 12.0 / 2.0 bp crypto and equities, 0.72 / 0.12 bp metals and indices. Engine is `run_champ_slots`. C2 is the frozen six-config blend (weights 10, 9, 6, 2, 2, 1 over 30), taker and maker separately. Live S55 is the 15% stop, taker, no profit-lock, no vol-scale, no bandit book. Genome `xpr-13626` was not edited.
 
@@ -238,3 +238,22 @@ Live S55's fit return rises from +25.4% to +39.2%, with a smaller fit drawdown. 
 | C2 maker, no paying side | +29.1% / 5.09 / 4.2% | +9.2% / 4.84 / 3.2% | +63.9% / 6.70 / 4.6% |
 
 `adverse_funding_bp` stays unset. The train checksum is still $12,891.28.
+
+## Round 15 — do not fade a move that added open interest
+
+Hong and Yogo (Journal of Financial Economics, 2012) find that open-interest growth predicts commodity returns. Bessembinder and Seguin (Journal of Finance, 1993) separate open interest, the stock of positions, from volume. A price rise with rising open interest is new risk. A price fall with rising open interest is the same thing on the short side. A new long is skipped when the prior 24-hour return is negative and open interest rose at least 5%. A new short is skipped when that return is positive and open interest rose at least 5%. Five percent is a round build. Both series are the close of the signal bar, and the entry is the next open.
+
+It fires. Live S55 trades fall from 107 to 99 (585 vetoed signal bars). The C2 taker blend falls from 694 to 650. The C2 maker blend falls from 685 to 652.
+
+Every book misses the fit-return gate. Live S55 fit falls from +25.4% to +10.3%. C2 taker falls from +39.3% to +16.0%. C2 maker falls from +42.5% to +15.1%. September looks better on live S55 and is not a result, because the fit gate failed. No nominee.
+
+| Book | Fit | September | Oct 1–Dec 2 |
+|---|---|---|---|
+| S55 frozen | +25.4% / 2.64 / 12.4% | +2.3% / 0.90 / 5.8% | +51.8% / 5.67 / 7.1% |
+| S55, no fade into a build | +10.3% / 1.34 / 15.8% | +13.0% / 3.76 / 5.7% | +68.1% / 6.33 / 5.2% |
+| C2 taker frozen | +39.3% / 4.61 / 7.6% | +10.4% / 4.61 / 3.8% | +56.3% / 6.70 / 3.8% |
+| C2 taker, no fade into a build | +16.0% / 2.45 / 8.1% | +4.4% / 2.02 / 4.7% | +50.0% / 5.69 / 4.7% |
+| C2 maker frozen | +42.5% / 4.95 / 6.7% | +7.9% / 3.44 / 4.0% | +59.5% / 6.43 / 4.5% |
+| C2 maker, no fade into a build | +15.1% / 2.35 / 8.0% | +4.9% / 2.07 / 4.7% | +50.5% / 5.62 / 5.4% |
+
+`oi_build_min` stays unset. The train checksum is still $12,891.28.

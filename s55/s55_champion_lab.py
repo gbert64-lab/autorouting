@@ -76,6 +76,7 @@ class ChampConfig:
     skip_short_bounce: float | None = None  # if set, skip a new short when the cross-sectional mean of ret24 exceeds this
     extend_winner_bars: int | None = None  # if set, a position whose peak has reached be_trigger gets this many extra bars once, at the hold cap
     adverse_funding_bp: float | None = None  # if set, skip a new entry whose side would pay more than this many bp of trailing 24h funding (lagged one bar)
+    oi_build_min: float | None = None  # if set, skip a fade whose prior 24h return goes against it while open interest rose by at least this fraction
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -115,6 +116,9 @@ def run_champ_slots(
     vol24h = panel["vol24h_usd"] if cfg.min_vol24h_usd is not None else None
     ret24 = panel["ret24"] if (cfg.fade_relative or cfg.skip_short_bounce is not None) else None
     fr24 = panel["fr24"] if cfg.adverse_funding_bp is not None else None
+    oi_chg24 = panel["oi_chg24"] if cfg.oi_build_min is not None else None
+    if cfg.oi_build_min is not None and ret24 is None:
+        ret24 = panel["ret24"]
     tickers = panel["tickers"]
     n_c = len(tickers)
 
@@ -149,6 +153,7 @@ def run_champ_slots(
     maker_fills = taker_fills = 0
     n_extended = 0
     n_funding_skip = 0
+    n_oi_skip = 0
     utc_day = None
     day_eq0 = float(cfg.start_eq)
     day_halted = False
@@ -444,6 +449,15 @@ def run_champ_slots(
                             traded = float(vol24h[i, j])
                             if (not np.isfinite(traded)) or traded < cfg.min_vol24h_usd:
                                 l_on = s_on = False
+                    if l_on != s_on and cfg.oi_build_min is not None:
+                        rj = float(ret24[i, j])
+                        doj = float(oi_chg24[i, j])
+                        building = np.isfinite(rj) and np.isfinite(doj) and doj >= cfg.oi_build_min and (
+                            (l_on and rj < 0.0) or (s_on and rj > 0.0)
+                        )
+                        if building:
+                            l_on = s_on = False
+                            n_oi_skip += 1
                     if l_on != s_on and cfg.adverse_funding_bp is not None and i > 0:
                         fr = float(fr24[i - 1, j])
                         hurdle = cfg.adverse_funding_bp * 1e-4
@@ -461,7 +475,7 @@ def run_champ_slots(
     reasons = tr_df["reason"].value_counts().to_dict() if len(tr_df) else {}
     return tr_df, eq, {
         "trades": len(tr_df), "maker_fills": maker_fills, "taker_fills": taker_fills,
-        "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip,
+        "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip, "oi_skips": n_oi_skip,
     }
 
 

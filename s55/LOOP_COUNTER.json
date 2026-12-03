@@ -1,5 +1,5 @@
 {
-  "count": 7,
+  "count": 8,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -44,6 +44,12 @@
       "round": 14,
       "rule": "adverse_funding_bp 1",
       "result": "No nominee. Skipping the side that pays more than 1 bp of trailing funding cut live S55 from 107 trades to 97. Fit rose to +39.2% and September missed on return, Sharpe, and drawdown. Both C2 blends missed the fit-return gate. adverse_funding_bp stays unset."
+    },
+    {
+      "n": 8,
+      "round": 15,
+      "rule": "oi_build_min 0.05",
+      "result": "No nominee. Skipping a fade into a 5% open-interest build cut live S55 from 107 trades to 99 and missed the fit-return gate on all three books. September looked better on live S55 and is not a result. oi_build_min stays unset."
     }
   ]
 }
