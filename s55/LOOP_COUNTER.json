@@ -1,5 +1,5 @@
 {
-  "count": 45,
+  "count": 46,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -272,6 +272,12 @@
       "round": 52,
       "rule": "absorb_oi 0.01",
       "result": "No nominee. Skipping a fade after a quiet hour with a 1% open-interest change raised live S55 fit from +25.41% to +28.16%. September rose from +2.33% to +2.55%, short of one percentage point. Both C2 blends missed the fit window. The maker September rise is not a result. absorb_oi stays unset."
+    },
+    {
+      "n": 46,
+      "round": 53,
+      "rule": "lead_6h 0.01",
+      "result": "No nominee. Skipping a fade of a coin that led the other names by more than 1% over six hours cut live S55 fit from +25.41% to +0.24% and sent September from +2.33% to -1.41%. Both C2 blends missed the fit window and finished September worse. lead_6h stays unset."
     }
   ]
 }
