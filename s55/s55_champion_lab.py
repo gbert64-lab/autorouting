@@ -114,6 +114,7 @@ class ChampConfig:
     book_hour: float | None = None  # if set, skip a short when the other names' last hour is up by more than this, and a long when that hour is down by more than this. The book's last hour, not this coin's own hour.
     abs_ac: float | None = None  # if set, skip a fade when the lag-1 autocorrelation of absolute hourly returns over the prior 48 hours exceeds this. Volatility clustering, not the sign of the returns.
     absorb_oi: float | None = None  # if set, skip a fade when the last hour moved less than 0.25% and open interest changed by at least this fraction. Flow that the price did not print.
+    lead_6h: float | None = None  # if set, skip a short when this coin's 6-hour return exceeds the other names by more than this, and a long when it lags by more than this. The coin leading the book, not the book's last hour.
 
 
 def _ny_cash_open(ts) -> bool:
@@ -216,6 +217,7 @@ def run_champ_slots(
     n_lead_skip = 0
     n_cluster_skip = 0
     n_absorb_skip = 0
+    n_lead6_skip = 0
     week_ret = None
     absorb_quiet = None
     absorb_flow = None
@@ -228,6 +230,21 @@ def run_champ_slots(
             absorb_doi[1:] = oi_px[1:] / oi_px[:-1] - 1.0
         absorb_quiet = np.isfinite(absorb_step) & (np.abs(absorb_step) < 0.0025)
         absorb_flow = np.isfinite(absorb_doi) & (np.abs(absorb_doi) >= cfg.absorb_oi)
+    lead6 = None
+    if cfg.lead_6h is not None:
+        r6 = np.full_like(C, np.nan)
+        with np.errstate(all="ignore"):
+            r6[6:] = C[6:] / C[:-6] - 1.0
+        r6_ok = np.isfinite(r6)
+        r6_cnt = r6_ok.sum(axis=1)
+        r6_sum = np.nansum(np.where(r6_ok, r6, 0.0), axis=1)
+        lead6 = np.full_like(C, np.nan)
+        for j in range(C.shape[1]):
+            denom = r6_cnt - r6_ok[:, j].astype(int)
+            others = r6_sum - np.where(r6_ok[:, j], r6[:, j], 0.0)
+            with np.errstate(all="ignore"):
+                book6 = np.where(denom >= 4, others / denom, np.nan)
+                lead6[:, j] = r6[:, j] - book6
     book_lead = None
     abs_ac48 = None
     if cfg.abs_ac is not None:
@@ -1015,6 +1032,11 @@ def run_champ_slots(
                         if bool(absorb_quiet[i, j]) and bool(absorb_flow[i, j]):
                             l_on = s_on = False
                             n_absorb_skip += 1
+                    if l_on != s_on and cfg.lead_6h is not None and i >= 6:
+                        gap = float(lead6[i, j])
+                        if np.isfinite(gap) and ((s_on and gap > cfg.lead_6h) or (l_on and gap < -cfg.lead_6h)):
+                            l_on = s_on = False
+                            n_lead6_skip += 1
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))
@@ -1030,7 +1052,7 @@ def run_champ_slots(
         "sign_skips": n_sign_skip, "early_vol_skips": n_early_vol_skip, "slope_skips": n_slope_skip,
         "coskew_skips": n_coskew_skip, "widen_skips": n_widen_skip, "catch_skips": n_catch_skip,
         "week_skips": n_week_skip, "lead_skips": n_lead_skip, "cluster_skips": n_cluster_skip,
-        "absorb_skips": n_absorb_skip,
+        "absorb_skips": n_absorb_skip, "lead6_skips": n_lead6_skip,
         "oi_skips": n_oi_skip, "oi_drop_skips": n_oidrop_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip,
         "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,

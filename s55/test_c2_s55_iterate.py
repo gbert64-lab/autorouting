@@ -66,6 +66,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.book_hour is None
     assert cfg.abs_ac is None
     assert cfg.absorb_oi is None
+    assert cfg.lead_6h is None
 
 
 def test_rounds_keep_frozen_books():
@@ -437,3 +438,11 @@ def test_rounds_keep_frozen_books():
     assert r52["results"]["C2_maker"]["absorb1"]["fit"]["ret"] < r52["results"]["C2_maker"]["base"]["fit"]["ret"]
     assert r52["results"]["C2_maker"]["absorb1"]["val"]["ret"] > r52["results"]["C2_maker"]["base"]["val"]["ret"]
     assert r52["activity"]["absorb1"]["S55_trades"] < r52["activity"]["base"]["S55_trades"]
+    r53 = json.loads((ROOT / "c2_s55_iterate53.json").read_text())
+    for book, verdict in r53["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+        assert r53["results"][book]["lead6"]["fit"]["ret"] < r53["results"][book]["base"]["fit"]["ret"]
+        assert r53["results"][book]["lead6"]["val"]["ret"] < r53["results"][book]["base"]["val"]["ret"]
+    assert r53["results"]["S55"]["lead6"]["val"]["ret"] < 0
+    assert r53["activity"]["lead6"]["S55_trades"] < r53["activity"]["base"]["S55_trades"]
