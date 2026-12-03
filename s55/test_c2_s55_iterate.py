@@ -83,6 +83,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.dip_add is None
     assert cfg.range_span is None
     assert cfg.book_match is None
+    assert cfg.thin_oi is None
 
 
 def test_rounds_keep_frozen_books():
@@ -680,3 +681,27 @@ def test_rounds_keep_frozen_books():
     assert r69["activity"]["base"]["S55_trades"] == 107
     assert r69["activity"]["base"]["C2_taker_trades"] == 694
     assert r69["activity"]["base"]["C2_maker_trades"] == 685
+    r70 = json.loads((ROOT / "c2_s55_iterate70.json").read_text())
+    assert r70["thin_oi"] == 0.5
+    assert r70["median_hours"] == 168
+    for book, verdict in r70["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+    assert r70["results"]["S55"]["h50"]["fit"]["ret"] >= r70["results"]["S55"]["base"]["fit"]["ret"]
+    assert r70["results"]["S55"]["h50"]["fit"]["sh"] >= r70["results"]["S55"]["base"]["fit"]["sh"]
+    assert r70["results"]["S55"]["h50"]["val"]["ret"] >= r70["results"]["S55"]["base"]["val"]["ret"]
+    assert r70["results"]["S55"]["h50"]["val"]["ret"] < r70["results"]["S55"]["base"]["val"]["ret"] + 1.0
+    assert r70["results"]["S55"]["h50"]["val"]["sh"] >= r70["results"]["S55"]["base"]["val"]["sh"]
+    assert r70["results"]["C2_taker"]["h50"]["fit"]["ret"] >= r70["results"]["C2_taker"]["base"]["fit"]["ret"]
+    assert r70["results"]["C2_taker"]["h50"]["val"]["ret"] == r70["results"]["C2_taker"]["base"]["val"]["ret"]
+    assert r70["results"]["C2_taker"]["h50"]["val"]["sh"] == r70["results"]["C2_taker"]["base"]["val"]["sh"]
+    assert r70["results"]["C2_maker"]["h50"]["fit"]["ret"] < r70["results"]["C2_maker"]["base"]["fit"]["ret"]
+    assert r70["results"]["C2_maker"]["h50"]["val"]["ret"] < r70["results"]["C2_maker"]["base"]["val"]["ret"]
+    assert r70["results"]["C2_maker"]["h50"]["val"]["sh"] < r70["results"]["C2_maker"]["base"]["val"]["sh"]
+    assert r70["activity"]["h50"]["S55_skips"] > 0
+    assert r70["activity"]["h50"]["S55_trades"] < r70["activity"]["base"]["S55_trades"]
+    assert r70["activity"]["h50"]["C2_taker_trades"] < r70["activity"]["base"]["C2_taker_trades"]
+    assert r70["activity"]["h50"]["C2_maker_trades"] < r70["activity"]["base"]["C2_maker_trades"]
+    assert r70["activity"]["base"]["S55_trades"] == 107
+    assert r70["activity"]["base"]["C2_taker_trades"] == 694
+    assert r70["activity"]["base"]["C2_maker_trades"] == 685
