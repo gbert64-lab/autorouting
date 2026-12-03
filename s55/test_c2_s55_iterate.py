@@ -77,6 +77,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.vol_lead is None
     assert cfg.vol_level is None
     assert cfg.vol_common is None
+    assert cfg.skip_macro_hour is False
 
 
 def test_rounds_keep_frozen_books():
@@ -568,3 +569,21 @@ def test_rounds_keep_frozen_books():
     assert r63["activity"]["base"]["S55_trades"] == 107
     assert r63["activity"]["base"]["C2_taker_trades"] == 694
     assert r63["activity"]["base"]["C2_maker_trades"] == 685
+    r64 = json.loads((ROOT / "c2_s55_iterate64.json").read_text())
+    assert r64["skip_macro_hour"] is True
+    for book, verdict in r64["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+        assert r64["results"][book]["m8"]["val"]["ret"] < r64["results"][book]["base"]["val"]["ret"] + 1.0
+    assert r64["results"]["S55"]["m8"]["fit"]["ret"] == r64["results"]["S55"]["base"]["fit"]["ret"]
+    assert r64["results"]["S55"]["m8"]["val"]["ret"] == r64["results"]["S55"]["base"]["val"]["ret"]
+    assert r64["results"]["S55"]["m8"]["val"]["sh"] == r64["results"]["S55"]["base"]["val"]["sh"]
+    assert r64["results"]["C2_taker"]["m8"]["fit"]["ret"] == r64["results"]["C2_taker"]["base"]["fit"]["ret"]
+    assert r64["results"]["C2_taker"]["m8"]["val"]["sh"] < r64["results"]["C2_taker"]["base"]["val"]["sh"]
+    assert r64["results"]["C2_maker"]["m8"]["fit"]["ret"] >= r64["results"]["C2_maker"]["base"]["fit"]["ret"]
+    assert r64["results"]["C2_maker"]["m8"]["val"]["ret"] > r64["results"]["C2_maker"]["base"]["val"]["ret"]
+    assert r64["activity"]["m8"]["S55_trades"] == r64["activity"]["base"]["S55_trades"] == 107
+    assert r64["activity"]["m8"]["C2_taker_trades"] < r64["activity"]["base"]["C2_taker_trades"]
+    assert r64["activity"]["m8"]["C2_maker_trades"] < r64["activity"]["base"]["C2_maker_trades"]
+    assert r64["activity"]["base"]["C2_taker_trades"] == 694
+    assert r64["activity"]["base"]["C2_maker_trades"] == 685
