@@ -61,6 +61,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.carry_slope_bp is None
     assert cfg.coskew_max is None
     assert cfg.spread_widen is None
+    assert cfg.catchup_min is None
 
 
 def test_rounds_keep_frozen_books():
@@ -383,3 +384,13 @@ def test_rounds_keep_frozen_books():
     assert abs(r47["results"]["S55"]["widen2"]["val"]["ret"] - r47["results"]["S55"]["base"]["val"]["ret"]) < 0.05
     assert r47["results"]["C2_maker"]["widen2"]["val"]["ret"] < r47["results"]["C2_maker"]["base"]["val"]["ret"]
     assert r47["activity"]["widen2"]["S55_trades"] < r47["activity"]["base"]["S55_trades"]
+    r48 = json.loads((ROOT / "c2_s55_iterate48.json").read_text())
+    for book, verdict in r48["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+    assert r48["results"]["S55"]["catch1"]["fit"]["ret"] > r48["results"]["S55"]["base"]["fit"]["ret"]
+    assert r48["results"]["S55"]["catch1"]["val"]["ret"] < r48["results"]["S55"]["base"]["val"]["ret"]
+    assert r48["results"]["C2_taker"]["catch1"]["fit"]["ret"] > r48["results"]["C2_taker"]["base"]["fit"]["ret"]
+    assert r48["results"]["C2_taker"]["catch1"]["val"]["ret"] < r48["results"]["C2_taker"]["base"]["val"]["ret"]
+    assert r48["results"]["C2_maker"]["catch1"]["fit"]["ret"] < r48["results"]["C2_maker"]["base"]["fit"]["ret"]
+    assert r48["activity"]["catch1"]["S55_trades"] < r48["activity"]["base"]["S55_trades"]

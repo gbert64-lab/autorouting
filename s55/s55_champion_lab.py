@@ -109,6 +109,7 @@ class ChampConfig:
     carry_slope_bp: float | None = None  # if set, skip a long when lagged 24h funding exceeds the prior six days' daily pace by more than this many bp, and a short when it is cheaper by more than this. The slope, not the level and not the one-day change.
     coskew_max: float | None = None  # if set, skip a long when 72-hour coskewness with the other names exceeds this, and a short when it is below the negative of this. The co-moment, not the coin's own skewness.
     spread_widen: float | None = None  # if set, skip a fade when the hour's close spread exceeds this multiple of the same hour's open spread, and that open spread is at least 1 bp. The change during the hour, not the open versus its own median.
+    catchup_min: float | None = None  # if set, skip a short when dollar volume is below the cross-sectional median, the other names are up by more than this, and this coin is up by less. Skip a long on the mirror. The unfinished catch-up of a low-volume name.
 
 
 def _ny_cash_open(ts) -> bool:
@@ -206,6 +207,31 @@ def run_champ_slots(
     n_slope_skip = 0
     n_coskew_skip = 0
     n_widen_skip = 0
+    n_catch_skip = 0
+    catch_low = None
+    catch_book = None
+    if cfg.catchup_min is not None:
+        r_catch = np.asarray(panel["ret24"], dtype=float)
+        v_catch = np.asarray(panel["vol24h_usd"], dtype=float)
+        v_ok = np.isfinite(v_catch)
+        r_ok = np.isfinite(r_catch)
+        v_cnt = v_ok.sum(axis=1)
+        catch_low = v_ok & (v_cnt[:, None] >= 4)
+        rows = np.flatnonzero(v_cnt >= 4)
+        if len(rows):
+            med = np.nanmedian(np.where(v_ok[rows], v_catch[rows], np.nan), axis=1)
+            catch_low[rows] &= v_catch[rows] < med[:, None]
+        catch_book = np.full_like(r_catch, np.nan)
+        for j in range(n_c):
+            cols = [k for k in range(n_c) if k != j]
+            of = r_ok[:, cols]
+            cnt = of.sum(axis=1)
+            rows = np.flatnonzero(cnt >= 4)
+            if len(rows) == 0:
+                continue
+            with np.errstate(all="ignore"):
+                mean_o = np.nanmean(np.where(of[rows], r_catch[rows][:, cols], np.nan), axis=1)
+            catch_book[rows, j] = mean_o
     coskew = None
     if cfg.coskew_max is not None:
         step = np.full_like(C, np.nan)
@@ -918,6 +944,16 @@ def run_champ_slots(
                         ):
                             l_on = s_on = False
                             n_widen_skip += 1
+                    if l_on != s_on and cfg.catchup_min is not None:
+                        rj = float(panel["ret24"][i, j])
+                        bj = float(catch_book[i, j])
+                        slow = bool(catch_low[i, j]) and np.isfinite(rj) and np.isfinite(bj) and (
+                            (s_on and bj > cfg.catchup_min and rj < bj)
+                            or (l_on and bj < -cfg.catchup_min and rj > bj)
+                        )
+                        if slow:
+                            l_on = s_on = False
+                            n_catch_skip += 1
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))
@@ -931,7 +967,7 @@ def run_champ_slots(
         "trades": len(tr_df), "maker_fills": maker_fills, "taker_fills": taker_fills,
         "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip, "carry_skips": n_carry_skip,
         "sign_skips": n_sign_skip, "early_vol_skips": n_early_vol_skip, "slope_skips": n_slope_skip,
-        "coskew_skips": n_coskew_skip, "widen_skips": n_widen_skip,
+        "coskew_skips": n_coskew_skip, "widen_skips": n_widen_skip, "catch_skips": n_catch_skip,
         "oi_skips": n_oi_skip, "oi_drop_skips": n_oidrop_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip,
         "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
