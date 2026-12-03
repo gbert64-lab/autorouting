@@ -103,6 +103,7 @@ class ChampConfig:
     impact_mult: float | None = None  # if set, skip a fade when this hour's |return|/sqrt(volume) exceeds this multiple of the prior-24h median, in the direction being faded
     skip_cash_open: bool = False  # if set, skip a fill in the America/New_York 9 o'clock hour, which contains the 9:30 equity open. Positions already open still exit.
     skip_macro_hour: bool = False  # if set, skip a fill in the America/New_York 8 o'clock hour, which contains the 8:30 macro release. Not the cash open. Positions already open still exit.
+    skip_futures_open: bool = False  # if set, skip a fill in the America/New_York 18 o'clock hour, which contains the 18:00 equity-index futures open. Not the cash open and not the macro hour. Positions already open still exit.
     range_expand: float | None = None  # if set, skip a fade when the last 4-hour high-low range exceeds this multiple of the mean of the five preceding 4-hour ranges
     carry_unwind_bp: float | None = None  # if set, skip a long when lagged 24h funding rose by more than this many bp over the prior day, and a short when it fell by more than this. Distinct from the funding-level veto.
     sign_count: int | None = None  # if set, skip a fade when at least this many of the prior 24 hourly returns have the sign being faded. A count, not a consecutive streak.
@@ -137,6 +138,11 @@ def _ny_cash_open(ts) -> bool:
 def _ny_macro_hour(ts) -> bool:
     """America/New_York hour 8. That hour contains the 8:30 employment and inflation releases."""
     return int(ts.tz_convert("America/New_York").hour) == 8
+
+
+def _ny_futures_open(ts) -> bool:
+    """America/New_York hour 18. That hour contains the 18:00 equity-index futures open, in both EST and EDT."""
+    return int(ts.tz_convert("America/New_York").hour) == 18
 
 
 def _turn_of_month(ts) -> bool:
@@ -501,6 +507,7 @@ def run_champ_slots(
     n_monday_skip = 0
     n_cash_open_skip = 0
     n_macro_skip = 0
+    n_futures_skip = 0
     n_tom_skip = 0
     n_hour_echo_skip = 0
     n_eff_skip = 0
@@ -740,6 +747,9 @@ def run_champ_slots(
                         continue
                     if cfg.skip_macro_hour and _ny_macro_hour(dt[i]):
                         n_macro_skip += 1
+                        continue
+                    if cfg.skip_futures_open and _ny_futures_open(dt[i]):
+                        n_futures_skip += 1
                         continue
                     if cfg.skip_tom_short and sd < 0 and _turn_of_month(dt[i]):
                         n_tom_skip += 1
@@ -1269,7 +1279,7 @@ def run_champ_slots(
         "week_skips": n_week_skip, "lead_skips": n_lead_skip, "cluster_skips": n_cluster_skip,
         "absorb_skips": n_absorb_skip, "lead6_skips": n_lead6_skip, "dow_skips": n_dow_skip, "brk_skips": n_brk_skip, "xs_skips": n_xs_skip, "season_skips": n_season_skip, "svol_skips": n_svol_skip, "oirun_skips": n_oirun_skip, "oihalf_skips": n_oihalf_skip, "vollead_skips": n_vollead_skip, "vollevel_skips": n_vollevel_skip, "volcommon_skips": n_volcommon_skip, "flow_skips": n_flow_skip,
         "oi_skips": n_oi_skip, "oi_drop_skips": n_oidrop_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
-        "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip, "macro_skips": n_macro_skip,
+        "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip, "macro_skips": n_macro_skip, "futures_skips": n_futures_skip,
         "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
         "jump_skips": n_jump_skip, "semi_skips": n_semi_skip, "vol_skips": n_vol_skip,
         "extreme_skips": n_extreme_skip, "ac_skips": n_ac_skip, "back_skips": n_back_skip,
