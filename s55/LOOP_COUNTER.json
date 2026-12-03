@@ -1,5 +1,5 @@
 {
-  "count": 44,
+  "count": 45,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -266,6 +266,12 @@
       "round": 51,
       "rule": "abs_ac 0.3",
       "result": "No nominee. Skipping a fade when the autocorrelation of absolute hourly returns exceeded 0.3 cut every book's fit window. Live S55 fit fell from +25.41% to +7.34%. September rose on every book, and live S55's September drawdown widened from 5.78% to 6.93%. Those September rises are not a result. abs_ac stays unset."
+    },
+    {
+      "n": 45,
+      "round": 52,
+      "rule": "absorb_oi 0.01",
+      "result": "No nominee. Skipping a fade after a quiet hour with a 1% open-interest change raised live S55 fit from +25.41% to +28.16%. September rose from +2.33% to +2.55%, short of one percentage point. Both C2 blends missed the fit window. The maker September rise is not a result. absorb_oi stays unset."
     }
   ]
 }
