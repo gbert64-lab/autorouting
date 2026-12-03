@@ -99,6 +99,7 @@ class ChampConfig:
     same_hour: float | None = None  # if set, skip a fade when the hourly return 24 hours earlier exceeds this, in the direction being faded
     path_eff: float | None = None  # if set, skip a fade whose |24h return| exceeds this fraction of the sum of absolute hourly returns
     agree_bars: int | None = None  # if set, skip a fade whose prior-24h return has the same sign as the return over this many hours
+    skew_max: float | None = None  # if set, skip a long when prior-24h realized skewness exceeds this, and a short when it is below the negative of this
 
 
 def _turn_of_month(ts) -> bool:
@@ -192,9 +193,18 @@ def run_champ_slots(
     n_hour_echo_skip = 0
     n_eff_skip = 0
     n_agree_skip = 0
+    n_skew_skip = 0
     agree_ret = None
     if cfg.agree_bars is not None:
         agree_ret = pd.DataFrame(C).pct_change(cfg.agree_bars).values
+    skew24 = None
+    if cfg.skew_max is not None:
+        step = np.full_like(C, np.nan)
+        with np.errstate(all="ignore"):
+            step[1:] = C[1:] / C[:-1] - 1.0
+        skew24 = np.column_stack([
+            pd.Series(step[:, j]).rolling(24, min_periods=18).skew().to_numpy() for j in range(n_c)
+        ])
     eff = None
     if cfg.path_eff is not None:
         hour_step = np.full_like(C, np.nan)
@@ -629,6 +639,11 @@ def run_champ_slots(
                             if (s_on and loc > 1.0 - cfg.close_loc) or (l_on and loc < cfg.close_loc):
                                 l_on = s_on = False
                                 n_clv_skip += 1
+                    if l_on != s_on and cfg.skew_max is not None:
+                        g = float(skew24[i, j])
+                        if np.isfinite(g) and ((l_on and g > cfg.skew_max) or (s_on and g < -cfg.skew_max)):
+                            l_on = s_on = False
+                            n_skew_skip += 1
                     if l_on != s_on and cfg.agree_bars is not None:
                         day = float(panel["ret24"][i, j])
                         longer = float(agree_ret[i, j])
@@ -751,6 +766,7 @@ def run_champ_slots(
         "disp_skips": n_disp_skip, "trip_skips": n_trip_skip, "book_skips": n_book_skip,
         "clv_skips": n_clv_skip, "streak_skips": n_streak_skip, "tom_skips": n_tom_skip,
         "hour_echo_skips": n_hour_echo_skip, "eff_skips": n_eff_skip, "agree_skips": n_agree_skip,
+        "skew_skips": n_skew_skip,
     }
 
 
