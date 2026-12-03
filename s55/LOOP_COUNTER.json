@@ -1,5 +1,5 @@
 {
-  "count": 56,
+  "count": 57,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -338,6 +338,12 @@
       "round": 63,
       "rule": "vol_common",
       "result": "No nominee. Skipping a fade when hourly volume correlation with the rest of the book exceeds 0.7 raised the fit window on every book and made September worse on every book. The later window is not a result. Binance was not consulted. vol_common stays unset."
+    },
+    {
+      "n": 57,
+      "round": 64,
+      "rule": "skip_macro_hour",
+      "result": "No nominee. Refusing a new fill in the New York hour that contains the 8:30 macro release left September short of one percentage point on every book. Live S55 fit and September were unchanged. The later window is not a result. Binance was not consulted. skip_macro_hour stays off."
     }
   ]
 }
