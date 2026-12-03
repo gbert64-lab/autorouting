@@ -505,6 +505,7 @@ def run_weights(
     fee = fee_bp / 1e4
 
     qty = np.zeros(n_c, dtype=float)  # signed units
+    last_px = np.zeros(n_c, dtype=float)  # carry forward last valid mark price across weekend/halt gaps
     cash = float(start_eq)
     peak_eq = float(start_eq)
 
@@ -518,16 +519,21 @@ def run_weights(
     rebal_trades = 0
 
     for step, i in enumerate(range(i0, i1 + 1)):
+        # Update last known valid open/close mark prices (never mark open positions to 0 on weekend NaNs!)
+        ok_o = np.isfinite(O[i]) & (O[i] > 0)
+        last_px = np.where(ok_o, O[i], last_px)
+
         # Rebalance at bar i open using bar i-1 target weights
         if step % rebal_every == 0 and i > i0 and i < i1:
-            # Mark equity at open
             px = O[i]
-            valid = VALID[i] & np.isfinite(px) & (px > 0)
-            eq_open = cash + float(np.nansum(qty * np.where(valid, px, C[i - 1])))
+            valid = VALID[i] & ok_o
+            mark_o = np.where(ok_o, px, last_px)
+            eq_open = cash + float(np.sum(qty * mark_o))
             if eq_open <= 0:
                 qty[:] = 0.0
             else:
                 peak_eq = max(peak_eq, eq_open)
+                # Keep existing positions untouched on closed/non-valid bars; rebalance only valid bars
                 w = np.where(valid, W_target[i - 1], 0.0)
                 w = np.where(np.isfinite(w), w, 0.0)
                 if dd_throttle is not None and peak_eq > 0:
@@ -535,17 +541,16 @@ def run_weights(
                     if dd > dd_throttle:
                         w = w * 0.5
                 tgt_usd = w * eq_open
-                cur_usd = qty * np.where(valid, px, 0.0)
-                delta_usd = tgt_usd - cur_usd
+                cur_usd = qty * mark_o
+                delta_usd = np.where(valid, tgt_usd - cur_usd, 0.0)
                 # Skip tiny dust trades (< 0.5% of eq) to avoid churn
                 small = np.abs(delta_usd) < (0.005 * eq_open)
                 delta_usd = np.where(small, 0.0, delta_usd)
                 turn = float(np.sum(np.abs(delta_usd)))
                 if turn > 0:
                     fe = turn * fee
-                    # cash change: buying (+delta_usd) costs cash; selling (-delta_usd) adds cash
                     cash -= float(np.sum(delta_usd)) + fe
-                    qty = np.where(valid, qty + delta_usd / px, qty)
+                    qty = np.where(valid, qty + delta_usd / np.where(valid, px, 1.0), qty)
                     tot_turnover += turn
                     tot_fees += fe
                     rebal_trades += int(np.count_nonzero(delta_usd))
@@ -553,13 +558,14 @@ def run_weights(
         # Accrue hourly funding at bar i close
         px_c = C[i]
         ok_c = np.isfinite(px_c) & (px_c > 0)
-        fund_pay = float(np.sum(-qty * np.where(ok_c, px_c, 0.0) * FR1H[i]))
+        last_px = np.where(ok_c, px_c, last_px)
+        fund_pay = float(np.sum(-qty * np.where(ok_c, px_c, last_px) * FR1H[i]))
         cash += fund_pay
         tot_funding += fund_pay
 
-        # Close all at final bar
+        # Close all at final bar (at last known valid mark price)
         if i == i1:
-            close_usd = qty * np.where(ok_c, px_c, 0.0)
+            close_usd = qty * last_px
             turn = float(np.sum(np.abs(close_usd)))
             fe = turn * fee
             cash += float(np.sum(close_usd)) - fe
@@ -567,13 +573,13 @@ def run_weights(
             tot_fees += fe
             qty[:] = 0.0
 
-        cur_eq = cash + float(np.sum(qty * np.where(ok_c, px_c, 0.0)))
+        cur_eq = cash + float(np.sum(qty * last_px))
         peak_eq = max(peak_eq, cur_eq)
         eq_ts.append(dt[i])
         eq_vals.append(cur_eq)
         if cur_eq > 0:
-            gross_hist.append(float(np.sum(np.abs(qty) * np.where(ok_c, px_c, 0.0))) / cur_eq)
-            net_hist.append(float(np.sum(qty * np.where(ok_c, px_c, 0.0))) / cur_eq)
+            gross_hist.append(float(np.sum(np.abs(qty) * last_px)) / cur_eq)
+            net_hist.append(float(np.sum(qty * last_px)) / cur_eq)
         else:
             gross_hist.append(0.0)
             net_hist.append(0.0)

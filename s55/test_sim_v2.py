@@ -112,5 +112,18 @@ class TestSimV2(unittest.TestCase):
         self.assertGreater(meta["avg_gross_lev"], 0.8)
 
 
+    def test_weights_weekend_nan_marks_to_last_px_not_zero(self):
+        """Short positions held over weekend/halt NaN bars must mark to last_px (no artificial equity spikes)."""
+        panel = _make_synthetic_panel(100, prices_a=np.full(100, 100.0), prices_b=np.full(100, 100.0))
+        # Simulate weekend closure (NaN prices on bars 40..60) for asset B
+        panel["O"][40:60, 1] = np.nan
+        panel["C"][40:60, 1] = np.nan
+        panel["VALID"][40:60, 1] = False
+        W = np.tile([0.0, -0.5], (100, 1))
+        eq, _ = sim_v2.run_weights(panel, W, "2025-01-01", "2025-01-05", fee_bp=0.0, start_eq=10_000.0, rebal_every=24)
+        self.assertAlmostEqual(float(eq.max()), 10_000.0, places=2)
+        self.assertAlmostEqual(float(eq.min()), 10_000.0, places=2)
+
+
 if __name__ == "__main__":
     unittest.main()

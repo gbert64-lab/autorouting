@@ -1,0 +1,33 @@
+{
+  "purpose": "Final skeptical quant review of Kalshi-native exact bid/ask multi-sleeve alpha suite and live paper trader",
+  "reviews": [
+    {
+      "model": "grok-4.7-high",
+      "verdict": "Paper only: costs are credible, and live capital should wait for 30 days of frozen forward paper fills.",
+      "remaining_biases": [
+        "63-day OOS holdout is now spent (Sharpe SE ~2.0); S1 OOS beta -0.63 is still directional; S7 full-sample Sharpe 2.22 pre-queue is the defensible reference.",
+        "Printed historical touch != guaranteed live queue fill; +45pp of S1's +75pp sits in thinner names; 2.6% OOS DD left the 15% stop untested."
+      ],
+      "graduation_gates": {
+        "paper_30d_to_tiny_live": {
+          "min_orders": 20,
+          "maker_1h_fill_rate_min": 0.60,
+          "net_1h_markout_min": 0.0,
+          "all_in_cost_per_turn_bp_max": 3.0,
+          "net_return_pct_min": -3.0,
+          "max_dd_pct_max": 8.0,
+          "max_15pct_stops": 1,
+          "max_kill_switches": 1,
+          "sleeve_rules": "Drop S5 if <= -4%; halve S6 if corr(S6, crypto) > 0.50"
+        },
+        "tiny_live_30d_to_scale_3x": {
+          "net_return_pct_min": 0.0,
+          "max_dd_pct_max": 6.0,
+          "same_fill_and_cost_gates": true,
+          "retire_trigger": "2nd 15% stop or any single sleeve DD > 10%"
+        }
+      }
+    }
+  ],
+  "consensus": "PAPER_FIRST_WITH_HARD_GRADUATION_GATES — run frozen S7/Tier-1 via kalshi_paper_trader.py for 30 days before risking live capital."
+}
