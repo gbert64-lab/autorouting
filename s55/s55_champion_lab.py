@@ -101,6 +101,12 @@ class ChampConfig:
     agree_bars: int | None = None  # if set, skip a fade whose prior-24h return has the same sign as the return over this many hours
     skew_max: float | None = None  # if set, skip a long when prior-24h realized skewness exceeds this, and a short when it is below the negative of this
     impact_mult: float | None = None  # if set, skip a fade when this hour's |return|/sqrt(volume) exceeds this multiple of the prior-24h median, in the direction being faded
+    skip_cash_open: bool = False  # if set, skip a fill in the America/New_York 9 o'clock hour, which contains the 9:30 equity open. Positions already open still exit.
+
+
+def _ny_cash_open(ts) -> bool:
+    """America/New_York hour 9. That hour contains the 9:30 equity open, in both EST and EDT."""
+    return int(ts.tz_convert("America/New_York").hour) == 9
 
 
 def _turn_of_month(ts) -> bool:
@@ -190,6 +196,7 @@ def run_champ_slots(
     n_hour_skip = 0
     n_weekend_skip = 0
     n_monday_skip = 0
+    n_cash_open_skip = 0
     n_tom_skip = 0
     n_hour_echo_skip = 0
     n_eff_skip = 0
@@ -409,6 +416,9 @@ def run_champ_slots(
                         continue
                     if cfg.skip_monday and int(dt[i].dayofweek) == 0:
                         n_monday_skip += 1
+                        continue
+                    if cfg.skip_cash_open and _ny_cash_open(dt[i]):
+                        n_cash_open_skip += 1
                         continue
                     if cfg.skip_tom_short and sd < 0 and _turn_of_month(dt[i]):
                         n_tom_skip += 1
@@ -780,7 +790,8 @@ def run_champ_slots(
         "trades": len(tr_df), "maker_fills": maker_fills, "taker_fills": taker_fills,
         "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip,
         "oi_skips": n_oi_skip, "oi_drop_skips": n_oidrop_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
-        "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
+        "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip,
+        "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
         "jump_skips": n_jump_skip, "semi_skips": n_semi_skip, "vol_skips": n_vol_skip,
         "extreme_skips": n_extreme_skip, "ac_skips": n_ac_skip, "back_skips": n_back_skip,
         "disp_skips": n_disp_skip, "trip_skips": n_trip_skip, "book_skips": n_book_skip,

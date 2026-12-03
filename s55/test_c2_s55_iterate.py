@@ -53,6 +53,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.agree_bars is None
     assert cfg.skew_max is None
     assert cfg.impact_mult is None
+    assert cfg.skip_cash_open is False
 
 
 def test_rounds_keep_frozen_books():
@@ -305,3 +306,13 @@ def test_rounds_keep_frozen_books():
         assert r39["results"][book]["impact2"]["fit"]["ret"] < r39["results"][book]["base"]["fit"]["ret"]
         assert r39["results"][book]["impact2"]["val"]["ret"] < r39["results"][book]["base"]["val"]["ret"]
     assert r39["activity"]["impact2"]["S55_trades"] < r39["activity"]["base"]["S55_trades"]
+    r40 = json.loads((ROOT / "c2_s55_iterate40.json").read_text())
+    for book, verdict in r40["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+    assert r40["results"]["S55"]["cash_open"]["fit"]["ret"] > r40["results"]["S55"]["base"]["fit"]["ret"]
+    assert r40["results"]["S55"]["cash_open"]["val"]["ret"] < r40["results"]["S55"]["base"]["val"]["ret"] + 1.0
+    assert r40["results"]["C2_taker"]["cash_open"]["val"]["ret"] < r40["results"]["C2_taker"]["base"]["val"]["ret"]
+    assert r40["results"]["C2_maker"]["cash_open"]["fit"]["ret"] < r40["results"]["C2_maker"]["base"]["fit"]["ret"]
+    assert r40["activity"]["cash_open"]["S55_skips"] > 0
+    assert r40["activity"]["cash_open"]["S55_trades"] == r40["activity"]["base"]["S55_trades"]
