@@ -104,6 +104,7 @@ class ChampConfig:
     skip_cash_open: bool = False  # if set, skip a fill in the America/New_York 9 o'clock hour, which contains the 9:30 equity open. Positions already open still exit.
     range_expand: float | None = None  # if set, skip a fade when the last 4-hour high-low range exceeds this multiple of the mean of the five preceding 4-hour ranges
     carry_unwind_bp: float | None = None  # if set, skip a long when lagged 24h funding rose by more than this many bp over the prior day, and a short when it fell by more than this. Distinct from the funding-level veto.
+    sign_count: int | None = None  # if set, skip a fade when at least this many of the prior 24 hourly returns have the sign being faded. A count, not a consecutive streak.
 
 
 def _ny_cash_open(ts) -> bool:
@@ -193,6 +194,16 @@ def run_champ_slots(
     n_extended = 0
     n_funding_skip = 0
     n_carry_skip = 0
+    n_sign_skip = 0
+    pos24 = neg24 = None
+    if cfg.sign_count is not None:
+        step = np.full_like(C, np.nan)
+        with np.errstate(all="ignore"):
+            step[1:] = C[1:] / C[:-1] - 1.0
+        up = np.where(np.isfinite(step), (step > 0.0).astype(float), np.nan)
+        dn = np.where(np.isfinite(step), (step < 0.0).astype(float), np.nan)
+        pos24 = pd.DataFrame(up).rolling(24, min_periods=18).sum().values
+        neg24 = pd.DataFrame(dn).rolling(24, min_periods=18).sum().values
     n_oi_skip = 0
     n_oidrop_skip = 0
     n_spread_skip = 0
@@ -808,6 +819,15 @@ def run_champ_slots(
                             if (l_on and moved > hurdle) or (s_on and moved < -hurdle):
                                 l_on = s_on = False
                                 n_carry_skip += 1
+                    if l_on != s_on and cfg.sign_count is not None:
+                        n_up = float(pos24[i, j])
+                        n_dn = float(neg24[i, j])
+                        consistent = (s_on and np.isfinite(n_up) and n_up >= cfg.sign_count) or (
+                            l_on and np.isfinite(n_dn) and n_dn >= cfg.sign_count
+                        )
+                        if consistent:
+                            l_on = s_on = False
+                            n_sign_skip += 1
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))
@@ -820,6 +840,7 @@ def run_champ_slots(
     return tr_df, eq, {
         "trades": len(tr_df), "maker_fills": maker_fills, "taker_fills": taker_fills,
         "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip, "carry_skips": n_carry_skip,
+        "sign_skips": n_sign_skip,
         "oi_skips": n_oi_skip, "oi_drop_skips": n_oidrop_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip,
         "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
