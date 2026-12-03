@@ -1,5 +1,5 @@
 {
-  "count": 14,
+  "count": 15,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -86,6 +86,12 @@
       "round": 21,
       "rule": "max_bar_jump 0.02",
       "result": "No nominee. Skipping a fade after a 2% hourly jump cut the fit return on all three books and made September negative on all three. Live S55 fit fell from +25.4% to -4.6%. The later window looks better and is not a result. max_bar_jump stays unset."
+    },
+    {
+      "n": 15,
+      "round": 22,
+      "rule": "semi_ratio 2",
+      "result": "No nominee. Skipping a fade when prior-24h semivariance is one-sided by more than 2x cut the fit return on all three books and made September negative on all three. Live S55 fit fell from +25.4% to +19.2%. semi_ratio stays unset."
     }
   ]
 }
