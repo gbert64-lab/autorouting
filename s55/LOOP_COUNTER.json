@@ -1,5 +1,5 @@
 {
-  "count": 27,
+  "count": 28,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -164,6 +164,12 @@
       "round": 34,
       "rule": "skip_tom_short",
       "result": "No nominee. Refusing a new short on the turn of the month cleared fit and September on all three books, then gave October-December back on all three. Binance through 2026-06-07 does not show a reliable turn-of-month premium (Welch t 0.88), and a mid-month short holiday helps a plain fade too. skip_tom_short stays off."
+    },
+    {
+      "n": 28,
+      "round": 35,
+      "rule": "same_hour 0.005",
+      "result": "No nominee. Skipping a fade when the same hour yesterday already moved 0.5% in the direction being faded missed the fit return on all three books and made September worse on all three. Live S55 fit fell from +25.4% to +22.8%. The later window rose and is not a result. same_hour stays unset."
     }
   ]
 }
