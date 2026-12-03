@@ -87,6 +87,7 @@ class ChampConfig:
     vol_spike: float | None = None  # if set, skip a new fade when this hour's dollar volume exceeds this multiple of the prior-24h median hour
     near_extreme: float | None = None  # if set, skip a fade whose close is still within this fraction of the prior-24h high (short) or low (long)
     max_autocorr: float | None = None  # if set, skip a new fade whose prior-48h lag-1 hourly autocorrelation exceeds this
+    back_loaded: float | None = None  # if set, skip a fade when the last 6h return exceeds this fraction of the 24h return, in the direction being faded
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -174,6 +175,13 @@ def run_champ_slots(
     n_vol_skip = 0
     n_extreme_skip = 0
     n_ac_skip = 0
+    n_back_skip = 0
+    r6 = None
+    if cfg.back_loaded is not None:
+        r6 = np.full_like(C, np.nan)
+        with np.errstate(all="ignore"):
+            r6[6:] = C[6:] / C[:-6] - 1.0
+        r24_back = panel["ret24"]
     ac48 = None
     if cfg.max_autocorr is not None:
         rets = pd.DataFrame(C).pct_change()
@@ -521,6 +529,16 @@ def run_champ_slots(
                         if prev > 0 and np.isfinite(now) and abs(now / prev - 1.0) > cfg.max_bar_jump:
                             l_on = s_on = False
                             n_jump_skip += 1
+                    if l_on != s_on and cfg.back_loaded is not None:
+                        recent = float(r6[i, j])
+                        day = float(r24_back[i, j])
+                        if np.isfinite(recent) and np.isfinite(day) and day != 0.0:
+                            late = (s_on and day > 0.0 and recent > cfg.back_loaded * day) or (
+                                l_on and day < 0.0 and recent < cfg.back_loaded * day
+                            )
+                            if late:
+                                l_on = s_on = False
+                                n_back_skip += 1
                     if l_on != s_on and cfg.max_autocorr is not None:
                         a = float(ac48[i, j])
                         if np.isfinite(a) and a > cfg.max_autocorr:
@@ -586,7 +604,7 @@ def run_champ_slots(
         "oi_skips": n_oi_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
         "jump_skips": n_jump_skip, "semi_skips": n_semi_skip, "vol_skips": n_vol_skip,
-        "extreme_skips": n_extreme_skip, "ac_skips": n_ac_skip,
+        "extreme_skips": n_extreme_skip, "ac_skips": n_ac_skip, "back_skips": n_back_skip,
     }
 
 
