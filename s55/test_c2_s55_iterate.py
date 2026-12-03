@@ -97,6 +97,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.late_range is None
     assert cfg.hour_count is None
     assert cfg.slow_half is None
+    assert cfg.oi_flip is None
 
 
 def test_rounds_keep_frozen_books():
@@ -993,3 +994,33 @@ def test_rounds_keep_frozen_books():
     assert r83["activity"]["base"]["S55_trades"] == 107
     assert r83["activity"]["base"]["C2_taker_trades"] == 694
     assert r83["activity"]["base"]["C2_maker_trades"] == 685
+    r84 = json.loads((ROOT / "c2_s55_iterate84.json").read_text())
+    assert r84["oi_flip"] == 12
+    assert r84["verdict"]["S55"]["nominee_from_fit_and_val"] == "gv"
+    assert r84["verdict"]["S55"]["meaningful_oos_change"] is True
+    assert r84["verdict"]["C2_taker"]["nominee_from_fit_and_val"] is None
+    assert r84["verdict"]["C2_maker"]["nominee_from_fit_and_val"] is None
+    assert r84["verdict"]["C2_taker"]["meaningful_oos_change"] is False
+    assert r84["verdict"]["C2_maker"]["meaningful_oos_change"] is False
+    s55b, s55g = r84["results"]["S55"]["base"], r84["results"]["S55"]["gv"]
+    assert s55g["fit"]["ret"] > s55b["fit"]["ret"]
+    assert s55g["val"]["ret"] >= s55b["val"]["ret"] + 1.0
+    assert s55g["val"]["sh"] >= s55b["val"]["sh"]
+    assert s55g["val"]["dd"] <= s55b["val"]["dd"] + 1.0
+    assert s55g["oos"]["ret"] >= s55b["oos"]["ret"] + 1.0
+    assert s55g["oos"]["sh"] >= s55b["oos"]["sh"]
+    assert s55g["oos"]["dd"] <= s55b["oos"]["dd"] + 1.0
+    tk_b, tk = r84["results"]["C2_taker"]["base"], r84["results"]["C2_taker"]["gv"]
+    mk_b, mk = r84["results"]["C2_maker"]["base"], r84["results"]["C2_maker"]["gv"]
+    assert tk["fit"]["ret"] > tk_b["fit"]["ret"]
+    assert tk["val"]["ret"] < tk_b["val"]["ret"] + 1.0
+    assert mk["fit"]["ret"] > mk_b["fit"]["ret"]
+    assert mk["val"]["ret"] < mk_b["val"]["ret"]
+    assert mk["val"]["sh"] < mk_b["val"]["sh"]
+    assert r84["activity"]["gv"]["S55_skips"] > 0
+    assert r84["activity"]["gv"]["S55_trades"] == r84["activity"]["base"]["S55_trades"]
+    assert r84["activity"]["gv"]["C2_taker_trades"] < r84["activity"]["base"]["C2_taker_trades"]
+    assert r84["activity"]["gv"]["C2_maker_trades"] < r84["activity"]["base"]["C2_maker_trades"]
+    assert r84["activity"]["base"]["S55_trades"] == 107
+    assert r84["activity"]["base"]["C2_taker_trades"] == 694
+    assert r84["activity"]["base"]["C2_maker_trades"] == 685
