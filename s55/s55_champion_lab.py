@@ -69,6 +69,18 @@ class ChampConfig:
     skip_trend_vs_stop: bool = False  # skip a new entry when the prior 168h move already exceeds this config's stop, against the trade
     book_vol_scale: bool = False  # scale new entries by the same 0.65 inverse-vol clip, using the book's own trailing hourly vol
     book_vol_hi: float = 1.35  # upper clip for book_vol_scale; 1.35 matches the per-coin scaler. Not a fitted knob.
+    maker_entries: str = ""  # "" follows maker_first. "short" makes short entries maker and leaves longs on maker_first.
+
+
+def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
+    """Whether this entry posts a maker limit. Empty maker_entries reproduces maker_first."""
+    if cfg.maker_entries == "short":
+        return (not is_long) or bool(cfg.maker_first)
+    if cfg.maker_entries == "long":
+        return is_long or bool(cfg.maker_first)
+    if cfg.maker_entries == "all":
+        return True
+    return bool(cfg.maker_first)
 
 
 def run_champ_slots(
@@ -283,7 +295,7 @@ def run_champ_slots(
                         notional = tgt * scale
                         if notional < 10.0:
                             continue
-                        if cfg.maker_first and retries > 0:
+                        if entry_is_maker(cfg, sd > 0) and retries > 0:
                             lim_px = float(BO[i, j]) if sd > 0 else float(AO[i, j])
                             filled = (sd > 0 and np.isfinite(L[i, j]) and float(L[i, j]) < lim_px) or (
                                 sd < 0 and np.isfinite(H[i, j]) and float(H[i, j]) > lim_px
@@ -396,7 +408,7 @@ def run_champ_slots(
                             l_on = s_on = False
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
-                        pend_open.append((j, 1 if l_on else -1, sc, 1 if cfg.maker_first else 0))
+                        pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))
 
         eq_ts.append(dt[i]); eq_vals.append(mark_eq(i))
 

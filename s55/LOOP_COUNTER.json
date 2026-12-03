@@ -1,0 +1,13 @@
+{
+  "count": 1,
+  "target": 117,
+  "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
+  "log": [
+    {
+      "n": 1,
+      "round": 8,
+      "rule": "maker_entries short",
+      "result": "No nominee. Fit kept the fee savings and September did not. C2 maker was unchanged. maker_entries stays empty."
+    }
+  ]
+}

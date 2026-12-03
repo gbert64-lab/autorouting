@@ -1,6 +1,6 @@
-# C2 and live S55: seven locked rounds
+# C2 and live S55: eight locked rounds
 
-Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published.
+Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September.
 
 Fees are the FCM Tier-0 override: 12.0 / 2.0 bp crypto and equities, 0.72 / 0.12 bp metals and indices. Engine is `run_champ_slots`. C2 is the frozen six-config blend (weights 10, 9, 6, 2, 2, 1 over 30), taker and maker separately. Live S55 is the 15% stop, taker, no profit-lock, no vol-scale, no bandit book. Genome `xpr-13626` was not edited.
 
@@ -109,3 +109,18 @@ Caps of 1.00 and 1.15 were run after the gate and were not used to pick. Cap 1.0
 `extract_subbook_weight_matrix` sizes a vol-scaled slot with annualized vol at the same bar as the open. That bar's close-to-close return is not known at the open. `vol_lag=0` is the published path. It still ends at the $500 checksums: taker $1,067.81, maker $1,163.82. `vol_lag=1` uses the prior bar and ends at $1,090.63 taker and $1,164.44 maker. The lookahead was not inflating the published book. The maker book barely moves. The published path stays the published path.
 
 Overlay switches still default to off, including `day_dd_halt`, `skip_trend_vs_stop`, and `book_vol_scale`. The S55 train checksum is still $12,891.28.
+
+## Round 8 — maker on the short, taker on the long
+
+Novy-Marx and Velikov (Review of Financial Studies, 2016) find that many published anomalies do not survive their trading costs. The train book is that case on one side: live S55 shorts made about $144 gross and paid about $285 of taker fees. Crypto on the FCM schedule is 12 bp to take and 2 bp to make. The rule posts a maker limit on shorts only. Longs stay on whatever the frozen book already does. If the touch misses, the short takes the next bar. The C2 maker book already makes both sides, so the rule does not change it.
+
+It fires. Live S55 goes from 0 maker fills to 76, with 30 taker fills left. The C2 taker blend records 488 maker fills across its six configs. The C2 maker blend stays at 630, and its returns match the frozen book to the hundredth.
+
+| Book | Fit | September | Oct 1–Dec 2 |
+|---|---|---|---|
+| S55 frozen | +25.4% / 2.64 / 12.4% | +2.3% / 0.90 / 5.8% | +51.8% / 5.67 / 7.1% |
+| S55 maker short | +26.3% / 2.72 / 12.4% | +2.2% / 0.87 / 5.9% | +52.1% / 5.68 / 7.1% |
+| C2 taker frozen | +39.3% / 4.61 / 7.6% | +10.4% / 4.61 / 3.8% | +56.3% / 6.70 / 3.8% |
+| C2 taker maker short | +43.4% / 5.02 / 6.6% | +10.4% / 4.50 / 4.0% | +56.1% / 6.67 / 4.0% |
+
+The fit window keeps the fee savings. September does not: S55 September is +2.23% versus +2.33%, and C2 taker September is +10.36% versus +10.38%, with a lower Sharpe. No nominee. `maker_entries` stays empty. The train checksum is still $12,891.28.
