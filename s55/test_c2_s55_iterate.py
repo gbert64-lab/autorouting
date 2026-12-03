@@ -76,6 +76,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.oi_half is False
     assert cfg.vol_lead is None
     assert cfg.vol_level is None
+    assert cfg.vol_common is None
 
 
 def test_rounds_keep_frozen_books():
@@ -552,3 +553,18 @@ def test_rounds_keep_frozen_books():
     assert r62["activity"]["v72"]["S55_trades"] < r62["activity"]["base"]["S55_trades"]
     assert r62["activity"]["v72"]["C2_taker_trades"] < r62["activity"]["base"]["C2_taker_trades"]
     assert r62["activity"]["v72"]["C2_maker_trades"] < r62["activity"]["base"]["C2_maker_trades"]
+    r63 = json.loads((ROOT / "c2_s55_iterate63.json").read_text())
+    assert r63["vol_common"] == 0.7
+    for book, verdict in r63["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+        assert r63["results"][book]["c70"]["fit"]["ret"] >= r63["results"][book]["base"]["fit"]["ret"]
+        assert r63["results"][book]["c70"]["val"]["ret"] < r63["results"][book]["base"]["val"]["ret"]
+        assert r63["results"][book]["c70"]["val"]["sh"] < r63["results"][book]["base"]["val"]["sh"]
+        assert r63["results"][book]["c70"]["val"]["dd"] > r63["results"][book]["base"]["val"]["dd"] + 1.0
+    assert r63["activity"]["c70"]["S55_trades"] < r63["activity"]["base"]["S55_trades"]
+    assert r63["activity"]["c70"]["C2_taker_trades"] < r63["activity"]["base"]["C2_taker_trades"]
+    assert r63["activity"]["c70"]["C2_maker_trades"] < r63["activity"]["base"]["C2_maker_trades"]
+    assert r63["activity"]["base"]["S55_trades"] == 107
+    assert r63["activity"]["base"]["C2_taker_trades"] == 694
+    assert r63["activity"]["base"]["C2_maker_trades"] == 685
