@@ -107,6 +107,7 @@ class ChampConfig:
     sign_count: int | None = None  # if set, skip a fade when at least this many of the prior 24 hourly returns have the sign being faded. A count, not a consecutive streak.
     early_volume: float | None = None  # if set, skip a fade when the first 12 hours hold at least this fraction of the 24h dollar volume and moved in the direction being faded
     carry_slope_bp: float | None = None  # if set, skip a long when lagged 24h funding exceeds the prior six days' daily pace by more than this many bp, and a short when it is cheaper by more than this. The slope, not the level and not the one-day change.
+    coskew_max: float | None = None  # if set, skip a long when 72-hour coskewness with the other names exceeds this, and a short when it is below the negative of this. The co-moment, not the coin's own skewness.
 
 
 def _ny_cash_open(ts) -> bool:
@@ -202,6 +203,43 @@ def run_champ_slots(
     n_sign_skip = 0
     n_early_vol_skip = 0
     n_slope_skip = 0
+    n_coskew_skip = 0
+    coskew = None
+    if cfg.coskew_max is not None:
+        step = np.full_like(C, np.nan)
+        with np.errstate(all="ignore"):
+            step[1:] = C[1:] / C[:-1] - 1.0
+        finite = np.isfinite(step)
+        cnt = finite.sum(axis=1)
+        total = np.nansum(np.where(finite, step, 0.0), axis=1)
+        book = np.full_like(step, np.nan)
+        for j in range(n_c):
+            denom = cnt - finite[:, j].astype(int)
+            others = total - np.where(finite[:, j], step[:, j], 0.0)
+            with np.errstate(all="ignore"):
+                book[:, j] = np.where(denom >= 4, others / denom, np.nan)
+        coskew = np.full_like(C, np.nan)
+        for j in range(n_c):
+            rr = pd.Series(step[:, j])
+            mm = pd.Series(book[:, j])
+            ok = rr.notna() & mm.notna()
+            rr = rr.where(ok)
+            mm = mm.where(ok)
+            roll = lambda s: s.rolling(72, min_periods=48)
+            mu_r = roll(rr).mean()
+            mu_m = roll(mm).mean()
+            e_r2 = roll(rr * rr).mean()
+            e_m2 = roll(mm * mm).mean()
+            e_rm = roll(rr * mm).mean()
+            e_rm2 = roll(rr * mm * mm).mean()
+            var_m = e_m2 - mu_m * mu_m
+            var_r = e_r2 - mu_r * mu_r
+            num = (e_rm2 - 2.0 * mu_m * e_rm + mu_m * mu_m * mu_r) - mu_r * var_m
+            den = np.sqrt(var_r) * var_m
+            with np.errstate(all="ignore"):
+                out = num / den
+            out = out.where((var_r > 0.0) & (var_m > 0.0))
+            coskew[:, j] = out.to_numpy()
     pos24 = neg24 = None
     if cfg.sign_count is not None:
         step = np.full_like(C, np.nan)
@@ -855,9 +893,17 @@ def run_champ_slots(
                             early = tot > 0.0 and v1 / tot >= cfg.early_volume and (
                                 (s_on and half > 0.0) or (l_on and half < 0.0)
                             )
-                            if early:
-                                l_on = s_on = False
-                                n_early_vol_skip += 1
+                        if early:
+                            l_on = s_on = False
+                            n_early_vol_skip += 1
+                    if l_on != s_on and cfg.coskew_max is not None:
+                        ck = float(coskew[i, j])
+                        bad = np.isfinite(ck) and (
+                            (l_on and ck > cfg.coskew_max) or (s_on and ck < -cfg.coskew_max)
+                        )
+                        if bad:
+                            l_on = s_on = False
+                            n_coskew_skip += 1
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))
@@ -871,6 +917,7 @@ def run_champ_slots(
         "trades": len(tr_df), "maker_fills": maker_fills, "taker_fills": taker_fills,
         "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip, "carry_skips": n_carry_skip,
         "sign_skips": n_sign_skip, "early_vol_skips": n_early_vol_skip, "slope_skips": n_slope_skip,
+        "coskew_skips": n_coskew_skip,
         "oi_skips": n_oi_skip, "oi_drop_skips": n_oidrop_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip,
         "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
