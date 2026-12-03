@@ -1,6 +1,6 @@
-# C2 and live S55: three locked rounds, no promotion
+# C2 and live S55: five locked rounds
 
-Frozen books stand. Nothing in these rounds cleared a pre-registered confirmation window and then the Oct 1–Dec 2 out-of-sample window.
+Rounds 1–4 do not change the frozen books. Round 5 is the first rule that clears the written gate, and only for live S55. Neighboring cooldowns miss the fit window, so the frozen book stays the one that is published.
 
 Fees are the FCM Tier-0 override: 12.0 / 2.0 bp crypto and equities, 0.72 / 0.12 bp metals and indices. Engine is `run_champ_slots`. C2 is the frozen six-config blend (weights 10, 9, 6, 2, 2, 1 over 30), taker and maker separately. Live S55 is the 15% stop, taker, no profit-lock, no vol-scale, no bandit book. Genome `xpr-13626` was not edited.
 
@@ -48,4 +48,29 @@ The engine keeps four names, ordered by `abs(fr24)`. The genome also emits a siz
 
 No nominee left FIT and September together, so there was no OOS promotion. The frozen live S55 book and both C2 blends are the books. The chart `c2_s55_iterate.png` shows the rejected 10% vol-stop against the frozen paths. The grey band is the September window that blocked it.
 
-Numbers are in `c2_s55_iterate.json`, `c2_s55_iterate2.json`, and `c2_s55_iterate3.json`. Overlay switches on `ChampConfig` default to off, and a full-sample S55 train run still ends at $12,891.28.
+Numbers for those three rounds are in `c2_s55_iterate.json`, `c2_s55_iterate2.json`, and `c2_s55_iterate3.json`.
+
+## Round 4 — same-side cap, after measuring the lead that is not there
+
+On the fit window, Bitcoin’s same-hour correlation with these Kalshi names is +0.55 to +0.87 and the one-hour lead is −0.04 to +0.05. That is the split in Khan (SSRN 7485359, hourly data 2024–2026): co-movement without a one-hour lead. A BTC-leads-altcoin entry was not tested, because the measurement says there is nothing to trade at this bar size.
+
+The book is the stacked version of that co-movement. Forty percent of train hours hold three or more shorts, and the pairwise correlation is 0.52. A floor on entry volatility does not bind: the 10th percentile of prior one-day vol on short signals is 1.9%, against a 0.24% taker round trip.
+
+Caps of 3 and of 2 were the candidates. Cap 3 cleared fit and September for live S55 (fit +28.5% vs +25.4%, September +5.1% vs +2.3%, same 5.78% September drawdown) and then gave the out-of-sample window back: +33.2% versus +51.8%. The out-of-sample dollars were the stacked short. Capping it is diversifying away the decline that paid. Cap 2 missed the fit-return gate on every book and cut out-of-sample returns to about +10–15%. Neither C2 book nominated a cap.
+
+## Round 5 — six-hour cooldown after a win
+
+Train dollars sit in positions that reach the 168-hour cap. The cooldown is 24 hours after a win and after a stop. One pre-registered change: after a winning close, wait 6 hours; losses still wait 24.
+
+Live S55 clears the written gate:
+
+| | Fit return / Sharpe / DD | September | Oct 1–Dec 2 |
+|---|---|---|---|
+| Frozen | +25.4% / 2.64 / 12.4% | +2.3% / 0.90 / 5.8% | +51.8% / 5.67 / 7.1% |
+| Win cooldown 6h | +26.6% / 2.85 / 10.8% | +8.9% / 2.70 / 6.3% | +77.4% / 6.99 / 6.9% |
+
+Both C2 blends miss the fit-return gate (taker +34.2% vs +39.3%, maker +34.7% vs +42.5%). Faster re-entry hurts the bag on the fit window.
+
+Neighbors of 6 hours, run after the gate and not used to pick a number: 3 hours and 12 hours miss the fit-return gate and still show about +77% out of sample. 18 hours misses September. The out-of-sample lift is a region. The fit-window pass is one point wide. That is not a stable replacement for the frozen live book, so `cool_after_win` stays unset and the published checksums stay put. It is the first rule in these rounds that clears the gate, and the sensitivity is why it does not become the book.
+
+Overlay switches on `ChampConfig` still default to off. A full-sample S55 train run with those defaults still ends at $12,891.28.

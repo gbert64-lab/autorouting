@@ -63,6 +63,8 @@ class ChampConfig:
     scale_out_ret: float | None = None  # one-shot: close half (integer) next open after close-mark >= this
     vol_stop_k: float | None = None  # if set, stop at entry = clip(k * 1-day vol, floor, 20%)
     vol_stop_floor: float = 0.04  # Dai 2021 / Fan 2024: floors under ~10% get eaten by costs; 4% was the round-1 default
+    max_same_side: int | None = None  # cap on concurrent longs and on concurrent shorts; None = frozen behavior
+    cool_after_win: int | None = None  # if set, a winning close waits this many bars instead of `cool`
 
 
 def run_champ_slots(
@@ -149,7 +151,8 @@ def run_champ_slots(
         trade_fee[j] = 0.0; trade_fund[j] = 0.0; realized_gross[j] = 0.0
         entry_notional[j] = 0.0
         scale_done[j] = False; stop_pct[j] = cfg.hard_stop_pct
-        cool_until[j] = i + cfg.cool
+        cool_n = cfg.cool_after_win if (cfg.cool_after_win is not None and net > 0) else cfg.cool
+        cool_until[j] = i + cool_n
 
     def scale_half(j: int, i: int, px: float, fee_rate: float):
         nonlocal cash
@@ -206,7 +209,25 @@ def run_champ_slots(
                         continue
                     cands.append((sc, j, sd, retries))
                 cands.sort(key=lambda x: (-x[0], (x[1] + i) % n_c))
-                chosen = cands[:slots_avail]
+                # Walk in score order. A same-side cap skips a name and keeps looking,
+                # so a lower-ranked name of the other side can still fill the slot.
+                # With the cap unset this accepts the first slots_avail names, as before.
+                chosen = []
+                n_long = int(np.sum(pos > 0))
+                n_short = int(np.sum(pos < 0))
+                for sc, j, sd, retries in cands:
+                    if len(chosen) >= slots_avail:
+                        break
+                    if cfg.max_same_side is not None:
+                        if sd > 0 and n_long >= cfg.max_same_side:
+                            continue
+                        if sd < 0 and n_short >= cfg.max_same_side:
+                            continue
+                    chosen.append((sc, j, sd, retries))
+                    if sd > 0:
+                        n_long += 1
+                    else:
+                        n_short += 1
                 if chosen:
                     cur_eq = cash + sum(
                         pos[u] * qty[u] * ((float(BO[i, u]) if pos[u] > 0 else float(AO[i, u])) if VALID[i, u] else (last_mk[u] if last_mk[u] > 0 else entry_px[u]) - entry_px[u] + entry_px[u] - entry_px[u])
