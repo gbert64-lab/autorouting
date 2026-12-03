@@ -1,5 +1,5 @@
 {
-  "count": 73,
+  "count": 74,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -440,6 +440,12 @@
       "round": 80,
       "rule": "wide_extreme",
       "result": "No nominee. Skipping a fade when the open spread at the unique high was strictly above the open spread at the unique low missed the fit window on every book. Live S55 fit +25.41 to +3.23 and September +2.33 to -0.81. C2 taker fit +39.32 to +13.46 and September +10.38 to +0.11. C2 maker fit +42.51 to +13.90 and September +7.93 to -5.14. The later window is not a result. Binance was not consulted. wide_extreme stays off."
+    },
+    {
+      "n": 74,
+      "round": 81,
+      "rule": "late_range",
+      "result": "No nominee. Skipping a fade when the last six hours held more than half the 24-hour range missed the fit window on every book. Live S55 fit +25.41 to +11.24 and September +2.33 to -0.08. C2 taker fit +39.32 to +24.30 and September +10.38 to -4.45. C2 maker fit +42.51 to +22.61 and September +7.93 to -8.69. The later window is not a result. Binance was not consulted. late_range stays unset."
     }
   ]
 }
