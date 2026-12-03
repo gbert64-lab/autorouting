@@ -65,6 +65,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.week_mom is None
     assert cfg.book_hour is None
     assert cfg.abs_ac is None
+    assert cfg.absorb_oi is None
 
 
 def test_rounds_keep_frozen_books():
@@ -426,3 +427,13 @@ def test_rounds_keep_frozen_books():
         assert r51["results"][book]["arch3"]["val"]["ret"] > r51["results"][book]["base"]["val"]["ret"]
     assert r51["results"]["S55"]["arch3"]["val"]["dd"] > r51["results"]["S55"]["base"]["val"]["dd"] + 1.0
     assert r51["activity"]["arch3"]["S55_trades"] < r51["activity"]["base"]["S55_trades"]
+    r52 = json.loads((ROOT / "c2_s55_iterate52.json").read_text())
+    for book, verdict in r52["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+    assert r52["results"]["S55"]["absorb1"]["fit"]["ret"] > r52["results"]["S55"]["base"]["fit"]["ret"]
+    assert r52["results"]["S55"]["absorb1"]["val"]["ret"] < r52["results"]["S55"]["base"]["val"]["ret"] + 1.0
+    assert r52["results"]["C2_taker"]["absorb1"]["fit"]["ret"] < r52["results"]["C2_taker"]["base"]["fit"]["ret"]
+    assert r52["results"]["C2_maker"]["absorb1"]["fit"]["ret"] < r52["results"]["C2_maker"]["base"]["fit"]["ret"]
+    assert r52["results"]["C2_maker"]["absorb1"]["val"]["ret"] > r52["results"]["C2_maker"]["base"]["val"]["ret"]
+    assert r52["activity"]["absorb1"]["S55_trades"] < r52["activity"]["base"]["S55_trades"]
