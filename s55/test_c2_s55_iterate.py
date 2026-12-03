@@ -75,6 +75,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.oi_run is False
     assert cfg.oi_half is False
     assert cfg.vol_lead is None
+    assert cfg.vol_level is None
 
 
 def test_rounds_keep_frozen_books():
@@ -531,3 +532,23 @@ def test_rounds_keep_frozen_books():
     assert r61["results"]["C2_taker"]["lead"]["val"]["ret"] < r61["results"]["C2_taker"]["base"]["val"]["ret"]
     assert r61["results"]["C2_maker"]["lead"]["val"]["ret"] < r61["results"]["C2_maker"]["base"]["val"]["ret"]
     assert r61["activity"]["lead"]["S55_trades"] < r61["activity"]["base"]["S55_trades"]
+    r62 = json.loads((ROOT / "c2_s55_iterate62.json").read_text())
+    b62 = json.loads((ROOT / "c2_s55_iterate62_binance.json").read_text())
+    assert b62["can_nominate"] is False
+    assert b62["multiple"] == 2.0
+    assert b62["fade"]["high_vol_net"]["ret"] < b62["fade"]["base_net"]["ret"]
+    for book, verdict in r62["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] == "v72", (book, verdict)
+        assert r62["results"][book]["v72"]["fit"]["ret"] >= r62["results"][book]["base"]["fit"]["ret"]
+        assert r62["results"][book]["v72"]["val"]["ret"] >= r62["results"][book]["base"]["val"]["ret"] + 1.0
+        assert r62["results"][book]["v72"]["val"]["sh"] >= r62["results"][book]["base"]["val"]["sh"]
+        assert r62["results"][book]["v72"]["val"]["dd"] <= r62["results"][book]["base"]["val"]["dd"] + 1.0
+    assert r62["verdict"]["S55"]["meaningful_oos_change"] is False
+    assert r62["verdict"]["C2_taker"]["meaningful_oos_change"] is False
+    assert r62["verdict"]["C2_maker"]["meaningful_oos_change"] is True
+    assert r62["results"]["S55"]["v72"]["oos"]["ret"] < r62["results"]["S55"]["base"]["oos"]["ret"] + 1.0
+    assert r62["results"]["C2_taker"]["v72"]["oos"]["ret"] < r62["results"]["C2_taker"]["base"]["oos"]["ret"] + 1.0
+    assert r62["results"]["C2_maker"]["v72"]["oos"]["ret"] >= r62["results"]["C2_maker"]["base"]["oos"]["ret"] + 1.0
+    assert r62["activity"]["v72"]["S55_trades"] < r62["activity"]["base"]["S55_trades"]
+    assert r62["activity"]["v72"]["C2_taker_trades"] < r62["activity"]["base"]["C2_taker_trades"]
+    assert r62["activity"]["v72"]["C2_maker_trades"] < r62["activity"]["base"]["C2_maker_trades"]

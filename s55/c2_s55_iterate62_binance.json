@@ -1,0 +1,67 @@
+{
+  "rule": "vol_level",
+  "multiple": 2.0,
+  "can_nominate": false,
+  "reason": "Neighbors of 2x miss the Kalshi gate, and live S55 and the C2 taker blend miss October-December. This file cannot reopen that gate or move the multiple.",
+  "venue": "binance_usdm_public_hourly_klines_via_data.binance.vision",
+  "fee_taker_bp_per_side": 5.0,
+  "window_start": "2021-01-03",
+  "window_end": "2026-06-07",
+  "symbols_returned": [
+    "AAVEUSDT",
+    "BCHUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "NEARUSDT",
+    "SOLUSDT",
+    "SUIUSDT",
+    "XRPUSDT",
+    "ZECUSDT"
+  ],
+  "symbols_missing": [],
+  "silver": "no Binance USD-M perp; left out",
+  "not_the_genome": "Public multi-year klines have no open interest and no bid/ask. The genome was not replayed.",
+  "premise": {
+    "high_vol_coin_days": 501,
+    "other_coin_days": 16334,
+    "high_vol_next_day_mean_bp": 25.96,
+    "other_next_day_mean_bp": 16.46,
+    "welch_t": 0.25,
+    "note": "Days and names are dependent. The t statistic is a scale, not a license to retune."
+  },
+  "fade": {
+    "name_days_faded": 17823,
+    "high_vol_name_days_skipped": 501,
+    "base_gross": {
+      "ret": 131.34,
+      "sh": 0.56,
+      "dd": 78.48,
+      "days": 1982
+    },
+    "high_vol_gross": {
+      "ret": 53.46,
+      "sh": 0.43,
+      "dd": 80.72,
+      "days": 1982
+    },
+    "base_net": {
+      "ret": -17.61,
+      "sh": 0.27,
+      "dd": 84.78,
+      "days": 1982
+    },
+    "high_vol_net": {
+      "ret": -44.38,
+      "sh": 0.13,
+      "dd": 86.35,
+      "days": 1982
+    },
+    "quiet_half_net": {
+      "ret": -25.36,
+      "sh": 0.24,
+      "dd": 85.18,
+      "days": 1982
+    },
+    "quiet_note": "Skip when 72-hour vol is below half the same median. Not a candidate."
+  }
+}
