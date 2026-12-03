@@ -49,6 +49,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.streak_bars is None
     assert cfg.skip_tom_short is False
     assert cfg.same_hour is None
+    assert cfg.path_eff is None
 
 
 def test_rounds_keep_frozen_books():
@@ -272,3 +273,10 @@ def test_rounds_keep_frozen_books():
         assert r35["results"][book]["same_hour"]["val"]["ret"] < r35["results"][book]["base"]["val"]["ret"]
     assert r35["activity"]["same_hour"]["S55_trades"] < r35["activity"]["base"]["S55_trades"]
     assert r35["results"]["S55"]["same_hour"]["oos"]["ret"] > r35["results"]["S55"]["base"]["oos"]["ret"]
+    r36 = json.loads((ROOT / "c2_s55_iterate36.json").read_text())
+    for book, verdict in r36["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+        assert r36["results"][book]["path_eff"]["fit"]["ret"] < r36["results"][book]["base"]["fit"]["ret"]
+    assert r36["results"]["S55"]["path_eff"]["val"]["ret"] > r36["results"]["S55"]["base"]["val"]["ret"]
+    assert r36["activity"]["path_eff"]["S55_trades"] < r36["activity"]["base"]["S55_trades"]
