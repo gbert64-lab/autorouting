@@ -1,0 +1,16 @@
+{
+  "purpose": "External skeptical review of real-venue 1m CSV microstructure & passive wick-catcher findings",
+  "reviews": [
+    {
+      "model": "grok-4.7-high",
+      "verdict": "Kill S55's fake-OI exit immediately, but do not fund the wick-catcher or tight MM on a 1-day OHLC sample alone — must verify trade ticks and L2 depth.",
+      "traps": [
+        "Initial o_l quote formula had intra-minute lookahead — fixed in real_venue_audit.py by switching strictly to start-of-minute o_o quotes (which exposed ±40bp pickoffs while ±100/±150bp stayed positive).",
+        "1-minute OHLC print != guaranteed L2 queue fill; extreme wicks can be single-lot, auction/reopen, or busted trades.",
+        "Tight MM (+$17 live vs -$301 stale) depends completely on sub-second cancel/replace latency and maker fees <= 2bp; 1-day sample is mechanism discovery, not proof."
+      ],
+      "required_next_validation": "Align local trade ticks (price, size, match id, bust/auction flags) and L2 book depth against timestamp-preceding OKX/CEX BBO over 7-30 days; require >= $500 resting depth outside halt/reopen/CME-break windows."
+    }
+  ],
+  "consensus": "MECHANISM_FOUND_NEEDS_L2_AND_MULTIDAY_VERIFICATION — no live funding from 1-day OHLC alone."
+}

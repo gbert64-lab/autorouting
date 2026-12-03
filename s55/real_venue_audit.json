@@ -1,0 +1,2164 @@
+{
+  "csv_path": "/home/ubuntu/.cursor/projects/workspace/uploads/top10-last-24h-20261120_6cc5.csv",
+  "span_utc": [
+    "2026-11-19T02:53:00+00:00",
+    "2026-11-20T04:59:00+00:00"
+  ],
+  "n_coins": 10,
+  "total_vol_usd": 306541548.07,
+  "caveat": "1-day OHLC sample identifies concrete microstructure mechanisms (vacuums, reopens, OI distortion, liquidity tiers), NOT proven multi-month alpha. Verify on 7-30d real trade-tick + L2 orderbook data before risking capital.",
+  "coin_stats": {
+    "AAVE": {
+      "vol_usd": 216364.1,
+      "traded_1m_pct": 10.2,
+      "med_px": 1.0488,
+      "okx_inst": "AAVE-USDT-SWAP",
+      "scale_to_okx": 100.0,
+      "basis_med_bp": -4.56,
+      "basis_sd_bp": 11.0,
+      "corr_1m_okx": 0.918,
+      "oi_24h_chg_pct": -28.8,
+      "corr_real_vs_fake_oi": -0.63,
+      "max_58m_rng_bp": 262.5,
+      "wicks_ge_30bp": 0,
+      "wicks_ge_50bp": 0,
+      "max_1m_wick_bp": 6.8,
+      "vol_share_pct": 0.07
+    },
+    "BCH": {
+      "vol_usd": 597792.91,
+      "traded_1m_pct": 26.6,
+      "med_px": 2.069,
+      "okx_inst": "BCH-USDT-SWAP",
+      "scale_to_okx": 100.0,
+      "basis_med_bp": -5.85,
+      "basis_sd_bp": 10.08,
+      "corr_1m_okx": 0.808,
+      "oi_24h_chg_pct": -21.9,
+      "corr_real_vs_fake_oi": -0.41,
+      "max_58m_rng_bp": 165.6,
+      "wicks_ge_30bp": 0,
+      "wicks_ge_50bp": 0,
+      "max_1m_wick_bp": 8.7,
+      "vol_share_pct": 0.2
+    },
+    "ETH": {
+      "vol_usd": 214134354.14,
+      "traded_1m_pct": 98.8,
+      "med_px": 1.7755,
+      "okx_inst": "ETH-USDT-SWAP",
+      "scale_to_okx": 1000.0,
+      "basis_med_bp": -5.28,
+      "basis_sd_bp": 2.9,
+      "corr_1m_okx": 0.92,
+      "oi_24h_chg_pct": -20.5,
+      "corr_real_vs_fake_oi": -0.3,
+      "max_58m_rng_bp": 722.1,
+      "wicks_ge_30bp": 3,
+      "wicks_ge_50bp": 2,
+      "max_1m_wick_bp": 654.4,
+      "vol_share_pct": 69.85
+    },
+    "LINK": {
+      "vol_usd": 627450.79,
+      "traded_1m_pct": 20.4,
+      "med_px": 9.0103,
+      "okx_inst": "LINK-USDT-SWAP",
+      "scale_to_okx": 1.0,
+      "basis_med_bp": -1.72,
+      "basis_sd_bp": 8.02,
+      "corr_1m_okx": 0.911,
+      "oi_24h_chg_pct": 16.9,
+      "corr_real_vs_fake_oi": 0.12,
+      "max_58m_rng_bp": 273.6,
+      "wicks_ge_30bp": 1,
+      "wicks_ge_50bp": 1,
+      "max_1m_wick_bp": 53.1,
+      "vol_share_pct": 0.2
+    },
+    "NEAR": {
+      "vol_usd": 2193333.36,
+      "traded_1m_pct": 30.8,
+      "med_px": 3.2833,
+      "okx_inst": "NEAR-USDT-SWAP",
+      "scale_to_okx": 1.0,
+      "basis_med_bp": 2.92,
+      "basis_sd_bp": 11.49,
+      "corr_1m_okx": 0.855,
+      "oi_24h_chg_pct": 64.6,
+      "corr_real_vs_fake_oi": -0.19,
+      "max_58m_rng_bp": 2070.0,
+      "wicks_ge_30bp": 0,
+      "wicks_ge_50bp": 0,
+      "max_1m_wick_bp": 20.3,
+      "vol_share_pct": 0.72
+    },
+    "SILVER": {
+      "vol_usd": 49763280.55,
+      "traded_1m_pct": 99.2,
+      "med_px": 4.4612,
+      "okx_inst": "XAG-USDT-SWAP",
+      "scale_to_okx": 10.0,
+      "basis_med_bp": -14.1,
+      "basis_sd_bp": 5.64,
+      "corr_1m_okx": 0.925,
+      "oi_24h_chg_pct": 23.6,
+      "corr_real_vs_fake_oi": 0.17,
+      "max_58m_rng_bp": 767.0,
+      "wicks_ge_30bp": 12,
+      "wicks_ge_50bp": 6,
+      "max_1m_wick_bp": 479.0,
+      "vol_share_pct": 16.23
+    },
+    "SOL": {
+      "vol_usd": 28572524.65,
+      "traded_1m_pct": 95.9,
+      "med_px": 7.3703,
+      "okx_inst": "SOL-USDT-SWAP",
+      "scale_to_okx": 10.0,
+      "basis_med_bp": -4.42,
+      "basis_sd_bp": 3.96,
+      "corr_1m_okx": 0.875,
+      "oi_24h_chg_pct": 25.9,
+      "corr_real_vs_fake_oi": -0.24,
+      "max_58m_rng_bp": 447.1,
+      "wicks_ge_30bp": 2,
+      "wicks_ge_50bp": 1,
+      "max_1m_wick_bp": 133.2,
+      "vol_share_pct": 9.32
+    },
+    "SUI": {
+      "vol_usd": 530358.67,
+      "traded_1m_pct": 27.1,
+      "med_px": 7.1553,
+      "okx_inst": "SUI-USDT-SWAP",
+      "scale_to_okx": 0.1,
+      "basis_med_bp": -3.31,
+      "basis_sd_bp": 9.24,
+      "corr_1m_okx": 0.803,
+      "oi_24h_chg_pct": -64.8,
+      "corr_real_vs_fake_oi": -0.35,
+      "max_58m_rng_bp": 199.4,
+      "wicks_ge_30bp": 1,
+      "wicks_ge_50bp": 1,
+      "max_1m_wick_bp": 52.2,
+      "vol_share_pct": 0.17
+    },
+    "XRP": {
+      "vol_usd": 6336056.78,
+      "traded_1m_pct": 97.8,
+      "med_px": 0.9699,
+      "okx_inst": "XRP-USDT-SWAP",
+      "scale_to_okx": 1.0,
+      "basis_med_bp": -3.12,
+      "basis_sd_bp": 4.05,
+      "corr_1m_okx": 0.891,
+      "oi_24h_chg_pct": 8.6,
+      "corr_real_vs_fake_oi": 0.54,
+      "max_58m_rng_bp": 224.4,
+      "wicks_ge_30bp": 0,
+      "wicks_ge_50bp": 0,
+      "max_1m_wick_bp": 28.2,
+      "vol_share_pct": 2.07
+    },
+    "ZEC": {
+      "vol_usd": 3570032.12,
+      "traded_1m_pct": 32.6,
+      "med_px": 9.138,
+      "okx_inst": "ZEC-USDT-SWAP",
+      "scale_to_okx": 100.0,
+      "basis_med_bp": -3.04,
+      "basis_sd_bp": 13.07,
+      "corr_1m_okx": 0.815,
+      "oi_24h_chg_pct": 30.2,
+      "corr_real_vs_fake_oi": 0.3,
+      "max_58m_rng_bp": 362.0,
+      "wicks_ge_30bp": 0,
+      "wicks_ge_50bp": 0,
+      "max_1m_wick_bp": 25.4,
+      "vol_share_pct": 1.16
+    }
+  },
+  "wick_catcher": {
+    "40": {
+      "all": {
+        "n": 126,
+        "gross_next_bp": 0.61,
+        "hit_next": 0.492,
+        "gross_5m_bp": 10.1,
+        "notional_filled_usd": 47807.24,
+        "net_usd_4bpRT": -17.99,
+        "net_usd_16bpRT": -75.36,
+        "net_usd_24bpRT": -113.61,
+        "by_coin": {
+          "SILVER": 41,
+          "ZEC": 19,
+          "NEAR": 18,
+          "ETH": 15,
+          "SOL": 10,
+          "XRP": 6,
+          "AAVE": 5,
+          "SUI": 5,
+          "LINK": 4,
+          "BCH": 3
+        }
+      },
+      "ex_reopen": {
+        "n": 119,
+        "gross_next_bp": -1.63,
+        "hit_next": 0.462,
+        "gross_5m_bp": 8.25,
+        "notional_filled_usd": 45378.0,
+        "net_usd_4bpRT": -26.68,
+        "net_usd_16bpRT": -81.14,
+        "net_usd_24bpRT": -117.44,
+        "by_coin": {
+          "SILVER": 40,
+          "ZEC": 19,
+          "NEAR": 17,
+          "ETH": 13,
+          "SOL": 8,
+          "AAVE": 5,
+          "SUI": 5,
+          "XRP": 5,
+          "LINK": 4,
+          "BCH": 3
+        }
+      },
+      "events": [
+        {
+          "coin": "AAVE",
+          "ts": "2026-11-19T15:38:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 11032.3,
+          "g_same_bp": -7.69,
+          "g_next_bp": -7.69,
+          "g_5m_bp": -13.41
+        },
+        {
+          "coin": "AAVE",
+          "ts": "2026-11-19T18:21:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 67.39,
+          "g_same_bp": -3.02,
+          "g_next_bp": 2.68,
+          "g_5m_bp": -34.37
+        },
+        {
+          "coin": "AAVE",
+          "ts": "2026-11-19T21:33:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 11016.94,
+          "g_same_bp": -7.15,
+          "g_next_bp": 3.49,
+          "g_5m_bp": 70.24
+        },
+        {
+          "coin": "AAVE",
+          "ts": "2026-11-20T01:55:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 18.43,
+          "g_same_bp": -29.06,
+          "g_next_bp": 57.62,
+          "g_5m_bp": 30.35
+        },
+        {
+          "coin": "AAVE",
+          "ts": "2026-11-20T04:32:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 22.41,
+          "g_same_bp": -7.84,
+          "g_next_bp": -2.93,
+          "g_5m_bp": -2.93
+        },
+        {
+          "coin": "BCH",
+          "ts": "2026-11-19T17:04:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 3891.23,
+          "g_same_bp": -0.04,
+          "g_next_bp": 14.66,
+          "g_5m_bp": 35.73
+        },
+        {
+          "coin": "BCH",
+          "ts": "2026-11-19T20:32:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 8.23,
+          "g_same_bp": -2.54,
+          "g_next_bp": 29.03,
+          "g_5m_bp": 54.28
+        },
+        {
+          "coin": "BCH",
+          "ts": "2026-11-20T04:36:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 523.71,
+          "g_same_bp": -1.22,
+          "g_next_bp": 36.71,
+          "g_5m_bp": 36.71
+        },
+        {
+          "coin": "ETH",
+          "ts": "2026-11-19T03:49:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 3516405.33,
+          "g_same_bp": 10.97,
+          "g_next_bp": 20.47,
+          "g_5m_bp": 34.99
+        },
+        {
+          "coin": "ETH",
+          "ts": "2026-11-19T10:01:00Z",
+          "side": "BUY",
+          "reopen": true,
+          "bar_usd": 12077.05,
+          "g_same_bp": 39.25,
+          "g_next_bp": 34.24,
+          "g_5m_bp": 49.82
+        },
+        {
+          "coin": "ETH",
+          "ts": "2026-11-19T10:01:00Z",
+          "side": "SELL",
+          "reopen": true,
+          "bar_usd": 12077.05,
+          "g_same_bp": 40.75,
+          "g_next_bp": 45.71,
+          "g_5m_bp": 30.26
+        },
+        {
+          "coin": "ETH",
+          "ts": "2026-11-19T12:26:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 246370.02,
+          "g_same_bp": 7.6,
+          "g_next_bp": 15.96,
+          "g_5m_bp": 12.62
+        },
+        {
+          "coin": "ETH",
+          "ts": "2026-11-19T15:04:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 428486.17,
+          "g_same_bp": 3.51,
+          "g_next_bp": 20.05,
+          "g_5m_bp": 29.42
+        },
+        {
+          "coin": "ETH",
+          "ts": "2026-11-19T15:11:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 414086.81,
+          "g_same_bp": 0.43,
+          "g_next_bp": 10.44,
+          "g_5m_bp": -21.27
+        },
+        {
+          "coin": "ETH",
+          "ts": "2026-11-19T20:30:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 347501.47,
+          "g_same_bp": -6.76,
+          "g_next_bp": 0.65,
+          "g_5m_bp": -0.49
+        },
+        {
+          "coin": "ETH",
+          "ts": "2026-11-19T21:53:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 637025.3,
+          "g_same_bp": -4.37,
+          "g_next_bp": 23.72,
+          "g_5m_bp": 23.14
+        },
+        {
+          "coin": "ETH",
+          "ts": "2026-11-20T01:08:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 1032198.93,
+          "g_same_bp": 2.91,
+          "g_next_bp": -4.45,
+          "g_5m_bp": 12.54
+        },
+        {
+          "coin": "ETH",
+          "ts": "2026-11-20T01:54:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 688526.82,
+          "g_same_bp": -24.03,
+          "g_next_bp": -40.15,
+          "g_5m_bp": -26.34
+        },
+        {
+          "coin": "ETH",
+          "ts": "2026-11-20T01:55:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 922642.4,
+          "g_same_bp": 26.53,
+          "g_next_bp": 36.38,
+          "g_5m_bp": 45.65
+        },
+        {
+          "coin": "ETH",
+          "ts": "2026-11-20T01:57:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 219491.75,
+          "g_same_bp": 9.38,
+          "g_next_bp": 9.96,
+          "g_5m_bp": 31.23
+        },
+        {
+          "coin": "ETH",
+          "ts": "2026-11-20T01:59:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 33095.63,
+          "g_same_bp": 22.46,
+          "g_next_bp": 27.67,
+          "g_5m_bp": 40.97
+        },
+        {
+          "coin": "ETH",
+          "ts": "2026-11-20T02:06:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 10307.24,
+          "g_same_bp": 0.46,
+          "g_next_bp": 5.07,
+          "g_5m_bp": -7.05
+        },
+        {
+          "coin": "ETH",
+          "ts": "2026-11-20T02:08:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 126096.35,
+          "g_same_bp": 3.55,
+          "g_next_bp": 24.98,
+          "g_5m_bp": 13.39
+        },
+        {
+          "coin": "LINK",
+          "ts": "2026-11-19T12:26:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 493.87,
+          "g_same_bp": -12.58,
+          "g_next_bp": 5.65,
+          "g_5m_bp": 20.07
+        },
+        {
+          "coin": "LINK",
+          "ts": "2026-11-19T21:17:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 160104.95,
+          "g_same_bp": 12.3,
+          "g_next_bp": 6.67,
+          "g_5m_bp": -14.28
+        },
+        {
+          "coin": "LINK",
+          "ts": "2026-11-20T01:54:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 88.5,
+          "g_same_bp": -25.27,
+          "g_next_bp": -28.65,
+          "g_5m_bp": -19.19
+        },
+        {
+          "coin": "LINK",
+          "ts": "2026-11-20T01:55:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 2627.56,
+          "g_same_bp": 41.2,
+          "g_next_bp": 27.24,
+          "g_5m_bp": 50.74
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-19T04:54:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 184679.8,
+          "g_same_bp": -0.92,
+          "g_next_bp": -24.01,
+          "g_5m_bp": 6.98
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-19T05:20:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 184354.63,
+          "g_same_bp": -16.11,
+          "g_next_bp": 5.4,
+          "g_5m_bp": 5.4
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-19T10:01:00Z",
+          "side": "BUY",
+          "reopen": true,
+          "bar_usd": 2540.02,
+          "g_same_bp": 21.91,
+          "g_next_bp": 30.75,
+          "g_5m_bp": 30.75
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-19T11:18:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 1871.38,
+          "g_same_bp": -7.23,
+          "g_next_bp": -16.05,
+          "g_5m_bp": 2.48
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-19T11:22:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 11115.26,
+          "g_same_bp": -12.02,
+          "g_next_bp": 18.64,
+          "g_5m_bp": 9.79
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-19T12:25:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 5405.65,
+          "g_same_bp": -1.76,
+          "g_next_bp": -34.53,
+          "g_5m_bp": -34.53
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-19T15:33:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 964.42,
+          "g_same_bp": -0.02,
+          "g_next_bp": -48.46,
+          "g_5m_bp": -48.46
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-19T16:04:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 36909.74,
+          "g_same_bp": -5.86,
+          "g_next_bp": -2.81,
+          "g_5m_bp": -14.71
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-19T16:37:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 82.21,
+          "g_same_bp": 13.59,
+          "g_next_bp": -3.12,
+          "g_5m_bp": -22.25
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-19T20:30:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 1268.63,
+          "g_same_bp": -13.98,
+          "g_next_bp": -38.35,
+          "g_5m_bp": 48.35
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-20T01:21:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 9.6,
+          "g_same_bp": -7.29,
+          "g_next_bp": -21.96,
+          "g_5m_bp": -21.96
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-20T01:54:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 5114.06,
+          "g_same_bp": -69.16,
+          "g_next_bp": -113.54,
+          "g_5m_bp": -68.19
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-20T01:55:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 73.79,
+          "g_same_bp": 5.04,
+          "g_next_bp": 50.92,
+          "g_5m_bp": 50.92
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-20T02:08:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 240586.28,
+          "g_same_bp": -56.75,
+          "g_next_bp": -82.77,
+          "g_5m_bp": -67.81
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-20T02:22:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 12.16,
+          "g_same_bp": 3.67,
+          "g_next_bp": -25.29,
+          "g_5m_bp": -28.91
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-20T02:26:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 90.81,
+          "g_same_bp": -0.09,
+          "g_next_bp": 9.16,
+          "g_5m_bp": 34.92
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-20T02:49:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 4479.99,
+          "g_same_bp": -19.63,
+          "g_next_bp": -13.36,
+          "g_5m_bp": 11.75
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-20T03:19:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 607.98,
+          "g_same_bp": -4.14,
+          "g_next_bp": -24.99,
+          "g_5m_bp": 74.05
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T10:01:00Z",
+          "side": "BUY",
+          "reopen": true,
+          "bar_usd": 229530.76,
+          "g_same_bp": 36.79,
+          "g_next_bp": 45.0,
+          "g_5m_bp": 60.09
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T13:26:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 27774.57,
+          "g_same_bp": 10.26,
+          "g_next_bp": 2.3,
+          "g_5m_bp": -11.84
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T17:05:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 146335.42,
+          "g_same_bp": 36.53,
+          "g_next_bp": -7.67,
+          "g_5m_bp": 33.58
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T17:06:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 63113.52,
+          "g_same_bp": -3.26,
+          "g_next_bp": 13.29,
+          "g_5m_bp": 33.7
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T21:32:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 124954.74,
+          "g_same_bp": 41.02,
+          "g_next_bp": 84.35,
+          "g_5m_bp": 98.64
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T21:33:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 49787.7,
+          "g_same_bp": -4.7,
+          "g_next_bp": -3.77,
+          "g_5m_bp": -30.49
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T22:35:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 7283.04,
+          "g_same_bp": 24.8,
+          "g_next_bp": -21.08,
+          "g_5m_bp": 44.6
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T22:36:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 801.24,
+          "g_same_bp": -23.39,
+          "g_next_bp": -29.45,
+          "g_5m_bp": 16.19
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T22:37:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 4059.43,
+          "g_same_bp": -34.06,
+          "g_next_bp": -34.06,
+          "g_5m_bp": -36.39
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T22:38:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 3340.04,
+          "g_same_bp": -40.74,
+          "g_next_bp": -40.74,
+          "g_5m_bp": 26.01
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T22:39:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 2731.98,
+          "g_same_bp": -40.73,
+          "g_next_bp": 30.9,
+          "g_5m_bp": 26.02
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T22:40:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 60070.07,
+          "g_same_bp": 33.33,
+          "g_next_bp": 7.28,
+          "g_5m_bp": 31.7
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T22:42:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 5030.29,
+          "g_same_bp": -35.88,
+          "g_next_bp": 33.25,
+          "g_5m_bp": 36.74
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T22:46:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 3290.34,
+          "g_same_bp": -2.66,
+          "g_next_bp": 23.37,
+          "g_5m_bp": 20.82
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T22:47:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 172.49,
+          "g_same_bp": 30.57,
+          "g_next_bp": 21.5,
+          "g_5m_bp": 33.59
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T23:39:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 281400.64,
+          "g_same_bp": -17.17,
+          "g_next_bp": -40.27,
+          "g_5m_bp": 10.41
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T23:40:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 273621.7,
+          "g_same_bp": 15.93,
+          "g_next_bp": 59.55,
+          "g_5m_bp": 101.51
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T23:41:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 144075.31,
+          "g_same_bp": -5.35,
+          "g_next_bp": -7.0,
+          "g_5m_bp": -33.41
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T01:02:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 258879.06,
+          "g_same_bp": -24.83,
+          "g_next_bp": -36.16,
+          "g_5m_bp": -1.93
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T01:06:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 275731.2,
+          "g_same_bp": 21.21,
+          "g_next_bp": 68.99,
+          "g_5m_bp": 108.69
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T01:07:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 155324.82,
+          "g_same_bp": -0.62,
+          "g_next_bp": -60.36,
+          "g_5m_bp": -84.91
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T01:08:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 277384.35,
+          "g_same_bp": -20.03,
+          "g_next_bp": -16.97,
+          "g_5m_bp": -34.38
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T01:12:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 31033.81,
+          "g_same_bp": -1.97,
+          "g_next_bp": 8.1,
+          "g_5m_bp": 112.07
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T01:15:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 35220.1,
+          "g_same_bp": -7.09,
+          "g_next_bp": -12.51,
+          "g_5m_bp": -36.32
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T01:31:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 54934.78,
+          "g_same_bp": -26.06,
+          "g_next_bp": -33.16,
+          "g_5m_bp": 0.45
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T01:35:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 304454.87,
+          "g_same_bp": -10.61,
+          "g_next_bp": 10.95,
+          "g_5m_bp": -5.16
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T01:42:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 164128.4,
+          "g_same_bp": 43.18,
+          "g_next_bp": 12.16,
+          "g_5m_bp": 36.02
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T02:09:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 155904.29,
+          "g_same_bp": 2.95,
+          "g_next_bp": -1.33,
+          "g_5m_bp": 17.47
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T02:15:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 34975.58,
+          "g_same_bp": -15.27,
+          "g_next_bp": 47.16,
+          "g_5m_bp": 59.27
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T02:16:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 159768.93,
+          "g_same_bp": -21.85,
+          "g_next_bp": -47.08,
+          "g_5m_bp": -35.42
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T02:31:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 297274.15,
+          "g_same_bp": 0.66,
+          "g_next_bp": -33.09,
+          "g_5m_bp": 19.58
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T02:32:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 216297.51,
+          "g_same_bp": 2.92,
+          "g_next_bp": 49.2,
+          "g_5m_bp": -20.69
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T02:33:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 99968.22,
+          "g_same_bp": -2.75,
+          "g_next_bp": -13.05,
+          "g_5m_bp": 48.3
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T02:37:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 29393.7,
+          "g_same_bp": -37.25,
+          "g_next_bp": -18.14,
+          "g_5m_bp": -29.13
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T02:49:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 44903.54,
+          "g_same_bp": -4.36,
+          "g_next_bp": -26.1,
+          "g_5m_bp": 35.55
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T02:51:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 10010.32,
+          "g_same_bp": -13.1,
+          "g_next_bp": -14.54,
+          "g_5m_bp": -15.01
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T03:02:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 262500.29,
+          "g_same_bp": 2.65,
+          "g_next_bp": -32.52,
+          "g_5m_bp": -22.16
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T03:12:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 62682.41,
+          "g_same_bp": 8.84,
+          "g_next_bp": 18.55,
+          "g_5m_bp": 41.37
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T03:27:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 70489.33,
+          "g_same_bp": -5.47,
+          "g_next_bp": 7.27,
+          "g_5m_bp": 15.2
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T03:40:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 64395.45,
+          "g_same_bp": 0.79,
+          "g_next_bp": -10.23,
+          "g_5m_bp": -57.21
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T03:44:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 124194.36,
+          "g_same_bp": 2.56,
+          "g_next_bp": -9.13,
+          "g_5m_bp": -12.47
+        },
+        {
+          "coin": "SOL",
+          "ts": "2026-11-19T10:01:00Z",
+          "side": "BUY",
+          "reopen": true,
+          "bar_usd": 2703.41,
+          "g_same_bp": 39.46,
+          "g_next_bp": 39.46,
+          "g_5m_bp": 69.12
+        },
+        {
+          "coin": "SOL",
+          "ts": "2026-11-19T10:01:00Z",
+          "side": "SELL",
+          "reopen": true,
+          "bar_usd": 2703.41,
+          "g_same_bp": 40.53,
+          "g_next_bp": 40.53,
+          "g_5m_bp": 11.11
+        },
+        {
+          "coin": "SOL",
+          "ts": "2026-11-19T12:26:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 124423.12,
+          "g_same_bp": 3.96,
+          "g_next_bp": -3.99,
+          "g_5m_bp": -0.08
+        },
+        {
+          "coin": "SOL",
+          "ts": "2026-11-19T20:30:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 22687.71,
+          "g_same_bp": -1.5,
+          "g_next_bp": -7.41,
+          "g_5m_bp": -11.26
+        },
+        {
+          "coin": "SOL",
+          "ts": "2026-11-19T21:53:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 755004.12,
+          "g_same_bp": -4.13,
+          "g_next_bp": 13.96,
+          "g_5m_bp": 36.19
+        },
+        {
+          "coin": "SOL",
+          "ts": "2026-11-20T01:08:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 18869.1,
+          "g_same_bp": -4.85,
+          "g_next_bp": -13.31,
+          "g_5m_bp": 15.89
+        },
+        {
+          "coin": "SOL",
+          "ts": "2026-11-20T01:54:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 38674.53,
+          "g_same_bp": -22.57,
+          "g_next_bp": -18.96,
+          "g_5m_bp": -28.67
+        },
+        {
+          "coin": "SOL",
+          "ts": "2026-11-20T02:06:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 5305.85,
+          "g_same_bp": 11.8,
+          "g_next_bp": 2.75,
+          "g_5m_bp": -9.5
+        },
+        {
+          "coin": "SOL",
+          "ts": "2026-11-20T02:08:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 10102.79,
+          "g_same_bp": 13.92,
+          "g_next_bp": 31.53,
+          "g_5m_bp": 22.72
+        },
+        {
+          "coin": "SOL",
+          "ts": "2026-11-20T02:26:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 555931.9,
+          "g_same_bp": -0.59,
+          "g_next_bp": -3.79,
+          "g_5m_bp": -5.47
+        },
+        {
+          "coin": "SUI",
+          "ts": "2026-11-19T12:26:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 1636.47,
+          "g_same_bp": -4.02,
+          "g_next_bp": -8.58,
+          "g_5m_bp": 22.21
+        },
+        {
+          "coin": "SUI",
+          "ts": "2026-11-20T01:54:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 2960.92,
+          "g_same_bp": -13.53,
+          "g_next_bp": -27.94,
+          "g_5m_bp": 5.02
+        },
+        {
+          "coin": "SUI",
+          "ts": "2026-11-20T01:55:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 6591.29,
+          "g_same_bp": 51.86,
+          "g_next_bp": 50.28,
+          "g_5m_bp": 77.46
+        },
+        {
+          "coin": "SUI",
+          "ts": "2026-11-20T02:01:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 7.03,
+          "g_same_bp": -5.67,
+          "g_next_bp": 25.79,
+          "g_5m_bp": 58.24
+        },
+        {
+          "coin": "SUI",
+          "ts": "2026-11-20T03:22:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 882.71,
+          "g_same_bp": -1.23,
+          "g_next_bp": -14.07,
+          "g_5m_bp": 8.05
+        },
+        {
+          "coin": "XRP",
+          "ts": "2026-11-19T10:01:00Z",
+          "side": "BUY",
+          "reopen": true,
+          "bar_usd": 1345.51,
+          "g_same_bp": 36.1,
+          "g_next_bp": 35.08,
+          "g_5m_bp": 40.18
+        },
+        {
+          "coin": "XRP",
+          "ts": "2026-11-19T12:26:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 65771.71,
+          "g_same_bp": -12.95,
+          "g_next_bp": -14.99,
+          "g_5m_bp": -3.76
+        },
+        {
+          "coin": "XRP",
+          "ts": "2026-11-20T01:08:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 3822.19,
+          "g_same_bp": 11.9,
+          "g_next_bp": -16.04,
+          "g_5m_bp": 4.66
+        },
+        {
+          "coin": "XRP",
+          "ts": "2026-11-20T01:54:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 7897.34,
+          "g_same_bp": -9.07,
+          "g_next_bp": -14.31,
+          "g_5m_bp": -33.16
+        },
+        {
+          "coin": "XRP",
+          "ts": "2026-11-20T01:55:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 18922.13,
+          "g_same_bp": 39.09,
+          "g_next_bp": 34.88,
+          "g_5m_bp": 26.45
+        },
+        {
+          "coin": "XRP",
+          "ts": "2026-11-20T02:06:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 20.94,
+          "g_same_bp": 3.38,
+          "g_next_bp": -2.92,
+          "g_5m_bp": -23.94
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-19T04:02:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 21919.76,
+          "g_same_bp": -51.97,
+          "g_next_bp": -55.66,
+          "g_5m_bp": -61.93
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-19T04:47:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 34695.55,
+          "g_same_bp": -3.87,
+          "g_next_bp": 15.92,
+          "g_5m_bp": 44.69
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-19T10:48:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 10596.91,
+          "g_same_bp": -22.95,
+          "g_next_bp": -6.6,
+          "g_5m_bp": 8.7
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-19T11:07:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 6163.41,
+          "g_same_bp": -2.93,
+          "g_next_bp": -10.0,
+          "g_5m_bp": 3.83
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-19T13:12:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 1982.36,
+          "g_same_bp": -10.85,
+          "g_next_bp": -31.48,
+          "g_5m_bp": -31.48
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-19T17:27:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 186647.65,
+          "g_same_bp": -9.52,
+          "g_next_bp": 28.29,
+          "g_5m_bp": -22.35
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-19T18:03:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 2926.6,
+          "g_same_bp": -5.65,
+          "g_next_bp": 21.07,
+          "g_5m_bp": 58.8
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-19T19:05:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 408.16,
+          "g_same_bp": -6.45,
+          "g_next_bp": -24.74,
+          "g_5m_bp": -24.74
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-19T20:30:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 638.09,
+          "g_same_bp": -15.18,
+          "g_next_bp": -11.8,
+          "g_5m_bp": 4.98
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-19T22:29:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 1347.98,
+          "g_same_bp": -50.47,
+          "g_next_bp": -4.53,
+          "g_5m_bp": -7.01
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-20T00:32:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 11584.3,
+          "g_same_bp": -8.01,
+          "g_next_bp": -3.16,
+          "g_5m_bp": 29.79
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-20T01:54:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 183942.34,
+          "g_same_bp": -74.66,
+          "g_next_bp": -128.01,
+          "g_5m_bp": -169.02
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-20T01:55:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 25.92,
+          "g_same_bp": -4.36,
+          "g_next_bp": 42.6,
+          "g_5m_bp": 25.02
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-20T01:59:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 87301.78,
+          "g_same_bp": -68.31,
+          "g_next_bp": 2.44,
+          "g_5m_bp": 29.1
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-20T02:02:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 22411.77,
+          "g_same_bp": -0.38,
+          "g_next_bp": 6.17,
+          "g_5m_bp": 26.97
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-20T02:06:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 13450.25,
+          "g_same_bp": -10.99,
+          "g_next_bp": 4.45,
+          "g_5m_bp": -56.75
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-20T03:00:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 93051.17,
+          "g_same_bp": -16.74,
+          "g_next_bp": 116.07,
+          "g_5m_bp": 116.07
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-20T04:05:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 522.86,
+          "g_same_bp": -9.15,
+          "g_next_bp": -30.48,
+          "g_5m_bp": -68.37
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-20T04:06:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 48564.5,
+          "g_same_bp": 12.04,
+          "g_next_bp": -17.11,
+          "g_5m_bp": 33.34
+        }
+      ]
+    },
+    "75": {
+      "all": {
+        "n": 23,
+        "gross_next_bp": 34.17,
+        "hit_next": 0.739,
+        "gross_5m_bp": 41.4,
+        "notional_filled_usd": 9671.24,
+        "net_usd_4bpRT": 25.27,
+        "net_usd_16bpRT": 13.67,
+        "net_usd_24bpRT": 5.93,
+        "by_coin": {
+          "SILVER": 12,
+          "ZEC": 4,
+          "NEAR": 3,
+          "SOL": 2,
+          "ETH": 1,
+          "XRP": 1
+        }
+      },
+      "ex_reopen": {
+        "n": 18,
+        "gross_next_bp": 23.28,
+        "hit_next": 0.667,
+        "gross_5m_bp": 33.07,
+        "notional_filled_usd": 8242.0,
+        "net_usd_4bpRT": 15.15,
+        "net_usd_16bpRT": 5.26,
+        "net_usd_24bpRT": -1.34,
+        "by_coin": {
+          "SILVER": 12,
+          "ZEC": 4,
+          "NEAR": 2
+        }
+      },
+      "events": [
+        {
+          "coin": "ETH",
+          "ts": "2026-11-19T10:01:00Z",
+          "side": "SELL",
+          "reopen": true,
+          "bar_usd": 12077.05,
+          "g_same_bp": 75.35,
+          "g_next_bp": 80.3,
+          "g_5m_bp": 64.9
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-19T10:01:00Z",
+          "side": "BUY",
+          "reopen": true,
+          "bar_usd": 2540.02,
+          "g_same_bp": 57.25,
+          "g_next_bp": 66.12,
+          "g_5m_bp": 66.12
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-20T01:54:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 5114.06,
+          "g_same_bp": -34.14,
+          "g_next_bp": -78.67,
+          "g_5m_bp": -33.17
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-20T02:08:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 240586.28,
+          "g_same_bp": -21.69,
+          "g_next_bp": -47.8,
+          "g_5m_bp": -32.78
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T17:05:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 146335.42,
+          "g_same_bp": 71.92,
+          "g_next_bp": 27.57,
+          "g_5m_bp": 68.96
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T21:32:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 124954.74,
+          "g_same_bp": 75.62,
+          "g_next_bp": 118.79,
+          "g_5m_bp": 133.03
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T21:33:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 49787.7,
+          "g_same_bp": 30.54,
+          "g_next_bp": 31.48,
+          "g_5m_bp": 4.67
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T22:38:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 3340.04,
+          "g_same_bp": -5.62,
+          "g_next_bp": -5.62,
+          "g_5m_bp": 61.36
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T22:39:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 2731.98,
+          "g_same_bp": -5.61,
+          "g_next_bp": 66.27,
+          "g_5m_bp": 61.37
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T22:40:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 60070.07,
+          "g_same_bp": 68.71,
+          "g_next_bp": 42.57,
+          "g_5m_bp": 67.08
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T22:42:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 5030.29,
+          "g_same_bp": -0.74,
+          "g_next_bp": 68.63,
+          "g_5m_bp": 72.13
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T23:40:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 273621.7,
+          "g_same_bp": 51.25,
+          "g_next_bp": 95.02,
+          "g_5m_bp": 137.13
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T01:02:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 258879.06,
+          "g_same_bp": 10.34,
+          "g_next_bp": -1.03,
+          "g_5m_bp": 33.32
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T01:42:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 164128.4,
+          "g_same_bp": 78.6,
+          "g_next_bp": 47.47,
+          "g_5m_bp": 71.41
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T02:32:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 216297.51,
+          "g_same_bp": 37.65,
+          "g_next_bp": 83.77,
+          "g_5m_bp": 14.12
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T02:37:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 29393.7,
+          "g_same_bp": -2.38,
+          "g_next_bp": 16.66,
+          "g_5m_bp": 5.71
+        },
+        {
+          "coin": "SOL",
+          "ts": "2026-11-19T10:01:00Z",
+          "side": "BUY",
+          "reopen": true,
+          "bar_usd": 2703.41,
+          "g_same_bp": 74.87,
+          "g_next_bp": 74.87,
+          "g_5m_bp": 104.63
+        },
+        {
+          "coin": "SOL",
+          "ts": "2026-11-19T10:01:00Z",
+          "side": "SELL",
+          "reopen": true,
+          "bar_usd": 2703.41,
+          "g_same_bp": 75.13,
+          "g_next_bp": 75.13,
+          "g_5m_bp": 45.81
+        },
+        {
+          "coin": "XRP",
+          "ts": "2026-11-19T10:01:00Z",
+          "side": "BUY",
+          "reopen": true,
+          "bar_usd": 1345.51,
+          "g_same_bp": 71.49,
+          "g_next_bp": 70.47,
+          "g_5m_bp": 75.58
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-19T04:02:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 21919.76,
+          "g_same_bp": -17.05,
+          "g_next_bp": -20.72,
+          "g_5m_bp": -26.98
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-19T22:29:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 1347.98,
+          "g_same_bp": -15.55,
+          "g_next_bp": 30.22,
+          "g_5m_bp": 27.75
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-20T01:54:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 183942.34,
+          "g_same_bp": -39.65,
+          "g_next_bp": -93.19,
+          "g_5m_bp": -134.35
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-20T01:59:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 87301.78,
+          "g_same_bp": -33.28,
+          "g_next_bp": 37.71,
+          "g_5m_bp": 64.47
+        }
+      ]
+    },
+    "100": {
+      "all": {
+        "n": 11,
+        "gross_next_bp": 60.31,
+        "hit_next": 0.818,
+        "gross_5m_bp": 66.61,
+        "notional_filled_usd": 4794.68,
+        "net_usd_4bpRT": 24.41,
+        "net_usd_16bpRT": 18.66,
+        "net_usd_24bpRT": 14.82,
+        "by_coin": {
+          "SILVER": 4,
+          "NEAR": 2,
+          "SOL": 2,
+          "ZEC": 2,
+          "ETH": 1
+        }
+      },
+      "ex_reopen": {
+        "n": 7,
+        "gross_next_bp": 38.15,
+        "hit_next": 0.714,
+        "gross_5m_bp": 50.15,
+        "notional_filled_usd": 3500.0,
+        "net_usd_4bpRT": 11.95,
+        "net_usd_16bpRT": 7.75,
+        "net_usd_24bpRT": 4.95,
+        "by_coin": {
+          "SILVER": 4,
+          "ZEC": 2,
+          "NEAR": 1
+        }
+      },
+      "events": [
+        {
+          "coin": "ETH",
+          "ts": "2026-11-19T10:01:00Z",
+          "side": "SELL",
+          "reopen": true,
+          "bar_usd": 12077.05,
+          "g_same_bp": 99.91,
+          "g_next_bp": 104.85,
+          "g_5m_bp": 89.49
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-19T10:01:00Z",
+          "side": "BUY",
+          "reopen": true,
+          "bar_usd": 2540.02,
+          "g_same_bp": 82.65,
+          "g_next_bp": 91.54,
+          "g_5m_bp": 91.54
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-20T01:54:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 5114.06,
+          "g_same_bp": -8.97,
+          "g_next_bp": -53.62,
+          "g_5m_bp": -8.0
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T17:05:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 146335.42,
+          "g_same_bp": 97.35,
+          "g_next_bp": 52.89,
+          "g_5m_bp": 94.39
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T21:32:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 124954.74,
+          "g_same_bp": 100.19,
+          "g_next_bp": 143.25,
+          "g_5m_bp": 157.45
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T21:33:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 49787.7,
+          "g_same_bp": 55.87,
+          "g_next_bp": 56.81,
+          "g_5m_bp": 29.93
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-20T01:42:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 164128.4,
+          "g_same_bp": 104.05,
+          "g_next_bp": 72.84,
+          "g_5m_bp": 96.85
+        },
+        {
+          "coin": "SOL",
+          "ts": "2026-11-19T10:01:00Z",
+          "side": "BUY",
+          "reopen": true,
+          "bar_usd": 2703.41,
+          "g_same_bp": 100.31,
+          "g_next_bp": 100.31,
+          "g_5m_bp": 130.15
+        },
+        {
+          "coin": "SOL",
+          "ts": "2026-11-19T10:01:00Z",
+          "side": "SELL",
+          "reopen": true,
+          "bar_usd": 2703.41,
+          "g_same_bp": 99.7,
+          "g_next_bp": 99.7,
+          "g_5m_bp": 70.45
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-20T01:54:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 183942.34,
+          "g_same_bp": -14.5,
+          "g_next_bp": -68.18,
+          "g_5m_bp": -109.44
+        },
+        {
+          "coin": "ZEC",
+          "ts": "2026-11-20T01:59:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 87301.78,
+          "g_same_bp": -8.12,
+          "g_next_bp": 63.06,
+          "g_5m_bp": 89.88
+        }
+      ]
+    },
+    "150": {
+      "all": {
+        "n": 6,
+        "gross_next_bp": 141.4,
+        "hit_next": 1.0,
+        "gross_5m_bp": 138.81,
+        "notional_filled_usd": 2524.34,
+        "net_usd_4bpRT": 34.49,
+        "net_usd_16bpRT": 31.46,
+        "net_usd_24bpRT": 29.44,
+        "by_coin": {
+          "SILVER": 3,
+          "ETH": 1,
+          "NEAR": 1,
+          "SOL": 1
+        }
+      },
+      "ex_reopen": {
+        "n": 3,
+        "gross_next_bp": 134.53,
+        "hit_next": 1.0,
+        "gross_5m_bp": 144.14,
+        "notional_filled_usd": 1500.0,
+        "net_usd_4bpRT": 19.58,
+        "net_usd_16bpRT": 17.78,
+        "net_usd_24bpRT": 16.58,
+        "by_coin": {
+          "SILVER": 3
+        }
+      },
+      "events": [
+        {
+          "coin": "ETH",
+          "ts": "2026-11-19T10:01:00Z",
+          "side": "SELL",
+          "reopen": true,
+          "bar_usd": 12077.05,
+          "g_same_bp": 148.68,
+          "g_next_bp": 153.59,
+          "g_5m_bp": 138.31
+        },
+        {
+          "coin": "NEAR",
+          "ts": "2026-11-19T10:01:00Z",
+          "side": "BUY",
+          "reopen": true,
+          "bar_usd": 2540.02,
+          "g_same_bp": 133.83,
+          "g_next_bp": 142.77,
+          "g_5m_bp": 142.77
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T17:05:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 146335.42,
+          "g_same_bp": 148.61,
+          "g_next_bp": 103.92,
+          "g_5m_bp": 145.63
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T21:32:00Z",
+          "side": "SELL",
+          "reopen": false,
+          "bar_usd": 124954.74,
+          "g_same_bp": 148.95,
+          "g_next_bp": 191.81,
+          "g_5m_bp": 205.94
+        },
+        {
+          "coin": "SILVER",
+          "ts": "2026-11-19T21:33:00Z",
+          "side": "BUY",
+          "reopen": false,
+          "bar_usd": 49787.7,
+          "g_same_bp": 106.92,
+          "g_next_bp": 107.86,
+          "g_5m_bp": 80.85
+        },
+        {
+          "coin": "SOL",
+          "ts": "2026-11-19T10:01:00Z",
+          "side": "SELL",
+          "reopen": true,
+          "bar_usd": 2703.41,
+          "g_same_bp": 148.47,
+          "g_next_bp": 148.47,
+          "g_5m_bp": 119.37
+        }
+      ]
+    }
+  },
+  "mm_latency_compare": {
+    "live_cex_sync": {
+      "fills": 395,
+      "turn_usd": 54375.46,
+      "net_0bp": 27.75,
+      "net_2bp": 16.87,
+      "net_4bp": 6.0,
+      "bps_0": 5.1,
+      "per_coin": {
+        "AAVE": {
+          "fills": 20,
+          "turn_usd": 3165.12,
+          "net_0bp": -3.11,
+          "net_2bp": -3.75,
+          "net_4bp": -4.38,
+          "bps_0": -9.84
+        },
+        "BCH": {
+          "fills": 45,
+          "turn_usd": 5382.08,
+          "net_0bp": 1.68,
+          "net_2bp": 0.6,
+          "net_4bp": -0.48,
+          "bps_0": 3.11
+        },
+        "ETH": {
+          "fills": 8,
+          "turn_usd": 1396.7,
+          "net_0bp": 3.05,
+          "net_2bp": 2.77,
+          "net_4bp": 2.49,
+          "bps_0": 21.83
+        },
+        "LINK": {
+          "fills": 41,
+          "turn_usd": 4413.64,
+          "net_0bp": 6.45,
+          "net_2bp": 5.56,
+          "net_4bp": 4.68,
+          "bps_0": 14.61
+        },
+        "NEAR": {
+          "fills": 67,
+          "turn_usd": 8750.51,
+          "net_0bp": 14.58,
+          "net_2bp": 12.83,
+          "net_4bp": 11.08,
+          "bps_0": 16.66
+        },
+        "SOL": {
+          "fills": 14,
+          "turn_usd": 3074.24,
+          "net_0bp": 4.57,
+          "net_2bp": 3.96,
+          "net_4bp": 3.34,
+          "bps_0": 14.87
+        },
+        "SUI": {
+          "fills": 71,
+          "turn_usd": 7718.62,
+          "net_0bp": 2.65,
+          "net_2bp": 1.11,
+          "net_4bp": -0.43,
+          "bps_0": 3.44
+        },
+        "XRP": {
+          "fills": 18,
+          "turn_usd": 3270.74,
+          "net_0bp": 2.37,
+          "net_2bp": 1.72,
+          "net_4bp": 1.07,
+          "bps_0": 7.26
+        },
+        "ZEC": {
+          "fills": 111,
+          "turn_usd": 17203.82,
+          "net_0bp": -4.49,
+          "net_2bp": -7.93,
+          "net_4bp": -11.37,
+          "bps_0": -2.61
+        }
+      }
+    },
+    "stale_60s_cex": {
+      "fills": 1277,
+      "turn_usd": 235517.98,
+      "net_0bp": -254.19,
+      "net_2bp": -301.29,
+      "net_4bp": -348.4,
+      "bps_0": -10.79,
+      "per_coin": {
+        "AAVE": {
+          "fills": 40,
+          "turn_usd": 5840.17,
+          "net_0bp": -35.49,
+          "net_2bp": -36.66,
+          "net_4bp": -37.83,
+          "bps_0": -60.77
+        },
+        "BCH": {
+          "fills": 68,
+          "turn_usd": 8533.68,
+          "net_0bp": -10.94,
+          "net_2bp": -12.65,
+          "net_4bp": -14.35,
+          "bps_0": -12.82
+        },
+        "ETH": {
+          "fills": 246,
+          "turn_usd": 59755.89,
+          "net_0bp": -45.15,
+          "net_2bp": -57.11,
+          "net_4bp": -69.06,
+          "bps_0": -7.56
+        },
+        "LINK": {
+          "fills": 73,
+          "turn_usd": 8031.01,
+          "net_0bp": -10.73,
+          "net_2bp": -12.33,
+          "net_4bp": -13.94,
+          "bps_0": -13.36
+        },
+        "NEAR": {
+          "fills": 127,
+          "turn_usd": 18819.28,
+          "net_0bp": -26.27,
+          "net_2bp": -30.03,
+          "net_4bp": -33.8,
+          "bps_0": -13.96
+        },
+        "SOL": {
+          "fills": 262,
+          "turn_usd": 57965.43,
+          "net_0bp": -39.96,
+          "net_2bp": -51.55,
+          "net_4bp": -63.15,
+          "bps_0": -6.89
+        },
+        "SUI": {
+          "fills": 94,
+          "turn_usd": 13516.19,
+          "net_0bp": -17.08,
+          "net_2bp": -19.78,
+          "net_4bp": -22.49,
+          "bps_0": -12.64
+        },
+        "XRP": {
+          "fills": 207,
+          "turn_usd": 37896.22,
+          "net_0bp": 0.12,
+          "net_2bp": -7.46,
+          "net_4bp": -15.04,
+          "bps_0": 0.03
+        },
+        "ZEC": {
+          "fills": 160,
+          "turn_usd": 25160.1,
+          "net_0bp": -68.68,
+          "net_2bp": -73.71,
+          "net_4bp": -78.75,
+          "bps_0": -27.3
+        }
+      }
+    }
+  }
+}
