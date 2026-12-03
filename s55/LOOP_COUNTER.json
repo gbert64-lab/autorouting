@@ -1,5 +1,5 @@
 {
-  "count": 5,
+  "count": 6,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -32,6 +32,12 @@
       "round": 12,
       "rule": "skip_short_bounce 0.02",
       "result": "Live S55 clears the written gate at +2%. September clears by 0.16 percentage point. Both C2 blends miss September. A +1% neighbor misses September and a +3% neighbor misses out-of-sample Sharpe by 0.04. skip_short_bounce stays unset."
+    },
+    {
+      "n": 6,
+      "round": 13,
+      "rule": "extend_winner_bars 24",
+      "result": "No nominee. The extra day fired and missed the fit-return gate on all three books. September went negative for live S55. extend_winner_bars stays unset."
     }
   ]
 }

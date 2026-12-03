@@ -74,6 +74,7 @@ class ChampConfig:
     loser_exit_bars: int | None = None  # if set, a position still down at this age exits next open. Winners keep the normal hold.
     fade_relative: bool = False  # long only a name below the cross-sectional 24h median; short only a name above it
     skip_short_bounce: float | None = None  # if set, skip a new short when the cross-sectional mean of ret24 exceeds this
+    extend_winner_bars: int | None = None  # if set, a position whose peak has reached be_trigger gets this many extra bars once, at the hold cap
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -131,6 +132,7 @@ def run_champ_slots(
     entry_notional = np.zeros(n_c, dtype=float)
     stop_pct = np.full(n_c, cfg.hard_stop_pct, dtype=float)
     scale_done = np.zeros(n_c, dtype=bool)
+    extended = np.zeros(n_c, dtype=bool)
     last_mk = np.zeros(n_c, dtype=float)  # carry forward across weekend/closed bars!
 
     pend_close = [None] * n_c
@@ -143,6 +145,7 @@ def run_champ_slots(
     trades = []
     eq_ts, eq_vals = [], []
     maker_fills = taker_fills = 0
+    n_extended = 0
     utc_day = None
     day_eq0 = float(cfg.start_eq)
     day_halted = False
@@ -176,7 +179,7 @@ def run_champ_slots(
         pos[j] = 0; qty[j] = 0.0; entry_px[j] = 0.0; peak_ret[j] = 0.0
         trade_fee[j] = 0.0; trade_fund[j] = 0.0; realized_gross[j] = 0.0
         entry_notional[j] = 0.0
-        scale_done[j] = False; stop_pct[j] = cfg.hard_stop_pct
+        scale_done[j] = False; extended[j] = False; stop_pct[j] = cfg.hard_stop_pct
         cool_n = cfg.cool_after_win if (cfg.cool_after_win is not None and net > 0) else cfg.cool
         cool_until[j] = i + cool_n
 
@@ -320,7 +323,7 @@ def run_champ_slots(
                         cash -= fe
                         pos[j] = sd; qty[j] = q; entry_px[j] = px; entry_i[j] = i; peak_ret[j] = 0.0
                         last_mk[j] = px; trade_fee[j] = fe; trade_fund[j] = 0.0
-                        realized_gross[j] = 0.0; entry_notional[j] = q * px; scale_done[j] = False
+                        realized_gross[j] = 0.0; entry_notional[j] = q * px; scale_done[j] = False; extended[j] = False
                         if cfg.vol_stop_k is not None and i > 0 and np.isfinite(vol72[i - 1, j]) and vol72[i - 1, j] > 0:
                             day_vol = float(vol72[i - 1, j] * math.sqrt(24.0))
                             stop_pct[j] = float(np.clip(cfg.vol_stop_k * day_vol, cfg.vol_stop_floor, 0.20))
@@ -398,8 +401,12 @@ def run_champ_slots(
                     loser_due = mark_ret < 0.0
                 if loser_due:
                     pend_close[j] = "loser_time"
-                elif i - entry_i[j] >= cfg.maxhold:
-                    pend_close[j] = "maxhold"
+                elif i - entry_i[j] >= cfg.maxhold + (cfg.extend_winner_bars if (cfg.extend_winner_bars and extended[j]) else 0):
+                    if cfg.extend_winner_bars and (not extended[j]) and peak_ret[j] >= cfg.be_trigger:
+                        extended[j] = True
+                        n_extended += 1
+                    else:
+                        pend_close[j] = "maxhold"
                 elif (not cfg.ignore_genome_exit) and X_sig[i, j]:
                     pend_close[j] = "exit"
                 elif (
@@ -443,7 +450,7 @@ def run_champ_slots(
     eq = pd.Series(eq_vals, index=pd.DatetimeIndex(eq_ts))
     tr_df = pd.DataFrame(trades)
     reasons = tr_df["reason"].value_counts().to_dict() if len(tr_df) else {}
-    return tr_df, eq, {"trades": len(tr_df), "maker_fills": maker_fills, "taker_fills": taker_fills, "reasons": reasons}
+    return tr_df, eq, {"trades": len(tr_df), "maker_fills": maker_fills, "taker_fills": taker_fills, "reasons": reasons, "extensions": n_extended}
 
 
 def main():

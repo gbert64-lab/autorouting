@@ -1,6 +1,6 @@
-# C2 and live S55: twelve locked rounds
+# C2 and live S55: thirteen locked rounds
 
-Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September. Round 9 skips names under $1M of trailing volume and loses September. Round 10 cuts a loser at 72 hours and misses the fit window on every book. Round 11 keeps only a cross-sectional fade and misses both the fit window and September. Round 12 skips new shorts after a broad up day and clears the gate for live S55 at one threshold. The neighbors do not, so the switch stays off.
+Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September. Round 9 skips names under $1M of trailing volume and loses September. Round 10 cuts a loser at 72 hours and misses the fit window on every book. Round 11 keeps only a cross-sectional fade and misses both the fit window and September. Round 12 skips new shorts after a broad up day and clears the gate for live S55 at one threshold. The neighbors do not, so the switch stays off. Round 13 gives a winner one extra day at the hold cap and misses the fit window on every book.
 
 Fees are the FCM Tier-0 override: 12.0 / 2.0 bp crypto and equities, 0.72 / 0.12 bp metals and indices. Engine is `run_champ_slots`. C2 is the frozen six-config blend (weights 10, 9, 6, 2, 2, 1 over 30), taker and maker separately. Live S55 is the 15% stop, taker, no profit-lock, no vol-scale, no bandit book. Genome `xpr-13626` was not edited.
 
@@ -200,3 +200,22 @@ September clears by 0.16 percentage point (+3.49% versus the required +3.33%). T
 Both C2 blends miss September. C2 taker fit rises to +50.6% and September falls to +8.9% from +10.4%. C2 maker September falls to +2.4% from +7.9%.
 
 Neighbors of +2%, run after the gate and not used to pick: +1% misses September (+0.4%, drawdown 10.4%). +3% clears fit and September (+4.0% / Sharpe 1.31 / drawdown 5.8%) and misses the out-of-sample Sharpe test by 0.04 (5.63 versus 5.67). The full pass is one threshold wide. `skip_short_bounce` stays unset. The train checksum is still $12,891.28.
+
+## Round 13 — one extra day for a winner at the hold cap
+
+Odean (Journal of Finance, 1998) finds that investors sell winners too soon and that those sold winners keep outperforming. At a winning exit the genome signal is usually already off, so a re-entry that waits for the signal does not fire. This rule does not look at the signal. When a position reaches the 168-hour cap and its peak close-mark is at least the book's own 10% trigger, the cap moves out 24 hours, once. Stops and the genome exit still apply during that day. Both numbers are already in the engine.
+
+It fires. The full window grants the extra day 15 times on live S55, 93 times across the C2 taker blend, and 87 times across the C2 maker blend.
+
+The extra day gives the fit window back. Every book misses the fit-return gate.
+
+| Book | Fit | September | Oct 1–Dec 2 |
+|---|---|---|---|
+| S55 frozen | +25.4% / 2.64 / 12.4% | +2.3% / 0.90 / 5.8% | +51.8% / 5.67 / 7.1% |
+| S55 extra day | +20.8% / 2.31 / 13.8% | −0.7% / 0.00 / 6.0% | +51.4% / 5.28 / 7.8% |
+| C2 taker frozen | +39.3% / 4.61 / 7.6% | +10.4% / 4.61 / 3.8% | +56.3% / 6.70 / 3.8% |
+| C2 taker extra day | +38.7% / 4.98 / 4.6% | +7.6% / 3.49 / 3.8% | +58.4% / 6.28 / 4.2% |
+| C2 maker frozen | +42.5% / 4.95 / 6.7% | +7.9% / 3.44 / 4.0% | +59.5% / 6.43 / 4.5% |
+| C2 maker extra day | +37.8% / 4.92 / 4.5% | +5.8% / 2.62 / 4.0% | +60.9% / 6.66 / 4.3% |
+
+No nominee. `extend_winner_bars` stays unset. The train checksum is still $12,891.28.

@@ -26,6 +26,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.loser_exit_bars is None
     assert cfg.fade_relative is False
     assert cfg.skip_short_bounce is None
+    assert cfg.extend_winner_bars is None
 
 
 def test_rounds_keep_frozen_books():
@@ -77,3 +78,8 @@ def test_rounds_keep_frozen_books():
     sens = r12["bounce_sensitivity_not_used_for_selection"]
     assert sens["0.01"]["S55"]["val"]["ret"] < r12["results"]["S55"]["base"]["val"]["ret"] + 1.0
     assert sens["0.03"]["S55"]["oos"]["sh"] < r12["results"]["S55"]["base"]["oos"]["sh"]
+    r13 = json.loads((ROOT / "c2_s55_iterate13.json").read_text())
+    for book, verdict in r13["verdict"].items():
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+        assert r13["results"][book]["extend_24"]["fit"]["ret"] < r13["results"][book]["base"]["fit"]["ret"]
+    assert r13["extensions"]["extend_24"]["S55"] > 0
