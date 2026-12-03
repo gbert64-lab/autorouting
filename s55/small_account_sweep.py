@@ -32,7 +32,7 @@ FROZEN_C2_W = [
 ]
 
 
-def extract_subbook_weight_matrix(panel: dict, L_sig, S_sig, X_sig, score_sig, a: str, b: str, cfg: CH.ChampConfig) -> pd.DataFrame:
+def extract_subbook_weight_matrix(panel: dict, L_sig, S_sig, X_sig, score_sig, a: str, b: str, cfg: CH.ChampConfig, vol_lag: int = 0) -> pd.DataFrame:
     """Run one virtual sub-book on $100k reference equity to record exact causal target dollar weights W(t, j) at bar close."""
     dt = panel["dt"]
     tickers = panel["tickers"]
@@ -112,8 +112,9 @@ def extract_subbook_weight_matrix(panel: dict, L_sig, S_sig, X_sig, score_sig, a
                 tgts = []
                 for j, sd, sc in chosen:
                     t_usd = slot_base
-                    if cfg.vol_scale and np.isfinite(ann_vol[i, j]) and ann_vol[i, j] > 0.05:
-                        t_usd *= float(np.clip(0.65 / max(ann_vol[i, j], 0.15), 0.55, 1.35))
+                    vi = i - vol_lag
+                    if cfg.vol_scale and vi >= 0 and np.isfinite(ann_vol[vi, j]) and ann_vol[vi, j] > 0.05:
+                        t_usd *= float(np.clip(0.65 / max(ann_vol[vi, j], 0.15), 0.55, 1.35))
                     if cfg.soft_bandit:
                         past = [r for (ci, r) in coin_hist[j] if (i - 1080) <= ci < i]
                         if len(past) >= 2:

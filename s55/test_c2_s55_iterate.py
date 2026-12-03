@@ -1,4 +1,4 @@
-"""Locks the iteration result: overlays default off, rounds 1-4 promote nothing, round 5 is S55 only."""
+"""Locks the iteration result: overlays default off, and only S55 has a gate pass, which stays unpublished."""
 from __future__ import annotations
 
 import json
@@ -17,6 +17,10 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.vol_stop_floor == 0.04
     assert cfg.max_same_side is None
     assert cfg.cool_after_win is None
+    assert cfg.day_dd_halt is None
+    assert cfg.skip_trend_vs_stop is False
+    assert cfg.book_vol_scale is False
+    assert cfg.book_vol_hi == 1.35
 
 
 def test_rounds_keep_frozen_books():
@@ -28,3 +32,15 @@ def test_rounds_keep_frozen_books():
     assert r5["verdict"]["S55"]["meaningful_oos_change"] is True
     assert r5["verdict"]["C2_taker"]["meaningful_oos_change"] is False
     assert r5["verdict"]["C2_maker"]["meaningful_oos_change"] is False
+    r6 = json.loads((ROOT / "c2_s55_iterate6.json").read_text())
+    for book, verdict in r6["verdict"].items():
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+    r7 = json.loads((ROOT / "c2_s55_iterate7.json").read_text())
+    assert r7["verdict"]["S55"]["nominee_from_fit_and_val"] == "book_vol"
+    assert r7["verdict"]["S55"]["meaningful_oos_change"] is True
+    assert r7["verdict"]["C2_taker"]["meaningful_oos_change"] is False
+    assert r7["verdict"]["C2_maker"]["meaningful_oos_change"] is False
+    sens = r7["book_vol_cap_sensitivity_not_used_for_selection"]
+    assert sens["1.0"]["S55"]["fit"]["ret"] < r7["results"]["S55"]["base"]["fit"]["ret"]
+    assert r7["c2_vol_lookahead"]["C2_taker_500"]["published_end_usd"] == 1067.81
+    assert r7["c2_vol_lookahead"]["C2_maker_500"]["published_end_usd"] == 1163.82

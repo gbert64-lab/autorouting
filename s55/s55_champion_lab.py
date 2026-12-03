@@ -65,6 +65,10 @@ class ChampConfig:
     vol_stop_floor: float = 0.04  # Dai 2021 / Fan 2024: floors under ~10% get eaten by costs; 4% was the round-1 default
     max_same_side: int | None = None  # cap on concurrent longs and on concurrent shorts; None = frozen behavior
     cool_after_win: int | None = None  # if set, a winning close waits this many bars instead of `cool`
+    day_dd_halt: float | None = None  # if set, e.g. 0.08: no new opens after equity falls this far from the UTC-day open mark
+    skip_trend_vs_stop: bool = False  # skip a new entry when the prior 168h move already exceeds this config's stop, against the trade
+    book_vol_scale: bool = False  # scale new entries by the same 0.65 inverse-vol clip, using the book's own trailing hourly vol
+    book_vol_hi: float = 1.35  # upper clip for book_vol_scale; 1.35 matches the per-coin scaler. Not a fitted knob.
 
 
 def run_champ_slots(
@@ -89,6 +93,7 @@ def run_champ_slots(
     H, L, C = panel["H"], panel["L"], panel["C"]
     SP_O, FR1H, VALID = panel["SP_O"], panel["FR1H"], panel["VALID"]
     vol72 = panel["vol72"]
+    ret168 = panel["ret168"] if cfg.skip_trend_vs_stop else None
     tickers = panel["tickers"]
     n_c = len(tickers)
 
@@ -120,6 +125,9 @@ def run_champ_slots(
     trades = []
     eq_ts, eq_vals = [], []
     maker_fills = taker_fills = 0
+    utc_day = None
+    day_eq0 = float(cfg.start_eq)
+    day_halted = False
 
     def quantize(j: int, notional: float, px: float) -> float:
         raw = notional / px
@@ -243,6 +251,14 @@ def run_champ_slots(
                             cur_gross += abs(qty[u]) * mko
                     budget_rem = max(0.0, cur_eq * cfg.max_gross_lev - cur_gross)
                     slot_base = cur_eq * cfg.max_gross_lev / cfg.max_positions
+                    book_mult = 1.0
+                    if cfg.book_vol_scale and len(eq_vals) >= 25:
+                        hist = np.asarray(eq_vals[-73:], dtype=float)
+                        rets = np.diff(hist) / hist[:-1]
+                        rets = rets[np.isfinite(rets)]
+                        if rets.size >= 24:
+                            ann_b = float(np.std(rets, ddof=1) * math.sqrt(24.0 * 365.0))
+                            book_mult = float(np.clip(0.65 / max(ann_b, 0.15), 0.55, cfg.book_vol_hi))
 
                     tgts = []
                     for sc, j, sd, retries in chosen:
@@ -252,6 +268,8 @@ def run_champ_slots(
                             # Equal-risk slot capped [0.55x..1.35x] of slot_base (preserves full deployment on low-vol Metals/Indices!)
                             mult_v = float(np.clip(0.65 / max(ann_v, 0.15), 0.55, 1.35))
                             t_usd = slot_base * mult_v
+                        if cfg.book_vol_scale:
+                            t_usd *= book_mult
                         if cfg.soft_bandit:
                             # Strictly causal past 45d (1080h) closed trades on this coin
                             past = [r for (ci, r) in coin_closed_hist[j] if (i - 1080) <= ci < i]
@@ -346,6 +364,14 @@ def run_champ_slots(
             break
 
         # 4. Decisions at bar close
+        if cfg.day_dd_halt is not None:
+            day = dt[i].date()
+            if day != utc_day:
+                utc_day = day
+                day_eq0 = eq_vals[-1] if eq_vals else float(cfg.start_eq)
+                day_halted = False
+            if mark_eq(i) <= day_eq0 * (1.0 - cfg.day_dd_halt):
+                day_halted = True
         for j in range(n_c):
             if pos[j] != 0:
                 if i - entry_i[j] >= cfg.maxhold:
@@ -359,9 +385,15 @@ def run_champ_slots(
                     and qty[j] >= 2.0
                 ):
                     pend_scale[j] = True
-            else:
+            elif not day_halted:
                 if i >= cool_until[j] and VALID[i, j]:
                     l_on, s_on = bool(L_sig[i, j]), bool(S_sig[i, j])
+                    if cfg.skip_trend_vs_stop and l_on != s_on:
+                        r168 = float(ret168[i, j])
+                        if np.isfinite(r168) and (
+                            (l_on and r168 <= -cfg.hard_stop_pct) or (s_on and r168 >= cfg.hard_stop_pct)
+                        ):
+                            l_on = s_on = False
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if cfg.maker_first else 0))

@@ -1,6 +1,6 @@
-# C2 and live S55: five locked rounds
+# C2 and live S55: seven locked rounds
 
-Rounds 1–4 do not change the frozen books. Round 5 is the first rule that clears the written gate, and only for live S55. Neighboring cooldowns miss the fit window, so the frozen book stays the one that is published.
+Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published.
 
 Fees are the FCM Tier-0 override: 12.0 / 2.0 bp crypto and equities, 0.72 / 0.12 bp metals and indices. Engine is `run_champ_slots`. C2 is the frozen six-config blend (weights 10, 9, 6, 2, 2, 1 over 30), taker and maker separately. Live S55 is the 15% stop, taker, no profit-lock, no vol-scale, no bandit book. Genome `xpr-13626` was not edited.
 
@@ -74,3 +74,38 @@ Both C2 blends miss the fit-return gate (taker +34.2% vs +39.3%, maker +34.7% vs
 Neighbors of 6 hours, run after the gate and not used to pick a number: 3 hours and 12 hours miss the fit-return gate and still show about +77% out of sample. 18 hours misses September. The out-of-sample lift is a region. The fit-window pass is one point wide. That is not a stable replacement for the frozen live book, so `cool_after_win` stays unset and the published checksums stay put. It is the first rule in these rounds that clears the gate, and the sensitivity is why it does not become the book.
 
 Overlay switches on `ChampConfig` still default to off. A full-sample S55 train run with those defaults still ends at $12,891.28.
+
+## Round 6 — the paper trader's 8% day halt, after closing the cooldown
+
+Odean (Journal of Finance, 1998) finds that investors sell winners and that the sold winners keep outperforming. That would motivate getting back in while the thesis is still on. On the fit window it is not available. Of 27 winning S55 closes, the same-side signal is still on at the exit bar in 2. The next same-side signal arrives at a median of 70 hours, 13 of 27 have none inside 168 hours, and only 3 have one inside 6 hours. A signal-gated re-entry was not built. The round-5 out-of-sample gap is a few slot changes, not a stream of signals the 24-hour cooldown was blocking.
+
+The rule that was tested is the one already written in `c2_paper_trader.py`: if equity is at or below 92% of the prior UTC day's last mark, queue no new opens until the next UTC day. Exits and stops still run. The 8% is that file's number.
+
+It never fired on either C2 book. The blend returns match the frozen book to the reported hundredth. On live S55 it lifted the fit window to +26.7% from +25.4% and left September at +2.34% versus +2.33%. The out-of-sample window was +51.86% versus +51.84%. No nominee.
+
+## Round 7 — do not fade a move bigger than the stop, and scale the book by its own vol
+
+Two rules, judged separately. Neither was chosen by scanning September.
+
+Skip a new entry when the prior 168-hour move already exceeds that config's own hard stop, against the trade. On a frozen fit-window trade list this drops 6 of 39 S55 trades that net about zero. Inside the engine the path is not that list. Freeing those slots raised S55's fit return to +35.8% and then lost September on every book: S55 −2.6%, C2 taker −3.7%, C2 maker −4.5%, with September drawdowns of 10–12%. The fit-window trade list was the wrong object. The rule is rejected.
+
+Scale each new entry by the same clip the per-coin scaler already uses, `clip(0.65 / book vol, 0.55, 1.35)`, where book vol is the trailing 72 hourly returns of the book's own equity. Moreira and Muir (Journal of Finance, 2017) scale a portfolio by recent variance so that calm periods carry more risk. This version adds no new constant. On the frozen S55 equity the scalar sits on the 1.35 cap about three quarters of the hours, so the pre-registered worry was that this is just more leverage.
+
+At that 1.35 cap, live S55 clears the written gate:
+
+| | Fit return / Sharpe / DD | September | Oct 1–Dec 2 |
+|---|---|---|---|
+| Frozen | +25.4% / 2.64 / 12.4% | +2.3% / 0.90 / 5.8% | +51.8% / 5.67 / 7.1% |
+| Book vol, cap 1.35 | +38.6% / 4.03 / 9.0% | +4.5% / 1.44 / 5.8% | +64.8% / 6.10 / 6.9% |
+
+Fit drawdown fell while fit return rose, which a constant leverage bump does not do. The scaler is smaller in the high-vol stretches.
+
+C2 taker clears fit and September (+49.2% / +13.5% / drawdown 3.6%) and misses the out-of-sample Sharpe test by 0.05 (6.65 vs 6.70). C2 maker misses the September return test by 0.05 percentage point (+8.88% vs the required +8.93%). The gate was not rounded through either miss.
+
+Caps of 1.00 and 1.15 were run after the gate and were not used to pick. Cap 1.00, which can only shrink, misses the S55 fit-return gate (+24.9% vs +25.4%) and does not move September. Cap 1.15 clears the fit window and misses September (+2.5% vs the required +3.3%). The pass is the 1.35 cap. Same shape as the 6-hour cooldown: one setting clears, the neighbors do not. `book_vol_scale` stays off.
+
+## The published C2 vol input is one bar early, and it is not where the dollars are
+
+`extract_subbook_weight_matrix` sizes a vol-scaled slot with annualized vol at the same bar as the open. That bar's close-to-close return is not known at the open. `vol_lag=0` is the published path. It still ends at the $500 checksums: taker $1,067.81, maker $1,163.82. `vol_lag=1` uses the prior bar and ends at $1,090.63 taker and $1,164.44 maker. The lookahead was not inflating the published book. The maker book barely moves. The published path stays the published path.
+
+Overlay switches still default to off, including `day_dd_halt`, `skip_trend_vs_stop`, and `book_vol_scale`. The S55 train checksum is still $12,891.28.
