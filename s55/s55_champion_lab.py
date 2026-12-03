@@ -108,6 +108,7 @@ class ChampConfig:
     early_volume: float | None = None  # if set, skip a fade when the first 12 hours hold at least this fraction of the 24h dollar volume and moved in the direction being faded
     carry_slope_bp: float | None = None  # if set, skip a long when lagged 24h funding exceeds the prior six days' daily pace by more than this many bp, and a short when it is cheaper by more than this. The slope, not the level and not the one-day change.
     coskew_max: float | None = None  # if set, skip a long when 72-hour coskewness with the other names exceeds this, and a short when it is below the negative of this. The co-moment, not the coin's own skewness.
+    spread_widen: float | None = None  # if set, skip a fade when the hour's close spread exceeds this multiple of the same hour's open spread, and that open spread is at least 1 bp. The change during the hour, not the open versus its own median.
 
 
 def _ny_cash_open(ts) -> bool:
@@ -204,6 +205,7 @@ def run_champ_slots(
     n_early_vol_skip = 0
     n_slope_skip = 0
     n_coskew_skip = 0
+    n_widen_skip = 0
     coskew = None
     if cfg.coskew_max is not None:
         step = np.full_like(C, np.nan)
@@ -904,6 +906,18 @@ def run_champ_slots(
                         if bad:
                             l_on = s_on = False
                             n_coskew_skip += 1
+                    if l_on != s_on and cfg.spread_widen is not None:
+                        sp_o = float(SP_O[i, j])
+                        mid = float(C[i, j])
+                        bid = float(BC[i, j])
+                        ask = float(AC[i, j])
+                        if (
+                            np.isfinite(sp_o) and sp_o > 1.0 and mid > 0.0
+                            and np.isfinite(bid) and np.isfinite(ask)
+                            and (ask - bid) / mid * 1e4 > cfg.spread_widen * sp_o
+                        ):
+                            l_on = s_on = False
+                            n_widen_skip += 1
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))
@@ -917,7 +931,7 @@ def run_champ_slots(
         "trades": len(tr_df), "maker_fills": maker_fills, "taker_fills": taker_fills,
         "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip, "carry_skips": n_carry_skip,
         "sign_skips": n_sign_skip, "early_vol_skips": n_early_vol_skip, "slope_skips": n_slope_skip,
-        "coskew_skips": n_coskew_skip,
+        "coskew_skips": n_coskew_skip, "widen_skips": n_widen_skip,
         "oi_skips": n_oi_skip, "oi_drop_skips": n_oidrop_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip,
         "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
