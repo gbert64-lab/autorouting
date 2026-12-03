@@ -72,6 +72,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.xspread is None
     assert cfg.season_spread is None
     assert cfg.season_volume is None
+    assert cfg.oi_run is False
 
 
 def test_rounds_keep_frozen_books():
@@ -497,3 +498,14 @@ def test_rounds_keep_frozen_books():
     assert r58["results"]["C2_maker"]["sv2"]["val"]["ret"] < 0
     assert r58["results"]["S55"]["sv2"]["val"]["dd"] > r58["results"]["S55"]["base"]["val"]["dd"] + 1.0
     assert r58["activity"]["sv2"]["S55_trades"] < r58["activity"]["base"]["S55_trades"]
+    r59 = json.loads((ROOT / "c2_s55_iterate59.json").read_text())
+    for book, verdict in r59["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+        assert r59["results"][book]["oi3"]["fit"]["ret"] < r59["results"][book]["base"]["fit"]["ret"]
+        assert r59["results"][book]["oi3"]["val"]["ret"] < r59["results"][book]["base"]["val"]["ret"]
+    assert r59["results"]["S55"]["oi3"]["val"]["ret"] < 0
+    assert r59["results"]["C2_maker"]["oi3"]["val"]["ret"] < 0
+    assert r59["results"]["S55"]["oi3"]["val"]["dd"] > r59["results"]["S55"]["base"]["val"]["dd"] + 1.0
+    assert r59["results"]["C2_taker"]["oi3"]["val"]["dd"] > r59["results"]["C2_taker"]["base"]["val"]["dd"] + 1.0
+    assert r59["activity"]["oi3"]["S55_trades"] < r59["activity"]["base"]["S55_trades"]
