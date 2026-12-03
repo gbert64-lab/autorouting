@@ -1,0 +1,65 @@
+{
+  "rule": "skip_tom_short",
+  "can_nominate": false,
+  "reason": "Kalshi October-December already missed. This file cannot reopen that gate or move the window.",
+  "venue": "binance_usdm_public_daily_klines_via_data.binance.vision",
+  "fee_taker_bp_per_side": 5.0,
+  "window_start": "2021-01-03",
+  "window_end": "2026-06-07",
+  "symbols_returned": [
+    "AAVEUSDT",
+    "BCHUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "NEARUSDT",
+    "SOLUSDT",
+    "SUIUSDT",
+    "XRPUSDT",
+    "ZECUSDT"
+  ],
+  "symbols_missing": [],
+  "silver": "no Binance USD-M perp; left out",
+  "not_the_genome": "Public multi-year klines have no open interest and no bid/ask. The genome was not replayed.",
+  "premise": {
+    "tom_days": 262,
+    "other_days": 1721,
+    "tom_mean_daily_bp": 39.38,
+    "other_mean_daily_bp": 15.64,
+    "welch_t": 0.88
+  },
+  "fade": {
+    "short_name_days": 8418,
+    "tom_short_name_days": 1097,
+    "base_gross": {
+      "ret": 131.34,
+      "sh": 0.56,
+      "dd": 78.48,
+      "days": 1982
+    },
+    "tom_gross": {
+      "ret": 398.8,
+      "sh": 0.78,
+      "dd": 79.34,
+      "days": 1982
+    },
+    "base_net": {
+      "ret": -17.61,
+      "sh": 0.27,
+      "dd": 84.78,
+      "days": 1982
+    },
+    "tom_net": {
+      "ret": 86.57,
+      "sh": 0.5,
+      "dd": 85.13,
+      "days": 1982
+    },
+    "midmonth_short_holiday_net": {
+      "ret": 51.94,
+      "sh": 0.44,
+      "dd": 79.67,
+      "days": 1982
+    },
+    "midmonth_note": "Days 13-16, same width, not the published window. Not a candidate."
+  }
+}

@@ -47,6 +47,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.max_book_resid is None
     assert cfg.close_loc is None
     assert cfg.streak_bars is None
+    assert cfg.skip_tom_short is False
 
 
 def test_rounds_keep_frozen_books():
@@ -250,3 +251,15 @@ def test_rounds_keep_frozen_books():
     assert r33["results"]["S55"]["streak3"]["val"]["dd"] > r33["results"]["S55"]["base"]["val"]["dd"] + 1.0
     assert r33["results"]["C2_taker"]["streak3"]["fit"]["ret"] < r33["results"]["C2_taker"]["base"]["fit"]["ret"]
     assert r33["activity"]["streak3"]["S55_trades"] < r33["activity"]["base"]["S55_trades"]
+    r34 = json.loads((ROOT / "c2_s55_iterate34.json").read_text())
+    for book, verdict in r34["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] == "tom_short", (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+        assert r34["results"][book]["tom_short"]["fit"]["ret"] > r34["results"][book]["base"]["fit"]["ret"]
+        assert r34["results"][book]["tom_short"]["val"]["ret"] > r34["results"][book]["base"]["val"]["ret"] + 1.0
+        assert r34["results"][book]["tom_short"]["oos"]["ret"] < r34["results"][book]["base"]["oos"]["ret"]
+    bx = json.loads((ROOT / "c2_s55_iterate34_binance.json").read_text())
+    assert bx["can_nominate"] is False
+    assert bx["window_end"] == "2026-06-07"
+    assert bx["premise"]["welch_t"] < 2.0
+    assert bx["fade"]["midmonth_short_holiday_net"]["ret"] > bx["fade"]["base_net"]["ret"]

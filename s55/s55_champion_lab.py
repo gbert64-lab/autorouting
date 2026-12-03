@@ -95,6 +95,14 @@ class ChampConfig:
     max_book_resid: float | None = None  # if set, skip a fade whose prior-24h return shares the book's sign and sits within this residual of the other names
     close_loc: float | None = None  # if set, skip a short when the last hour closed in the top fraction of its range, and a long when it closed in the bottom fraction
     streak_bars: int | None = None  # if set, skip a fade when this many most recent hourly returns all have the sign being faded
+    skip_tom_short: bool = False  # if set, skip a new short fill on UTC day 1, 2, 3, or the last calendar day. Longs and open positions are unchanged.
+
+
+def _turn_of_month(ts) -> bool:
+    """Last UTC calendar day, or day 1, 2, or 3. These markets do not close, so the clock is the calendar day."""
+    if int(ts.day) <= 3:
+        return True
+    return int((ts + pd.Timedelta(days=1)).day) == 1
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -177,6 +185,7 @@ def run_champ_slots(
     n_hour_skip = 0
     n_weekend_skip = 0
     n_monday_skip = 0
+    n_tom_skip = 0
     n_stop_cool = 0
     n_small_skip = 0
     n_jump_skip = 0
@@ -359,6 +368,9 @@ def run_champ_slots(
                         continue
                     if cfg.skip_monday and int(dt[i].dayofweek) == 0:
                         n_monday_skip += 1
+                        continue
+                    if cfg.skip_tom_short and sd < 0 and _turn_of_month(dt[i]):
+                        n_tom_skip += 1
                         continue
                     cands.append((sc, j, sd, retries))
                 cands.sort(key=lambda x: (-x[0], (x[1] + i) % n_c))
@@ -699,7 +711,7 @@ def run_champ_slots(
         "jump_skips": n_jump_skip, "semi_skips": n_semi_skip, "vol_skips": n_vol_skip,
         "extreme_skips": n_extreme_skip, "ac_skips": n_ac_skip, "back_skips": n_back_skip,
         "disp_skips": n_disp_skip, "trip_skips": n_trip_skip, "book_skips": n_book_skip,
-        "clv_skips": n_clv_skip, "streak_skips": n_streak_skip,
+        "clv_skips": n_clv_skip, "streak_skips": n_streak_skip, "tom_skips": n_tom_skip,
     }
 
 
