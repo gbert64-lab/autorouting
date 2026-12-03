@@ -27,6 +27,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.fade_relative is False
     assert cfg.skip_short_bounce is None
     assert cfg.extend_winner_bars is None
+    assert cfg.adverse_funding_bp is None
 
 
 def test_rounds_keep_frozen_books():
@@ -83,3 +84,10 @@ def test_rounds_keep_frozen_books():
         assert verdict["meaningful_oos_change"] is False, (book, verdict)
         assert r13["results"][book]["extend_24"]["fit"]["ret"] < r13["results"][book]["base"]["fit"]["ret"]
     assert r13["extensions"]["extend_24"]["S55"] > 0
+    r14 = json.loads((ROOT / "c2_s55_iterate14.json").read_text())
+    for book, verdict in r14["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+    assert r14["results"]["S55"]["pay_1bp"]["val"]["ret"] < r14["results"]["S55"]["base"]["val"]["ret"] + 1.0
+    assert r14["results"]["C2_taker"]["pay_1bp"]["fit"]["ret"] < r14["results"]["C2_taker"]["base"]["fit"]["ret"]
+    assert r14["activity"]["pay_1bp"]["S55_trades"] < r14["activity"]["base"]["S55_trades"]

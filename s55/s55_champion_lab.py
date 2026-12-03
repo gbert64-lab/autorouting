@@ -75,6 +75,7 @@ class ChampConfig:
     fade_relative: bool = False  # long only a name below the cross-sectional 24h median; short only a name above it
     skip_short_bounce: float | None = None  # if set, skip a new short when the cross-sectional mean of ret24 exceeds this
     extend_winner_bars: int | None = None  # if set, a position whose peak has reached be_trigger gets this many extra bars once, at the hold cap
+    adverse_funding_bp: float | None = None  # if set, skip a new entry whose side would pay more than this many bp of trailing 24h funding (lagged one bar)
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -113,6 +114,7 @@ def run_champ_slots(
     ret168 = panel["ret168"] if cfg.skip_trend_vs_stop else None
     vol24h = panel["vol24h_usd"] if cfg.min_vol24h_usd is not None else None
     ret24 = panel["ret24"] if (cfg.fade_relative or cfg.skip_short_bounce is not None) else None
+    fr24 = panel["fr24"] if cfg.adverse_funding_bp is not None else None
     tickers = panel["tickers"]
     n_c = len(tickers)
 
@@ -146,6 +148,7 @@ def run_champ_slots(
     eq_ts, eq_vals = [], []
     maker_fills = taker_fills = 0
     n_extended = 0
+    n_funding_skip = 0
     utc_day = None
     day_eq0 = float(cfg.start_eq)
     day_halted = False
@@ -441,6 +444,12 @@ def run_champ_slots(
                             traded = float(vol24h[i, j])
                             if (not np.isfinite(traded)) or traded < cfg.min_vol24h_usd:
                                 l_on = s_on = False
+                    if l_on != s_on and cfg.adverse_funding_bp is not None and i > 0:
+                        fr = float(fr24[i - 1, j])
+                        hurdle = cfg.adverse_funding_bp * 1e-4
+                        if np.isfinite(fr) and ((l_on and fr > hurdle) or (s_on and fr < -hurdle)):
+                            l_on = s_on = False
+                            n_funding_skip += 1
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))
@@ -450,7 +459,10 @@ def run_champ_slots(
     eq = pd.Series(eq_vals, index=pd.DatetimeIndex(eq_ts))
     tr_df = pd.DataFrame(trades)
     reasons = tr_df["reason"].value_counts().to_dict() if len(tr_df) else {}
-    return tr_df, eq, {"trades": len(tr_df), "maker_fills": maker_fills, "taker_fills": taker_fills, "reasons": reasons, "extensions": n_extended}
+    return tr_df, eq, {
+        "trades": len(tr_df), "maker_fills": maker_fills, "taker_fills": taker_fills,
+        "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip,
+    }
 
 
 def main():

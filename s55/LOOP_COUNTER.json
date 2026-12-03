@@ -1,5 +1,5 @@
 {
-  "count": 6,
+  "count": 7,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -38,6 +38,12 @@
       "round": 13,
       "rule": "extend_winner_bars 24",
       "result": "No nominee. The extra day fired and missed the fit-return gate on all three books. September went negative for live S55. extend_winner_bars stays unset."
+    },
+    {
+      "n": 7,
+      "round": 14,
+      "rule": "adverse_funding_bp 1",
+      "result": "No nominee. Skipping the side that pays more than 1 bp of trailing funding cut live S55 from 107 trades to 97. Fit rose to +39.2% and September missed on return, Sharpe, and drawdown. Both C2 blends missed the fit-return gate. adverse_funding_bp stays unset."
     }
   ]
 }

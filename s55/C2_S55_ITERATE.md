@@ -1,6 +1,6 @@
-# C2 and live S55: thirteen locked rounds
+# C2 and live S55: fourteen locked rounds
 
-Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September. Round 9 skips names under $1M of trailing volume and loses September. Round 10 cuts a loser at 72 hours and misses the fit window on every book. Round 11 keeps only a cross-sectional fade and misses both the fit window and September. Round 12 skips new shorts after a broad up day and clears the gate for live S55 at one threshold. The neighbors do not, so the switch stays off. Round 13 gives a winner one extra day at the hold cap and misses the fit window on every book.
+Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September. Round 9 skips names under $1M of trailing volume and loses September. Round 10 cuts a loser at 72 hours and misses the fit window on every book. Round 11 keeps only a cross-sectional fade and misses both the fit window and September. Round 12 skips new shorts after a broad up day and clears the gate for live S55 at one threshold. The neighbors do not, so the switch stays off. Round 13 gives a winner one extra day at the hold cap and misses the fit window on every book. Round 14 skips a new trade that would pay more than 1 bp of trailing funding. Live S55's fit rises and September misses. Both C2 blends miss the fit window.
 
 Fees are the FCM Tier-0 override: 12.0 / 2.0 bp crypto and equities, 0.72 / 0.12 bp metals and indices. Engine is `run_champ_slots`. C2 is the frozen six-config blend (weights 10, 9, 6, 2, 2, 1 over 30), taker and maker separately. Live S55 is the 15% stop, taker, no profit-lock, no vol-scale, no bandit book. Genome `xpr-13626` was not edited.
 
@@ -219,3 +219,22 @@ The extra day gives the fit window back. Every book misses the fit-return gate.
 | C2 maker extra day | +37.8% / 4.92 / 4.5% | +5.8% / 2.62 / 4.0% | +60.9% / 6.66 / 4.3% |
 
 No nominee. `extend_winner_bars` stays unset. The train checksum is still $12,891.28.
+
+## Round 14 — skip a side that is paying the funding carry
+
+Koijen, Moskowitz, Pedersen, and Vrugt (Journal of Financial Economics, 2018) define carry as the return from holding an asset if its price does not change. On a perpetual that carry is the funding rate. A positive rate means longs pay shorts. Round 1 did not add a separate funding book: the funding cash on these books is about five dollars, and the post-2024 carry Sharpe has collapsed (arXiv:2510.14435). This round is an entry veto on the existing fade, not a new book. A new long is skipped when the prior 24 hours of funding exceed +1 bp. A new short is skipped when that sum is below −1 bp. The sum is lagged one bar. One basis point per day is a round hurdle.
+
+It fires. Live S55 trades fall from 107 to 97 (153 vetoed signal bars). The C2 taker blend falls from 694 to 640 trades. The C2 maker blend falls from 685 to 644.
+
+Live S55's fit return rises from +25.4% to +39.2%, with a smaller fit drawdown. September does not clear: +1.2% versus +2.3%, Sharpe 0.56 versus 0.90, drawdown 7.1% against a 6.8% allowance. Both C2 blends miss the fit-return gate (taker +29.1% versus +39.3%, maker +29.1% versus +42.5%). No nominee. The later window is not a result.
+
+| Book | Fit | September | Oct 1–Dec 2 |
+|---|---|---|---|
+| S55 frozen | +25.4% / 2.64 / 12.4% | +2.3% / 0.90 / 5.8% | +51.8% / 5.67 / 7.1% |
+| S55, no paying side | +39.2% / 6.28 / 3.7% | +1.2% / 0.56 / 7.1% | +50.4% / 5.55 / 7.1% |
+| C2 taker frozen | +39.3% / 4.61 / 7.6% | +10.4% / 4.61 / 3.8% | +56.3% / 6.70 / 3.8% |
+| C2 taker, no paying side | +29.1% / 4.98 / 4.0% | +11.3% / 5.89 / 3.8% | +56.7% / 6.69 / 3.9% |
+| C2 maker frozen | +42.5% / 4.95 / 6.7% | +7.9% / 3.44 / 4.0% | +59.5% / 6.43 / 4.5% |
+| C2 maker, no paying side | +29.1% / 5.09 / 4.2% | +9.2% / 4.84 / 3.2% | +63.9% / 6.70 / 4.6% |
+
+`adverse_funding_bp` stays unset. The train checksum is still $12,891.28.
