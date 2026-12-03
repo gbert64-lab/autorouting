@@ -1,6 +1,6 @@
-# C2 and live S55: ten locked rounds
+# C2 and live S55: eleven locked rounds
 
-Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September. Round 9 skips names under $1M of trailing volume and loses September. Round 10 cuts a loser at 72 hours and misses the fit window on every book.
+Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September. Round 9 skips names under $1M of trailing volume and loses September. Round 10 cuts a loser at 72 hours and misses the fit window on every book. Round 11 keeps only a cross-sectional fade and misses both the fit window and September.
 
 Fees are the FCM Tier-0 override: 12.0 / 2.0 bp crypto and equities, 0.72 / 0.12 bp metals and indices. Engine is `run_champ_slots`. C2 is the frozen six-config blend (weights 10, 9, 6, 2, 2, 1 over 30), taker and maker separately. Live S55 is the 15% stop, taker, no profit-lock, no vol-scale, no bandit book. Genome `xpr-13626` was not edited.
 
@@ -162,3 +162,22 @@ The fit window is the gate, and every book misses it. September and the out-of-s
 | C2 maker loser at 72h | +27.0% / 3.43 / 8.0% | +3.1% / 1.47 / 5.1% | +51.2% / 6.15 / 4.0% |
 
 Live S55's later windows look better and are not a result. The fit return fell from +25.4% to +15.9%. Both C2 blends miss the fit return by about 15 percentage points. No nominee. `loser_exit_bars` stays unset. The train checksum is still $12,891.28.
+
+## Round 11 — fade only the cross-sectional winner
+
+Jegadeesh (Journal of Finance, 1990) and Lehmann (Quarterly Journal of Economics, 1990) document short-horizon reversal. A long is allowed only when the name's prior 24-hour return is below that bar's cross-sectional median. A short is allowed only when it is above the median. One median. The return is known at the decision close. The fill is the next open.
+
+A fit-window trade list, counted before the run, had 15 of 39 live-S55 trades that were not relative fades, and those 15 were still net positive. The rule was not chosen by deleting a losing bucket.
+
+Inside the engine the path is not that list. Full-sample trade counts fall from 107 to 104 on live S55, from 694 to 663 on the C2 taker blend, and from 685 to 657 on the C2 maker blend. The fit window and September both get worse on every book.
+
+| Book | Fit | September | Oct 1–Dec 2 |
+|---|---|---|---|
+| S55 frozen | +25.4% / 2.64 / 12.4% | +2.3% / 0.90 / 5.8% | +51.8% / 5.67 / 7.1% |
+| S55 relative fade | +17.6% / 2.50 / 11.2% | −3.5% / −0.75 / 8.4% | +66.3% / 6.23 / 7.8% |
+| C2 taker frozen | +39.3% / 4.61 / 7.6% | +10.4% / 4.61 / 3.8% | +56.3% / 6.70 / 3.8% |
+| C2 taker relative fade | +25.8% / 4.69 / 4.2% | −1.9% / −0.68 / 5.8% | +62.2% / 7.16 / 4.1% |
+| C2 maker frozen | +42.5% / 4.95 / 6.7% | +7.9% / 3.44 / 4.0% | +59.5% / 6.43 / 4.5% |
+| C2 maker relative fade | +25.5% / 4.62 / 4.2% | −1.5% / −0.51 / 5.7% | +67.3% / 7.42 / 4.3% |
+
+The later window looks better and is not a result. No nominee. `fade_relative` stays off. The train checksum is still $12,891.28.

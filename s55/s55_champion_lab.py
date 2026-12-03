@@ -72,6 +72,7 @@ class ChampConfig:
     maker_entries: str = ""  # "" follows maker_first. "short" makes short entries maker and leaves longs on maker_first.
     min_vol24h_usd: float | None = None  # if set, skip a new entry when trailing 24h dollar volume is below this
     loser_exit_bars: int | None = None  # if set, a position still down at this age exits next open. Winners keep the normal hold.
+    fade_relative: bool = False  # long only a name below the cross-sectional 24h median; short only a name above it
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -109,6 +110,7 @@ def run_champ_slots(
     vol72 = panel["vol72"]
     ret168 = panel["ret168"] if cfg.skip_trend_vs_stop else None
     vol24h = panel["vol24h_usd"] if cfg.min_vol24h_usd is not None else None
+    ret24 = panel["ret24"] if cfg.fade_relative else None
     tickers = panel["tickers"]
     n_c = len(tickers)
 
@@ -414,6 +416,12 @@ def run_champ_slots(
                         if np.isfinite(r168) and (
                             (l_on and r168 <= -cfg.hard_stop_pct) or (s_on and r168 >= cfg.hard_stop_pct)
                         ):
+                            l_on = s_on = False
+                    if cfg.fade_relative and l_on != s_on:
+                        row = ret24[i]
+                        med = float(np.nanmedian(row)) if np.isfinite(row).any() else np.nan
+                        rj = float(row[j])
+                        if (not np.isfinite(med)) or (not np.isfinite(rj)) or (l_on and rj >= med) or (s_on and rj <= med):
                             l_on = s_on = False
                     if l_on != s_on:
                         if cfg.min_vol24h_usd is not None:
