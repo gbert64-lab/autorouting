@@ -48,6 +48,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.close_loc is None
     assert cfg.streak_bars is None
     assert cfg.skip_tom_short is False
+    assert cfg.same_hour is None
 
 
 def test_rounds_keep_frozen_books():
@@ -263,3 +264,11 @@ def test_rounds_keep_frozen_books():
     assert bx["window_end"] == "2026-06-07"
     assert bx["premise"]["welch_t"] < 2.0
     assert bx["fade"]["midmonth_short_holiday_net"]["ret"] > bx["fade"]["base_net"]["ret"]
+    r35 = json.loads((ROOT / "c2_s55_iterate35.json").read_text())
+    for book, verdict in r35["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+        assert r35["results"][book]["same_hour"]["fit"]["ret"] < r35["results"][book]["base"]["fit"]["ret"]
+        assert r35["results"][book]["same_hour"]["val"]["ret"] < r35["results"][book]["base"]["val"]["ret"]
+    assert r35["activity"]["same_hour"]["S55_trades"] < r35["activity"]["base"]["S55_trades"]
+    assert r35["results"]["S55"]["same_hour"]["oos"]["ret"] > r35["results"]["S55"]["base"]["oos"]["ret"]

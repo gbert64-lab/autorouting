@@ -96,6 +96,7 @@ class ChampConfig:
     close_loc: float | None = None  # if set, skip a short when the last hour closed in the top fraction of its range, and a long when it closed in the bottom fraction
     streak_bars: int | None = None  # if set, skip a fade when this many most recent hourly returns all have the sign being faded
     skip_tom_short: bool = False  # if set, skip a new short fill on UTC day 1, 2, 3, or the last calendar day. Longs and open positions are unchanged.
+    same_hour: float | None = None  # if set, skip a fade when the hourly return 24 hours earlier exceeds this, in the direction being faded
 
 
 def _turn_of_month(ts) -> bool:
@@ -186,6 +187,12 @@ def run_champ_slots(
     n_weekend_skip = 0
     n_monday_skip = 0
     n_tom_skip = 0
+    n_hour_echo_skip = 0
+    hour_r = None
+    if cfg.same_hour is not None:
+        hour_r = np.full_like(C, np.nan)
+        with np.errstate(all="ignore"):
+            hour_r[1:] = C[1:] / C[:-1] - 1.0
     n_stop_cool = 0
     n_small_skip = 0
     n_jump_skip = 0
@@ -607,6 +614,11 @@ def run_champ_slots(
                             if (s_on and loc > 1.0 - cfg.close_loc) or (l_on and loc < cfg.close_loc):
                                 l_on = s_on = False
                                 n_clv_skip += 1
+                    if l_on != s_on and cfg.same_hour is not None and i >= 24:
+                        echo = float(hour_r[i - 24, j])
+                        if np.isfinite(echo) and ((s_on and echo > cfg.same_hour) or (l_on and echo < -cfg.same_hour)):
+                            l_on = s_on = False
+                            n_hour_echo_skip += 1
                     if l_on != s_on and cfg.streak_bars is not None:
                         run = True
                         for k in range(cfg.streak_bars):
@@ -712,6 +724,7 @@ def run_champ_slots(
         "extreme_skips": n_extreme_skip, "ac_skips": n_ac_skip, "back_skips": n_back_skip,
         "disp_skips": n_disp_skip, "trip_skips": n_trip_skip, "book_skips": n_book_skip,
         "clv_skips": n_clv_skip, "streak_skips": n_streak_skip, "tom_skips": n_tom_skip,
+        "hour_echo_skips": n_hour_echo_skip,
     }
 
 
