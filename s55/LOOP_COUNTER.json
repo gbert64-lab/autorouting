@@ -1,5 +1,5 @@
 {
-  "count": 71,
+  "count": 72,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -428,6 +428,12 @@
       "round": 78,
       "rule": "oi_peak",
       "result": "No nominee. Skipping a fade when the unique open-interest peak of the prior 24 hours was more than 6 hours before the unique price extreme cleared the fit window on every book and missed September on every book. Live S55 fit +25.41 to +33.07 and September +2.33 to -4.36. C2 taker fit +39.32 to +46.39 and September +10.38 to +0.52. C2 maker fit +42.51 to +44.39 and September +7.93 to -5.42. The later window is not a result. Binance was not consulted. oi_peak stays unset."
+    },
+    {
+      "n": 72,
+      "round": 79,
+      "rule": "quiet_extreme",
+      "result": "No nominee. Skipping a fade when the unique high printed on less dollar volume than the unique low cleared the fit window on live S55, +25.41 to +26.78, and on the C2 taker blend, +39.32 to +40.42, and missed September on both. The C2 maker blend missed the fit window, +42.51 to +40.03. Live S55 September +2.33 to -2.78. The later window is not a result. Binance was not consulted. quiet_extreme stays off."
     }
   ]
 }
