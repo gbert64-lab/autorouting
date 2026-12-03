@@ -118,6 +118,7 @@ class ChampConfig:
     dow_bar: bool = False  # if set, skip a short when this hour's high and low are both above the prior hour, and a long when both are below. One Dow-theory bar.
     hour_break: bool = False  # if set, skip a short when this hour's close is above the prior hour's high, and a long when this hour's close is below the prior hour's low. A one-hour range break, not a higher high and a higher low.
     xspread: float | None = None  # if set, skip a fade when this hour's open spread exceeds this multiple of the other names' median open spread, and the open spread is at least 1 bp. The wide name, not the coin's own past spread.
+    season_spread: float | None = None  # if set, skip a fade when this hour's open spread exceeds this multiple of the open spread 24 hours earlier, and the open spread is at least 1 bp. The same hour yesterday, not the trailing median and not the other names.
 
 
 def _ny_cash_open(ts) -> bool:
@@ -224,6 +225,7 @@ def run_champ_slots(
     n_dow_skip = 0
     n_brk_skip = 0
     n_xs_skip = 0
+    n_season_skip = 0
     week_ret = None
     absorb_quiet = None
     absorb_flow = None
@@ -283,6 +285,16 @@ def run_champ_slots(
                 oth_xs = np.concatenate((vals_xs[:k_xs], vals_xs[k_xs + 1:]))
                 if oth_xs.size >= 4 and vals_xs[k_xs] > cfg.xspread * float(np.median(oth_xs)):
                     xs_wide[i_xs, j_xs] = True
+    season_wide = None
+    if cfg.season_spread is not None:
+        season_wide = np.zeros(C.shape, dtype=bool)
+        sp_ss = np.asarray(panel["SP_O"], dtype=float)
+        sp_yest = np.full_like(sp_ss, np.nan)
+        sp_yest[24:] = sp_ss[:-24]
+        season_wide[24:] = (
+            np.isfinite(sp_ss[24:]) & np.isfinite(sp_yest[24:]) & (sp_yest[24:] > 0.0)
+            & (sp_ss[24:] >= 1.0) & (sp_ss[24:] > cfg.season_spread * sp_yest[24:])
+        )
     book_lead = None
     abs_ac48 = None
     if cfg.abs_ac is not None:
@@ -1087,6 +1099,10 @@ def run_champ_slots(
                         if bool(xs_wide[i, j]):
                             l_on = s_on = False
                             n_xs_skip += 1
+                    if l_on != s_on and cfg.season_spread is not None and i >= 24:
+                        if bool(season_wide[i, j]):
+                            l_on = s_on = False
+                            n_season_skip += 1
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))
@@ -1102,7 +1118,7 @@ def run_champ_slots(
         "sign_skips": n_sign_skip, "early_vol_skips": n_early_vol_skip, "slope_skips": n_slope_skip,
         "coskew_skips": n_coskew_skip, "widen_skips": n_widen_skip, "catch_skips": n_catch_skip,
         "week_skips": n_week_skip, "lead_skips": n_lead_skip, "cluster_skips": n_cluster_skip,
-        "absorb_skips": n_absorb_skip, "lead6_skips": n_lead6_skip, "dow_skips": n_dow_skip, "brk_skips": n_brk_skip, "xs_skips": n_xs_skip,
+        "absorb_skips": n_absorb_skip, "lead6_skips": n_lead6_skip, "dow_skips": n_dow_skip, "brk_skips": n_brk_skip, "xs_skips": n_xs_skip, "season_skips": n_season_skip,
         "oi_skips": n_oi_skip, "oi_drop_skips": n_oidrop_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip,
         "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
