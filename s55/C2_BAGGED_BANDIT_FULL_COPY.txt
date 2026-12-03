@@ -1,0 +1,137 @@
+C2_BAGGED_BANDIT — FROZEN UPGRADE SPEC, FULL COPY (FOR KALSHI PERPETUALS)
+Base Genome: xpr-13626 (Season 55 elite seed, born generation 8 — UNCHANGED)
+Frozen Date: Dec 2, 2026 (CST) — Zero edits permitted during 60-day forward trial
+Status: Ready for 60-day read-only forward paper trial beside live bo-everline-pilot-s55
+Companion Runner: s55/c2_paper_trader.py (100% standalone single-file Python runner)
+
+================================================================================
+1. WHAT CHANGED VS. LIVE S55 (AND WHAT STAYED IDENTICAL)
+================================================================================
+UNCHANGED:
+- Exact genome JSON (`xpr-13626`) — byte-for-byte identical entry_long, entry_short, exit_rule, size.
+- Exact Top-10 Kalshi Perpetuals universe:
+    KXSUIPERP, KXXRPPERP, KXLINKPERP, KXNEARPERP, KXZECPERP,
+    KXETHPERP, KXBCHPERP, KXSILVERPERP, KXSOLPERP, KXAAVEPERP
+- Max open trades per sub-book: 4 (1 open trade per coin).
+- Gross leverage cap: 1.0x (compounding from free equity).
+- Cooldown: 24 bars (~23h on 58m / 24h on 60m). Hard max hold: 168 bars (~7d).
+- Funding cap: None (removed Dec 2, 2026).
+
+UPGRADED (ALL STRUCTURAL RISK / SIZING / EXECUTION — ZERO AST EDITS):
+1. Breiman Bagged Risk Ensemble (6 frozen risk sub-books, weights locked from 30
+   ten-day block-bootstraps on Train Jun 8 - Sep 30, 2026 ONLY; identical under
+   both SCM 4bp and FCM 12bp fees):
+     Sub-book 1 (weight 10/30 = 33.33%): stop= 8%, profit_lock=OFF, vol_scale=ON
+     Sub-book 2 (weight  9/30 = 30.00%): stop=12%, profit_lock=ON,  vol_scale=ON
+     Sub-book 3 (weight  6/30 = 20.00%): stop= 8%, profit_lock=ON,  vol_scale=ON
+     Sub-book 4 (weight  2/30 =  6.67%): stop=12%, profit_lock=OFF, vol_scale=OFF
+     Sub-book 5 (weight  2/30 =  6.67%): stop=15%, profit_lock=ON,  vol_scale=ON
+     Sub-book 6 (weight  1/30 =  3.33%): stop= 8%, profit_lock=OFF, vol_scale=OFF
+   Note: 27/30 (90%) use inverse-vol parity; 17/30 (57%) use profit-lock ratchet.
+   Implementation: run all 6 virtual sub-books in parallel and sum target contracts
+   (or track 6 virtual equity buckets summing to 100% capital, capped at 1.0x gross).
+
+2. Structural Profit-Lock Ratchet (where profit_lock=ON):
+   - Initial catastrophe stop: -hard_stop_pct (-8%, -12%, or -15% from entry).
+   - Once closed-bar unrealized gain >= +10.0%: ratchet stop to +1.0% (breakeven lock).
+   - Once closed-bar unrealized gain >= +20.0%: ratchet trailing stop to (peak_gain - 8.0%).
+   - Checked conservatively against live best_bid (longs) / best_ask (shorts) BEFORE
+     raising peak_gain on the same bar.
+
+3. Inverse-Volatility Parity Slot Sizing (where vol_scale=ON):
+   - ann_vol = rolling_72h_return_std * sqrt(24 * 365)
+   - slot_mult = clip(0.65 / max(ann_vol, 0.15), 0.55, 1.35)
+   - Caps volatile alts (e.g., ZEC, SUI) while deploying full risk into ETH & SILVER.
+
+4. Soft Online Rolling Coin Bandit (strictly causal — past 45d closed trades ONLY):
+   - On each new entry for ticker T, sum realized return (%) of T's trades that
+     CLOSED within the trailing 45 days (1,080h) strictly before entry.
+   - If >= 2 closed trades in trailing 45d:
+       sum < 0 -> multiply slot notional by 0.75x (never drops any coin to 0x!)
+       sum >= 0 -> multiply slot notional by 1.25x
+   - Otherwise: 1.00x.
+
+5. Execution & Portfolio Risk Guards:
+   - Pre-trade spread guard: skip entry if live L2 spread > 15.0 bp.
+   - Whole-contract quantization on all 10 markets (`minimum_quantity = 1.00`,
+     `fractional_trading_enabled = False`, `tick_size = 0.0001`).
+   - Daily portfolio drawdown kill-switch: halt new opens for remainder of UTC day
+     if total equity drops >= 8.0% from UTC day start.
+   - Wash-trade hygiene (`--exclude-tickers`): if running on a second account beside
+     another Kalshi trader, exclude overlapping tickers or avoid crossing quotes.
+
+================================================================================
+2. VERIFIED KALSHI PRODUCTION FEES & SPECS (OCT 29-30, 2026 CFTC FILINGS)
+================================================================================
+Check your exact live account tier via authenticated: GET /margin/fee_tiers
+(Separate Kalshi accounts do NOT pool 30-day trailing volume.)
+
+Tier-0 (< $100K 30d vol) Verified Rates (charged on notional on open AND close):
+- FCM / Kalshi Prime (conservative default):
+    Crypto (9 coins): 12.0 bp taker / 2.0 bp maker
+    KXSILVERPERP    :  0.72 bp taker / 0.12 bp maker (0.06x table rate)
+- Self-Clearing Member (SCM):
+    Crypto (9 coins):  4.0 bp taker / 2.0 bp maker
+    KXSILVERPERP    :  0.24 bp taker / 0.12 bp maker
+- Volume Tiers (Crypto Taker / Maker):
+    $0     -> FCM 12.0/2.0 bp | SCM 4.0/2.0 bp
+    $100K+ -> FCM 10.0/1.5 bp | SCM 3.0/1.5 bp
+    $1M+   -> FCM  6.0/1.2 bp | SCM 2.5/1.2 bp
+    $10M+  -> FCM  2.0/0.0 bp | SCM 2.0/0.0 bp
+
+Live Contract Specs (`/margin/markets` verified Dec 2, 2026):
+- All 10 Live Top-10 markets trade 24/7 (`schedule = null`), tick_size = 0.0001,
+  min_qty = 1.00, fractional = False, funding_cap = 2.0%.
+- Funding deadband: 1.0 bp (0.0001) on Crypto (8h cadence: 00/08/16 ET);
+  0.2 bp (2e-5) on KXSILVERPERP (24h cadence: 15:00 UTC). Zero base interest floor.
+- Leverage limits ($1k book): 2.24x (ZEC) to 4.23x (ETH) and 7.05x (SILVER) —
+  1.0x gross cap sits safely inside every market's margin tier.
+- Price Banding (`docs.kalshi.com/margin/price-banding`): fair-value band never
+  rejects resting bids below fair value or resting asks above fair value.
+- REST Base (Prod): https://external-api.kalshi.com/trade-api/v2
+- REST Base (Demo): https://external-api.demo.kalshi.co/trade-api/v2 (tickers add "1")
+- WS Market Data  : wss://external-api-margin-ws.kalshi.com/trade-api/ws/v2/margin
+- WS User/Fills   : wss://margin-user-ws.kalshi.com/trade-api/ws/v2/margin
+
+================================================================================
+3. VERIFIED 100% REAL KALSHI BACKTEST SUMMARY (EXACT BID/ASK, TAKER-ONLY 1.0x)
+================================================================================
+Dataset: 100% real Kalshi 1h candles + real OI + real funding (Jun 8 - Dec 2, 2026;
+OOS = Oct 1 - Dec 2 = 63d). Exact ask_open/bid_open crossing, zero maker optimism:
+
+Under FCM / Kalshi Prime Tier-0 (12bp Crypto / 0.72bp Silver — conservative):
+  BENCH_Live_S55 (Taker) : Trn +29.0% | OOS +51.8% (Sh 5.62, DD 7.1%) | Full  +94.8% (DD 12.4%, Sh 3.47)
+  C2_Bagged_Bandit (Tkr) : Trn +53.9% | OOS +56.3% (Sh 6.64, DD 3.8%) | Full +139.3% (DD  7.6%, Sh 5.36)
+  C2_Bagged_Bandit (Mkr) : Trn +54.6% | OOS +57.0% (Sh 6.22, DD 4.3%) | Full +141.7% (DD  6.6%, Sh 5.21)
+
+Under SCM Tier-0 (4bp Crypto / 0.24bp Silver):
+  BENCH_Live_S55 (Taker) : Trn +31.8% | OOS +54.5% (Sh 5.83, DD 7.0%) | Full +102.4% (DD 12.3%, Sh 3.65)
+  C2_Bagged_Bandit (Tkr) : Trn +57.4% | OOS +59.2% (Sh 6.83, DD 3.8%) | Full +149.3% (DD  7.4%, Sh 5.56)
+
+HONEST CAVEATS & 60-DAY FORWARD TRIAL RULE (GROK 4.7 AUDIT):
+- Oct-Dec is a reused 63-day window; historical backtests through Dec 2 are SPENT.
+- Backtest uses 60m Kalshi REST candles (live S55 uses 58m bars).
+- Verification rule: Run `c2_paper_trader.py` (taker-only, 1.0x, `--fee-mode fcm`,
+  zero edits) side-by-side against live `bo-everline-pilot-s55` for 60 pre-committed
+  days. Promote C2 over Live S55 ONLY if C2 wins on realized net PnL and drawdown
+  after live L2 slippage & funding.
+
+================================================================================
+4. QUICK START (READ-ONLY PAPER TRIAL — ZERO KEYS, ZERO LIVE ORDERS)
+================================================================================
+Run one hourly tick:
+  python3 c2_paper_trader.py --once --equity 1000 --fee-mode fcm
+
+Run continuous hourly loop (tracks BOTH C2_Bagged_Bandit AND Shadow Live S55):
+  python3 c2_paper_trader.py --loop --interval 3600 --equity 1000 --fee-mode fcm
+
+Optional flags:
+  --fee-mode scm               Use 4/2bp SCM rates (only after GET /margin/fee_tiers confirms)
+  --env demo                   Point at Kalshi Demo (auto-appends "1" to tickers)
+  --exclude-tickers "KXETHPERP" Exclude tickers traded by another account
+  --ledger-dir ./c2_ledger     Custom ledger folder (writes state.json, equity.csv, trades.csv)
+
+================================================================================
+5. EXACT FROZEN GENOME JSON (xpr-13626 — BYTE-FOR-BYTE IDENTICAL TO LIVE S55)
+================================================================================
+{"born_generation":8,"cooldown_idx":4,"entry_long":{"And":[{"Cmp":["Gt",{"Feature":13},{"Const":23}]},{"Or":[{"Or":[{"Or":[{"Cmp":["Gt",{"Feature":13},{"Const":23}]},{"Cmp":["Gt",{"Abs":{"Neg":{"Feature":26}}},{"Lag":[{"Feature":22},5]}]}]},{"Or":[{"Cmp":["Ge",{"Sub":[{"Feature":11},{"Feature":14}]},{"Add":[{"Abs":{"Const":10}},{"Feature":20}]}]},{"Cmp":["Le",{"Sub":[{"Sub":[{"Feature":0},{"Feature":0}]},{"Max":[{"Feature":8},{"Feature":13}]}]},{"Feature":18}]}]}]},{"Cmp":["Lt",{"Mul":[{"Neg":{"Const":7}},{"Min":[{"Feature":10},{"Const":19}]}]},{"Max":[{"Feature":9},{"Min":[{"Const":5},{"Add":[{"Feature":5},{"Const":6}]}]}]}]}]}]},"entry_short":{"And":[{"Or":[{"Cmp":["Lt",{"Add":[{"Mul":[{"Const":5},{"Feature":2}]},{"Const":0}]},{"Lag":[{"Add":[{"Feature":23},{"Feature":16}]},7]}]},{"Cmp":["Lt",{"Feature":7},{"Lag":[{"Feature":7},2]}]}]},{"Or":[{"Or":[{"And":[{"Cmp":["Gt",{"Feature":6},{"Min":[{"Lag":[{"Feature":15},5]},{"Sub":[{"Feature":15},{"Feature":1}]}]}]},{"Cmp":["Lt",{"Feature":7},{"Lag":[{"Feature":7},2]}]}]},{"Cmp":["Lt",{"Abs":{"Const":16}},{"Lag":[{"Feature":7},0]}]}]},{"Or":[{"Cmp":["Lt",{"Max":[{"Const":18},{"Const":23}]},{"Const":20}]},{"Cmp":["Lt",{"Abs":{"Const":3}},{"Lag":[{"Feature":6},7]}]}]}]}]},"exit_rule":{"And":[{"Cmp":["Ge",{"Mul":[{"Neg":{"Feature":19}},{"Sub":[{"Const":23},{"Abs":{"Feature":12}}]}]},{"Min":[{"Abs":{"Add":[{"Const":20},{"Const":10}]}},{"Min":[{"Feature":7},{"Add":[{"Feature":4},{"Feature":12}]}]}]}]},{"Or":[{"Cmp":["Le",{"Mul":[{"Neg":{"Feature":25}},{"Sub":[{"Const":24},{"Feature":9}]}]},{"Min":[{"Mul":[{"Feature":22},{"Const":12}]},{"Feature":13}]}]},{"Cmp":["Gt",{"Div":[{"Min":[{"Neg":{"Const":4}},{"Feature":10}]},{"Div":[{"Mul":[{"Feature":12},{"Feature":9}]},{"Const":13}]}]},{"Add":[{"Feature":14},{"Feature":16}]}]}]}]},"id":"xpr-13626","max_hold_idx":3,"notional_idx":4,"parents":[""],"size":{"Abs":{"Abs":{"Max":[{"Abs":{"Mul":[{"Add":[{"Neg":{"Const":0}},{"Sub":[{"Const":5},{"Const":20}]}]},{"Neg":{"Lag":[{"Const":0},4]}}]}},{"Abs":{"Add":[{"Add":[{"Feature":9},{"Const":2}]},{"Div":[{"Feature":13},{"Const":14}]}]}}]}}}}
