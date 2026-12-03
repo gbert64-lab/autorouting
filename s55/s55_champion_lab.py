@@ -93,6 +93,7 @@ class ChampConfig:
     min_dispersion: float | None = None  # if set, skip a new fade when the cross-sectional std of prior-24h returns is below this
     round_trip: float | None = None  # if set, skip a fade when the prior-24h high-low range is at least this fraction of price and the close-to-close return is less than half that range
     max_book_resid: float | None = None  # if set, skip a fade whose prior-24h return shares the book's sign and sits within this residual of the other names
+    close_loc: float | None = None  # if set, skip a short when the last hour closed in the top fraction of its range, and a long when it closed in the bottom fraction
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -203,6 +204,7 @@ def run_champ_slots(
         with np.errstate(all="ignore"):
             trip_rng = (hi_r - lo_r) / C
     n_book_skip = 0
+    n_clv_skip = 0
     book_mean = None
     book_n = None
     if cfg.max_book_resid is not None:
@@ -577,6 +579,15 @@ def run_champ_slots(
                         ):
                             l_on = s_on = False
                             n_book_skip += 1
+                    if l_on != s_on and cfg.close_loc is not None:
+                        hi_b = float(H[i, j])
+                        lo_b = float(L[i, j])
+                        cl_b = float(C[i, j])
+                        if np.isfinite(hi_b) and np.isfinite(lo_b) and np.isfinite(cl_b) and hi_b > lo_b:
+                            loc = (cl_b - lo_b) / (hi_b - lo_b)
+                            if (s_on and loc > 1.0 - cfg.close_loc) or (l_on and loc < cfg.close_loc):
+                                l_on = s_on = False
+                                n_clv_skip += 1
                     if l_on != s_on and cfg.min_dispersion is not None:
                         spread = float(disp24[i])
                         if np.isfinite(spread) and int(disp_n[i]) >= 4 and spread < cfg.min_dispersion:
@@ -668,6 +679,7 @@ def run_champ_slots(
         "jump_skips": n_jump_skip, "semi_skips": n_semi_skip, "vol_skips": n_vol_skip,
         "extreme_skips": n_extreme_skip, "ac_skips": n_ac_skip, "back_skips": n_back_skip,
         "disp_skips": n_disp_skip, "trip_skips": n_trip_skip, "book_skips": n_book_skip,
+        "clv_skips": n_clv_skip,
     }
 
 
