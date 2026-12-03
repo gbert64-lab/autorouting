@@ -94,6 +94,7 @@ class ChampConfig:
     round_trip: float | None = None  # if set, skip a fade when the prior-24h high-low range is at least this fraction of price and the close-to-close return is less than half that range
     max_book_resid: float | None = None  # if set, skip a fade whose prior-24h return shares the book's sign and sits within this residual of the other names
     close_loc: float | None = None  # if set, skip a short when the last hour closed in the top fraction of its range, and a long when it closed in the bottom fraction
+    streak_bars: int | None = None  # if set, skip a fade when this many most recent hourly returns all have the sign being faded
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -205,6 +206,12 @@ def run_champ_slots(
             trip_rng = (hi_r - lo_r) / C
     n_book_skip = 0
     n_clv_skip = 0
+    n_streak_skip = 0
+    streak_r = None
+    if cfg.streak_bars is not None:
+        streak_r = np.full_like(C, np.nan)
+        with np.errstate(all="ignore"):
+            streak_r[1:] = C[1:] / C[:-1] - 1.0
     book_mean = None
     book_n = None
     if cfg.max_book_resid is not None:
@@ -588,6 +595,19 @@ def run_champ_slots(
                             if (s_on and loc > 1.0 - cfg.close_loc) or (l_on and loc < cfg.close_loc):
                                 l_on = s_on = False
                                 n_clv_skip += 1
+                    if l_on != s_on and cfg.streak_bars is not None:
+                        run = True
+                        for k in range(cfg.streak_bars):
+                            if i - k < 0:
+                                run = False
+                                break
+                            rk = float(streak_r[i - k, j])
+                            if (not np.isfinite(rk)) or (s_on and rk <= 0.0) or (l_on and rk >= 0.0):
+                                run = False
+                                break
+                        if run:
+                            l_on = s_on = False
+                            n_streak_skip += 1
                     if l_on != s_on and cfg.min_dispersion is not None:
                         spread = float(disp24[i])
                         if np.isfinite(spread) and int(disp_n[i]) >= 4 and spread < cfg.min_dispersion:
@@ -679,7 +699,7 @@ def run_champ_slots(
         "jump_skips": n_jump_skip, "semi_skips": n_semi_skip, "vol_skips": n_vol_skip,
         "extreme_skips": n_extreme_skip, "ac_skips": n_ac_skip, "back_skips": n_back_skip,
         "disp_skips": n_disp_skip, "trip_skips": n_trip_skip, "book_skips": n_book_skip,
-        "clv_skips": n_clv_skip,
+        "clv_skips": n_clv_skip, "streak_skips": n_streak_skip,
     }
 
 
