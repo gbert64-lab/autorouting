@@ -1,5 +1,5 @@
 {
-  "count": 65,
+  "count": 66,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -392,6 +392,12 @@
       "round": 72,
       "rule": "down_beta",
       "result": "No nominee. Skipping a fade when downside beta is above 1 on an up day, or below 1 on a down day, missed the fit window on live S55 (+25.41 to +19.08). Both C2 blends cleared the fit window and missed September. C2 taker September +10.38 to +8.45. C2 maker September +7.93 to +4.83. The later window is not a result. Binance was not consulted. down_beta stays unset."
+    },
+    {
+      "n": 66,
+      "round": 73,
+      "rule": "vol_hhi",
+      "result": "No nominee. Skipping a fade when the Herfindahl of the prior 24 hourly dollar volumes is above 0.15 missed the fit window on every book. Live S55 fit +25.41 to +0.51. C2 taker fit +39.32 to +12.73 and September +10.38 to +7.90. C2 maker fit +42.51 to +17.99 and September +7.93 to +4.98. September's rise on live S55 is not a result. The later window is not a result. Binance was not consulted. vol_hhi stays unset."
     }
   ]
 }
