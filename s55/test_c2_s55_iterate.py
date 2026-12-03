@@ -29,6 +29,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.extend_winner_bars is None
     assert cfg.adverse_funding_bp is None
     assert cfg.oi_build_min is None
+    assert cfg.spread_shock is None
 
 
 def test_rounds_keep_frozen_books():
@@ -98,3 +99,10 @@ def test_rounds_keep_frozen_books():
         assert verdict["meaningful_oos_change"] is False, (book, verdict)
         assert r15["results"][book]["oi_5pct"]["fit"]["ret"] < r15["results"][book]["base"]["fit"]["ret"]
     assert r15["activity"]["oi_5pct"]["S55_trades"] < r15["activity"]["base"]["S55_trades"]
+    r16 = json.loads((ROOT / "c2_s55_iterate16.json").read_text())
+    for book, verdict in r16["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+    assert abs(r16["results"]["S55"]["shock_2x"]["fit"]["ret"] - r16["results"]["S55"]["base"]["fit"]["ret"]) < 1e-6
+    assert r16["results"]["C2_maker"]["shock_2x"]["val"]["ret"] < r16["results"]["C2_maker"]["base"]["val"]["ret"]
+    assert r16["activity"]["shock_2x"]["S55_skips"] > 0

@@ -1,5 +1,5 @@
 {
-  "count": 8,
+  "count": 9,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -50,6 +50,12 @@
       "round": 15,
       "rule": "oi_build_min 0.05",
       "result": "No nominee. Skipping a fade into a 5% open-interest build cut live S55 from 107 trades to 99 and missed the fit-return gate on all three books. September looked better on live S55 and is not a result. oi_build_min stays unset."
+    },
+    {
+      "n": 9,
+      "round": 16,
+      "rule": "spread_shock 2",
+      "result": "No nominee. A fill wider than twice the coin's own prior-day median spread does not change live S55 or the C2 taker blend until after September. It makes the C2 maker September worse, +5.5% versus +7.9%. The later window looks better and is not a result. spread_shock stays unset."
     }
   ]
 }

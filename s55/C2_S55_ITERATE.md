@@ -1,6 +1,6 @@
-# C2 and live S55: fifteen locked rounds
+# C2 and live S55: sixteen locked rounds
 
-Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September. Round 9 skips names under $1M of trailing volume and loses September. Round 10 cuts a loser at 72 hours and misses the fit window on every book. Round 11 keeps only a cross-sectional fade and misses both the fit window and September. Round 12 skips new shorts after a broad up day and clears the gate for live S55 at one threshold. The neighbors do not, so the switch stays off. Round 13 gives a winner one extra day at the hold cap and misses the fit window on every book. Round 14 skips a new trade that would pay more than 1 bp of trailing funding. Live S55's fit rises and September misses. Both C2 blends miss the fit window. Round 15 skips a fade into a 5% open-interest build and misses the fit window on every book.
+Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September. Round 9 skips names under $1M of trailing volume and loses September. Round 10 cuts a loser at 72 hours and misses the fit window on every book. Round 11 keeps only a cross-sectional fade and misses both the fit window and September. Round 12 skips new shorts after a broad up day and clears the gate for live S55 at one threshold. The neighbors do not, so the switch stays off. Round 13 gives a winner one extra day at the hold cap and misses the fit window on every book. Round 14 skips a new trade that would pay more than 1 bp of trailing funding. Live S55's fit rises and September misses. Both C2 blends miss the fit window. Round 15 skips a fade into a 5% open-interest build and misses the fit window on every book. Round 16 skips a fill when the open spread has doubled versus the coin's own prior day. It does not bind on live S55 or the C2 taker blend until after September, and it makes the C2 maker September worse.
 
 Fees are the FCM Tier-0 override: 12.0 / 2.0 bp crypto and equities, 0.72 / 0.12 bp metals and indices. Engine is `run_champ_slots`. C2 is the frozen six-config blend (weights 10, 9, 6, 2, 2, 1 over 30), taker and maker separately. Live S55 is the 15% stop, taker, no profit-lock, no vol-scale, no bandit book. Genome `xpr-13626` was not edited.
 
@@ -257,3 +257,22 @@ Every book misses the fit-return gate. Live S55 fit falls from +25.4% to +10.3%.
 | C2 maker, no fade into a build | +15.1% / 2.35 / 8.0% | +4.9% / 2.07 / 4.7% | +50.5% / 5.62 / 5.4% |
 
 `oi_build_min` stays unset. The train checksum is still $12,891.28.
+
+## Round 16 — skip a fill when the open spread has doubled
+
+Glosten and Milgrom (Journal of Financial Economics, 1985) show that the spread widens when the quote faces informed flow. The frozen book already refuses an open wider than 15 bp. This rule is relative to the coin. A fill is skipped when this bar's open spread is more than twice the median open spread of the prior 24 hours. The median excludes the current bar. The 15 bp cap still applies.
+
+It barely fires before October. Live S55 refuses 5 opens and goes from 107 trades to 106. The C2 taker blend refuses 28 opens and goes from 694 trades to 689. On both of those books the fit window and September match the frozen book to the reported precision. The difference shows up after October 1, which cannot choose the rule. The C2 maker blend refuses 22 opens. Its fit window matches. September falls from +7.9% to +5.5%, and Sharpe falls from 3.44 to 2.39. A skipped maker open changes the later path, so the maker trade count rises from 685 to 695 even though opens were refused.
+
+No nominee. The later window looks better on every book and is not a result.
+
+| Book | Fit | September | Oct 1–Dec 2 |
+|---|---|---|---|
+| S55 frozen | +25.4% / 2.64 / 12.4% | +2.3% / 0.90 / 5.8% | +51.8% / 5.67 / 7.1% |
+| S55, 2× spread | +25.4% / 2.64 / 12.4% | +2.3% / 0.90 / 5.8% | +60.1% / 6.13 / 7.1% |
+| C2 taker frozen | +39.3% / 4.61 / 7.6% | +10.4% / 4.61 / 3.8% | +56.3% / 6.70 / 3.8% |
+| C2 taker, 2× spread | +39.3% / 4.61 / 7.6% | +10.4% / 4.61 / 3.8% | +62.9% / 7.12 / 3.8% |
+| C2 maker frozen | +42.5% / 4.95 / 6.7% | +7.9% / 3.44 / 4.0% | +59.5% / 6.43 / 4.5% |
+| C2 maker, 2× spread | +42.5% / 4.95 / 6.7% | +5.5% / 2.39 / 4.0% | +62.6% / 6.59 / 4.5% |
+
+`spread_shock` stays unset. The train checksum is still $12,891.28.

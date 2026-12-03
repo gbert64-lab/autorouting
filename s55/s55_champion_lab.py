@@ -77,6 +77,7 @@ class ChampConfig:
     extend_winner_bars: int | None = None  # if set, a position whose peak has reached be_trigger gets this many extra bars once, at the hold cap
     adverse_funding_bp: float | None = None  # if set, skip a new entry whose side would pay more than this many bp of trailing 24h funding (lagged one bar)
     oi_build_min: float | None = None  # if set, skip a fade whose prior 24h return goes against it while open interest rose by at least this fraction
+    spread_shock: float | None = None  # if set, skip a fill when this open's spread exceeds this multiple of the prior 24h median spread
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -154,6 +155,10 @@ def run_champ_slots(
     n_extended = 0
     n_funding_skip = 0
     n_oi_skip = 0
+    n_spread_skip = 0
+    sp_med = None
+    if cfg.spread_shock is not None:
+        sp_med = pd.DataFrame(SP_O).rolling(24, min_periods=12).median().shift(1).values
     utc_day = None
     day_eq0 = float(cfg.start_eq)
     day_halted = False
@@ -243,6 +248,9 @@ def run_champ_slots(
                         continue
                     sp_bp = float(SP_O[i, j]) if np.isfinite(SP_O[i, j]) else 999.0
                     if sp_bp > cfg.max_entry_spread_bp:
+                        continue
+                    if cfg.spread_shock is not None and np.isfinite(sp_med[i, j]) and sp_med[i, j] > 0 and sp_bp > cfg.spread_shock * float(sp_med[i, j]):
+                        n_spread_skip += 1
                         continue
                     cands.append((sc, j, sd, retries))
                 cands.sort(key=lambda x: (-x[0], (x[1] + i) % n_c))
@@ -475,7 +483,8 @@ def run_champ_slots(
     reasons = tr_df["reason"].value_counts().to_dict() if len(tr_df) else {}
     return tr_df, eq, {
         "trades": len(tr_df), "maker_fills": maker_fills, "taker_fills": taker_fills,
-        "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip, "oi_skips": n_oi_skip,
+        "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip,
+        "oi_skips": n_oi_skip, "spread_skips": n_spread_skip,
     }
 
 
