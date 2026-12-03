@@ -43,6 +43,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.min_dispersion is None
     assert cfg.skip_monday is False
     assert cfg.round_trip is None
+    assert cfg.oi_drop_min is None
 
 
 def test_rounds_keep_frozen_books():
@@ -216,3 +217,10 @@ def test_rounds_keep_frozen_books():
         assert r29["results"][book]["round_trip"]["fit"]["ret"] < r29["results"][book]["base"]["fit"]["ret"]
         assert r29["results"][book]["round_trip"]["val"]["ret"] < r29["results"][book]["base"]["val"]["ret"]
     assert r29["activity"]["round_trip"]["S55_trades"] < r29["activity"]["base"]["S55_trades"]
+    r30 = json.loads((ROOT / "c2_s55_iterate30.json").read_text())
+    for book, verdict in r30["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+        assert r30["results"][book]["oi_drop"]["fit"]["ret"] > r30["results"][book]["base"]["fit"]["ret"]
+        assert r30["results"][book]["oi_drop"]["val"]["ret"] < r30["results"][book]["base"]["val"]["ret"]
+    assert r30["activity"]["oi_drop"]["S55_trades"] < r30["activity"]["base"]["S55_trades"]
