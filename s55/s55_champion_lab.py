@@ -79,6 +79,7 @@ class ChampConfig:
     oi_build_min: float | None = None  # if set, skip a fade whose prior 24h return goes against it while open interest rose by at least this fraction
     spread_shock: float | None = None  # if set, skip a fill when this open's spread exceeds this multiple of the prior 24h median spread
     skip_utc_hours: tuple[int, ...] = ()  # if set, skip a fill whose UTC hour is in this set. Empty reproduces the frozen books.
+    skip_weekend: bool = False  # if set, skip a fill on Saturday or Sunday UTC. Positions already open still exit.
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -158,6 +159,7 @@ def run_champ_slots(
     n_oi_skip = 0
     n_spread_skip = 0
     n_hour_skip = 0
+    n_weekend_skip = 0
     sp_med = None
     if cfg.spread_shock is not None:
         sp_med = pd.DataFrame(SP_O).rolling(24, min_periods=12).median().shift(1).values
@@ -256,6 +258,9 @@ def run_champ_slots(
                         continue
                     if cfg.skip_utc_hours and int(dt[i].hour) in cfg.skip_utc_hours:
                         n_hour_skip += 1
+                        continue
+                    if cfg.skip_weekend and int(dt[i].dayofweek) >= 5:
+                        n_weekend_skip += 1
                         continue
                     cands.append((sc, j, sd, retries))
                 cands.sort(key=lambda x: (-x[0], (x[1] + i) % n_c))
@@ -490,6 +495,7 @@ def run_champ_slots(
         "trades": len(tr_df), "maker_fills": maker_fills, "taker_fills": taker_fills,
         "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip,
         "oi_skips": n_oi_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
+        "weekend_skips": n_weekend_skip,
     }
 
 
