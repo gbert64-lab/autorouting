@@ -40,10 +40,17 @@ Already live-smoke-tested against Kalshi production (read-only, zero keys, 19/19
 # Single hourly tick (cron / systemd):
 python3 s55/kalshi_paper_trader.py --once --equity 1000 --exclude-tickers ""
 
-# Continuous hourly loop:
-python3 s55/kalshi_paper_trader.py --loop --interval 3600 --equity 1000 --exclude-tickers ""
+# Continuous hourly loop (or via turnkey script):
+./s55/run_paper_s7.sh 1000 "" prod
+
+# Grade 30-day graduation gates anytime:
+python3 s55/kalshi_paper_report.py --ledger-dir s55/paper_ledger
 ```
-State & logs persist to `s55/paper_ledger/` (`state.json`, `trades.csv`, `equity.csv`, `ticks.jsonl`).
+State & logs persist to `s55/paper_ledger/` (`state.json`, `trades.csv`, `fills.csv`, `equity.csv`, `ticks.jsonl`).
+- **Maker-first on all 3 sleeves:** Every entry/rebalance posts a simulated passive limit at live `best_bid`/`best_ask` and verifies fill on the next tick against real `/margin/trades` (`is_block_trade == False` and strictly crossed volume `≥ 3×` order notional), logging exact 1h post-fill markout and falling back to live L2 VWAP taker only if unfilled after 1h.
+- **Kalshi Price Banding & Demo API verified (`2026-12-02`):**
+  - Official docs (`docs.kalshi.com/margin/price-banding`) confirm fair-value bands **never reject resting bids below fair value or resting asks above fair value**, resting orders are **not** canceled when bands move (except US equity overnight `±20%` settlement band), and exchange liquidations bypass the book band to cross thin books (directly explaining `KXSILVERPERP` on-book sweeps).
+  - Kalshi Demo (`external-api.demo.kalshi.co/trade-api/v2/margin/markets`) is live (`171` active demo perps) and appends `"1"` to tickers (`KXBTCPERP1`, `KXSILVERPERP1`); pass `--env demo` to switch automatically.
 
 ---
 
