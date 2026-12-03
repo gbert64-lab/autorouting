@@ -1,5 +1,5 @@
 {
-  "count": 38,
+  "count": 39,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -230,6 +230,12 @@
       "round": 45,
       "rule": "carry_slope_bp 1",
       "result": "No nominee. Skipping a fade when the last day's funding was more than 1 bp away from that coin's own prior-six-day pace raised live S55 fit from +25.4% to +30.6%. September fell from +2.3% to +1.6%. Both C2 books missed the fit window. carry_slope_bp stays unset."
+    },
+    {
+      "n": 39,
+      "round": 46,
+      "rule": "coskew_max 1",
+      "result": "No nominee. Skipping a long when 72-hour coskewness with the other names exceeds +1, and a short when it is below -1, cut live S55 fit from +25.4% to +11.2%. September rose from +2.3% to +3.5% and is not a result. Both C2 books missed the fit window and finished September worse. coskew_max stays unset."
     }
   ]
 }
