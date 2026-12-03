@@ -1,5 +1,5 @@
 {
-  "count": 55,
+  "count": 56,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -332,6 +332,12 @@
       "round": 62,
       "rule": "vol_level",
       "result": "No nominee. Skipping a fade when 72-hour volatility is more than twice the coin's own prior week cleared the fit window and September on every book. October-December misses on live S55 and the C2 taker blend. The 1.5x and 3x neighbors do not clear. Binance through 2026-06-07 does not support the skip. vol_level stays unset."
+    },
+    {
+      "n": 56,
+      "round": 63,
+      "rule": "vol_common",
+      "result": "No nominee. Skipping a fade when hourly volume correlation with the rest of the book exceeds 0.7 raised the fit window on every book and made September worse on every book. The later window is not a result. Binance was not consulted. vol_common stays unset."
     }
   ]
 }
