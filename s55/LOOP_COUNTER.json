@@ -1,5 +1,5 @@
 {
-  "count": 30,
+  "count": 31,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -182,6 +182,12 @@
       "round": 37,
       "rule": "agree_bars 72",
       "result": "No nominee. Skipping a fade whose prior day has the same sign as the prior three days cut live S55 fit from +25.4% to +6.9% and sent September from +2.3% to -3.1%. Both C2 books missed the fit window and finished September negative. agree_bars stays unset."
+    },
+    {
+      "n": 31,
+      "round": 38,
+      "rule": "skew_max 1",
+      "result": "No nominee. Skipping a long when 24-hour realized skewness exceeds +1, and a short when it is below -1, cut live S55 fit from +25.4% to +7.2%. September on live S55 rose from +2.3% to +3.5% and is not a result. Both C2 books missed the fit window, and their September gains were under one percentage point. skew_max stays unset."
     }
   ]
 }
