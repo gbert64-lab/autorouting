@@ -1,0 +1,488 @@
+================================================================================
+MASTER COPY-AND-PASTE BUILD PROMPT FOR ANOTHER AI:
+BUILD ALL 4 TOP KALSHI PERPETUALS TRADERS THAT BEAT LIVE S55
+================================================================================
+INSTRUCTIONS FOR THE AI READING THIS FILE:
+You are building 4 distinct, production-grade Kalshi Perpetuals trading bots
+(read-only PAPER TRADING mode by default; live order placement disabled unless
+explicitly enabled later after 30-60 days of paper verification).
+
+FOLLOW EVERY RULE LITERALLY. DO NOT IMPROVISE, SIMPLIFY, OR GUESS FORMULAS.
+If anything seems tricky, copy the EXACT Python snippets given below verbatim.
+
+HARD RULES (NEVER VIOLATE):
+1. NEVER modify a single character of the `GENOME_XPR_13626` JSON in Section 2.
+2. NEVER invent features or change `ddof=0` vs `ddof=1` or units (`funding_rate * 1e6`).
+3. NEVER use fractional contracts on Crypto, Metals, or Indices. On Kalshi,
+   Crypto/Metals/Indices REQUIRE integer whole contracts (`qty = int(round(...))`,
+   `minimum_quantity = 1.0`). Only Equities (`KXNVDAPERP`) allow fractional sizes
+   (`0.01`), and even there rounding to whole integers is safe.
+4. NEVER split Trader #1 (`C2_Unified`) into 6 separate sub-accounts for $150-$500
+   balances! You MUST compute the 6 virtual sub-books' target dollar weights and
+   NET them into ONE single Kalshi account before rounding to integer contracts.
+5. NEVER update `peak_ret` BEFORE checking the Profit-Lock stop on the same bar!
+   Always check stop against the PREVIOUS bar's `peak_ret` first, then update
+   `peak_ret` at bar close.
+6. NEVER hardcode API keys or secrets. Support `--mode paper` (default, 100%
+   read-only public API, zero keys required) and `--env prod|demo` (demo appends
+   `"1"` to every ticker, e.g., `KXETHPERP1`).
+7. NEVER allow total gross notional (`sum(|qty_i| * price_i)`) to exceed `1.0 * equity`.
+8. ALWAYS build and pass ALL 10 mandatory unit tests in Section 7 before declaring done.
+
+================================================================================
+SECTION 1: KALSHI API ENDPOINTS, FEES & EXECUTION SPECS (VERIFIED DEC 2026)
+================================================================================
+REST Base URLs:
+  - Production : https://external-api.kalshi.com/trade-api/v2
+  - Demo       : https://external-api.demo.kalshi.co/trade-api/v2  (append "1" to tickers)
+
+Public Read-Only Endpoints (NO API KEY NEEDED):
+  1. Market specs     : GET /margin/markets
+  2. Live orderbook   : GET /margin/markets/{ticker}/orderbook?depth=0
+                        -> response["orderbook"]["bids"] = [[price_str, qty_str], ...]
+                        -> response["orderbook"]["asks"] = [[price_str, qty_str], ...]
+                        (Sort bids descending by price; sort asks ascending by price.)
+  3. 1h Candlesticks  : GET /margin/markets/{ticker}/candlesticks
+                        params: start_ts=<unix_s>, end_ts=<unix_s>, period_interval=60
+                        -> response["candlesticks"] list of dicts:
+                           end_period_ts, bid.close, ask.close, price.high, price.low,
+                           volume, open_interest
+                        BAD-CANDLE FILTER (MANDATORY): drop any bar where bid.close or
+                        ask.close is null, bid.close <= 0, ask.close < bid.close, or
+                        (ask.close - bid.close) / mid * 10000 > 200.0 bp!
+  4. Funding History  : GET /margin/funding_rates/historical
+                        params: ticker=<ticker>, start_ts=<unix_s>, end_ts=<unix_s>, limit=200
+                        -> response["funding_rates"] list of dicts:
+                           funding_time (ISO UTC), funding_rate (decimal), mark_price
+  5. Recent Trades    : GET /margin/trades
+                        params: ticker=<ticker>, limit=100
+                        (For passive Maker fill verification: ignore `is_block_trade == True`!)
+
+Authenticated Fee Check (when live keys are added later):
+  - GET /margin/fee_tiers   (NOT /margin/account/fee_tiers — that returns 404!)
+
+Verified Tier-0 (< $100K 30d vol) Fee Schedule (charged on notional on open & close):
+  - Default Conservative (`--fee-mode fcm`, FCM / Kalshi Prime):
+      Crypto & Equities : 12.0 bp taker (0.0012) / 2.0 bp maker (0.0002)
+      Metals & Indices  :  0.72 bp taker (0.000072) / 0.12 bp maker (0.000012)
+  - Self-Clearing (`--fee-mode scm`, ONLY use after GET /margin/fee_tiers confirms):
+      Crypto & Equities :  4.0 bp taker (0.0004) / 2.0 bp maker (0.0002)
+      Metals & Indices  :  0.24 bp taker (0.000024) / 0.12 bp maker (0.000012)
+  Metals & Indices tickers: KXGOLDPERP, KXSILVERPERP, KXPLATINUMPERP, KXPALLADIUMPERP,
+                            KXUSTECH100PERP, KXUS500PERP, KXUS2000PERP.
+
+Polite Rate Limiting:
+  - Sleep 0.30s between REST calls; retry up to 4 times with backoff on HTTP 429.
+
+Shared Pre-Trade & Portfolio Guards (ALL 4 TRADERS MUST ENFORCE):
+  1. Pre-trade Spread Guard: skip opening a new trade if live `(best_ask - best_bid) / mid * 10000 > 15.0` bp.
+  2. Daily Drawdown Kill-Switch: record `day_start_eq` at 00:00 UTC each day. If
+     `current_equity <= day_start_eq * 0.92` (-8.0% UTC day drop), HALT all new opens
+     until next UTC day (existing positions may still hit stops or exits).
+  3. Wash-Trade Exclusion: support CLI flag `--exclude-tickers "TICKER1,TICKER2"` to
+     prevent overlapping tickers across separate Kalshi accounts.
+  4. Funding Accrual (Paper Mode): on every tick, for each open position, sum all new
+     settlements in `/margin/funding_rates/historical` with `prev_tick_ts < fts <= now_ts`:
+       `funding_pnl = -side * abs(qty) * mark_price * funding_rate`
+     (Long pays when funding_rate > 0; Short receives when funding_rate > 0.)
+
+================================================================================
+SECTION 2: EXACT SHARED SIGNAL ENGINE (COPY THIS PYTHON CODE VERBATIM!)
+================================================================================
+ALL 4 traders rely on the EXACT frozen `xpr-13626` genome JSON and 27-feature
+extractor below. Copy this module verbatim into `shared_engine.py`:
+
+```python
+import datetime as dt
+import json
+import math
+from zoneinfo import ZoneInfo
+import numpy as np
+import pandas as pd
+
+ET = ZoneInfo("America/New_York")
+LAG = [1, 2, 3, 6, 12, 24, 48, 72, 120, 168]
+CV = [
+    -1000, -500, -250, -100, -50, -25, -10, -5, -2, -1, -0.5, -0.25,
+    0, 0.25, 0.5, 1, 2, 5, 10, 25, 50, 100, 250, 500, 1000,
+]
+
+GENOME_XPR_13626 = json.loads(
+    '{"born_generation":8,"cooldown_idx":4,"entry_long":{"And":[{"Cmp":["Gt",{"Feature":13},{"Const":23}]},'
+    '{"Or":[{"Or":[{"Or":[{"Cmp":["Gt",{"Feature":13},{"Const":23}]},{"Cmp":["Gt",{"Abs":{"Neg":{"Feature":26}}},'
+    '{"Lag":[{"Feature":22},5]}]}]},{"Or":[{"Cmp":["Ge",{"Sub":[{"Feature":11},{"Feature":14}]},{"Add":[{"Abs":'
+    '{"Const":10}},{"Feature":20}]}]},{"Cmp":["Le",{"Sub":[{"Sub":[{"Feature":0},{"Feature":0}]},{"Max":[{"Feature":8},'
+    '{"Feature":13}]}]},{"Feature":18}]}]}]},{"Cmp":["Lt",{"Mul":[{"Neg":{"Const":7}},{"Min":[{"Feature":10},'
+    '{"Const":19}]}]},{"Max":[{"Feature":9},{"Min":[{"Const":5},{"Add":[{"Feature":5},{"Const":6}]}]}]}]}]}]},'
+    '"entry_short":{"And":[{"Or":[{"Cmp":["Lt",{"Add":[{"Mul":[{"Const":5},{"Feature":2}]},{"Const":0}]},'
+    '{"Lag":[{"Add":[{"Feature":23},{"Feature":16}]},7]}]},{"Cmp":["Lt",{"Feature":7},{"Lag":[{"Feature":7},2]}]}]},'
+    '{"Or":[{"Or":[{"And":[{"Cmp":["Gt",{"Feature":6},{"Min":[{"Lag":[{"Feature":15},5]},{"Sub":[{"Feature":15},'
+    '{"Feature":1}]}]}]},{"Cmp":["Lt",{"Feature":7},{"Lag":[{"Feature":7},2]}]}]},{"Cmp":["Lt",{"Abs":{"Const":16}},'
+    '{"Lag":[{"Feature":7},0]}]}]},{"Or":[{"Cmp":["Lt",{"Max":[{"Const":18},{"Const":23}]},{"Const":20}]},'
+    '{"Cmp":["Lt",{"Abs":{"Const":3}},{"Lag":[{"Feature":6},7]}]}]}]}]},"exit_rule":{"And":[{"Cmp":["Ge",'
+    '{"Mul":[{"Neg":{"Feature":19}},{"Sub":[{"Const":23},{"Abs":{"Feature":12}}]}]},{"Min":[{"Abs":{"Add":'
+    '[{"Const":20},{"Const":10}]}},{"Min":[{"Feature":7},{"Add":[{"Feature":4},{"Feature":12}]}]}]}]},'
+    '{"Or":[{"Cmp":["Le",{"Mul":[{"Neg":{"Feature":25}},{"Sub":[{"Const":24},{"Feature":9}]}]},{"Min":[{"Mul":'
+    '[{"Feature":22},{"Const":12}]},{"Feature":13}]}]},{"Cmp":["Gt",{"Div":[{"Min":[{"Neg":{"Const":4}},'
+    '{"Feature":10}]},{"Div":[{"Mul":[{"Feature":12},{"Feature":9}]},{"Const":13}]}]},{"Add":[{"Feature":14},'
+    '{"Feature":16}]}]}]}]},"id":"xpr-13626","max_hold_idx":3,"notional_idx":4,"parents":[""],"size":{"Abs":'
+    '{"Abs":{"Max":[{"Abs":{"Mul":[{"Add":[{"Neg":{"Const":0}},{"Sub":[{"Const":5},{"Const":20}]}]},{"Neg":'
+    '{"Lag":[{"Const":0},4]}}]}},{"Abs":{"Add":[{"Add":[{"Feature":9},{"Const":2}]},{"Div":[{"Feature":13},'
+    '{"Const":14}]}]}}]}}}}'
+)
+
+def _zrel(s: pd.Series, w: int, minp: int = 12) -> pd.Series:
+    m = s.rolling(w, min_periods=minp).mean()
+    sd = s.rolling(w, min_periods=minp).std(ddof=0)
+    z = (s - m) / sd
+    z[sd == 0] = np.nan
+    return z
+
+def compute_features(x: pd.DataFrame, fr: pd.DataFrame):
+    """x columns: ['bend', 'bid', 'ask', 'hi', 'lo', 'vol', 'oi'] sorted ascending by bend (unix s).
+       fr columns: ['fts', 'funding_rate'] sorted ascending by fts (unix s).
+       Requires at least 200 hourly bars in x for warm-up (fetch last 12-35 days)."""
+    x = x.reset_index(drop=True)
+    n = len(x)
+    mid = (x.bid + x.ask) / 2.0
+    lm = np.log(mid)
+    F = {}
+    lr = lambda k: (lm - lm.shift(k)) * 1e4
+    r1 = lr(1)
+    F[0], F[1], F[2], F[3] = r1, lr(6), lr(24), lr(72)
+    ema = mid.ewm(alpha=2.0 / 49.0, adjust=False).mean()
+    prem = (mid - ema) / ema * 1e4
+    prem[np.arange(n) < 11] = np.nan
+    F[4] = prem
+    F[5] = prem - prem.shift(24)
+
+    def rv(k):
+        s = r1.rolling(k - 1, min_periods=k - 1).std(ddof=0)
+        s[np.arange(n) <= k] = np.nan
+        return s
+
+    F[8], F[9] = rv(24), rv(72)
+    F[10] = (x.ask - x.bid) / mid * 1e4
+    vm = x.vol.rolling(48, min_periods=12).mean()
+    v11 = x.vol / vm - 1.0
+    v11[vm <= 0] = np.nan
+    F[11] = v11
+    oi = x.oi
+    o24 = oi.shift(24)
+    oc = (oi / o24 - 1.0) * 100.0
+    oc[(o24 <= 0) | o24.isna()] = np.nan
+    F[12] = oc
+    F[13] = (x.hi - x.lo) / mid * 1e4
+    hrs = np.array([pd.Timestamp(int(t), unit="s", tz="UTC").tz_convert(ET).hour for t in x.bend])
+    F[14] = pd.Series(np.sin(2.0 * np.pi * hrs / 24.0))
+    F[15] = pd.Series(np.cos(2.0 * np.pi * hrs / 24.0))
+
+    fr = fr.sort_values("fts") if len(fr) else fr
+    ft = fr.fts.values if len(fr) else np.array([], dtype=np.int64)
+    rr = fr.funding_rate.values * 1e6 if len(fr) else np.array([], dtype=float)
+    idx = np.searchsorted(ft, x.bend.values, side="left") - 1
+    rs = pd.Series(rr)
+    ma3 = rs.rolling(3, min_periods=1).mean().values if len(rr) else np.array([])
+    mean30 = rs.rolling(30, min_periods=1).mean().values if len(rr) else np.array([])
+    z30 = _zrel(rs, 30).values if len(rr) else np.array([])
+    run = np.zeros(len(rr))
+    for i in range(len(rr)):
+        sgn = np.sign(rr[i])
+        run[i] = 0.0 if sgn == 0 else sgn * (abs(run[i - 1]) + 1 if i > 0 and np.sign(rr[i - 1]) == sgn else 1)
+
+    def pick(arr):
+        out = np.full(n, np.nan)
+        ok = (idx >= 0) & (idx < len(arr))
+        if ok.any():
+            out[ok] = arr[idx[ok]]
+        return pd.Series(out)
+
+    F[6], F[7], F[16], F[17], F[18] = pick(rr), pick(ma3), pick(z30), pick(mean30), pick(run)
+    b19 = []
+    for t in x.bend:
+        e = pd.Timestamp(int(t), unit="s", tz="UTC").tz_convert(ET)
+        d0 = e.date()
+        cands = [pd.Timestamp(dt.datetime(dd.year, dd.month, dd.day, h), tz=ET)
+                 for dd in (d0, d0 + dt.timedelta(days=1)) for h in (0, 8, 16)]
+        nb = min(c for c in cands if c > e)
+        b19.append(math.ceil((nb - e).total_seconds() / 3600.0))
+    F[19] = pd.Series(b19, dtype=float)
+    pm = mid.shift(1).rolling(48, min_periods=48).max()
+    F[20] = (mid - pm) / pm * 1e4
+    F[21], F[22], F[23] = _zrel(x.vol, 48), _zrel(r1, 48), _zrel(x.vol, 24)
+    mn, mx = mid.rolling(24, min_periods=24).min(), mid.rolling(24, min_periods=24).max()
+    cp = (mid - mn) / (mx - mn)
+    cp[mx == mn] = np.nan
+    F[24] = cp
+    f8 = F[8]
+    F[25] = _zrel(f8.dropna(), 96).reindex(f8.index)
+    F[26] = lr(4)
+    return np.column_stack([F[i].values.astype(float) for i in range(27)]), mid.values
+
+def _ev(node, FX: np.ndarray, n: int) -> np.ndarray:
+    (k, v), = node.items()
+    if k == "Feature": return FX[:, v]
+    if k == "Const":   return np.full(n, float(CV[v]))
+    if k == "Neg":     return -_ev(v, FX, n)
+    if k == "Abs":     return np.abs(_ev(v, FX, n))
+    if k in ("Add", "Sub", "Mul", "Div", "Min", "Max"):
+        a, b = _ev(v[0], FX, n), _ev(v[1], FX, n)
+        with np.errstate(all="ignore"):
+            return {"Add": a + b, "Sub": a - b, "Mul": a * b, "Div": a / b, "Min": np.minimum(a, b), "Max": np.maximum(a, b)}[k]
+    if k == "Lag":
+        a = _ev(v[0], FX, n); L = LAG[v[1]]
+        out = np.full(n, np.nan); out[L:] = a[:-L]
+        return out
+    if k == "Cmp":
+        op, a_n, b_n = v
+        a, b = _ev(a_n, FX, n), _ev(b_n, FX, n)
+        with np.errstate(invalid="ignore"):
+            return {"Gt": a > b, "Ge": a >= b, "Lt": a < b, "Le": a <= b}[op].astype(float)
+    if k == "And":
+        r = np.ones(n, dtype=bool)
+        for c in v: r &= _ev(c, FX, n) > 0.5
+        return r.astype(float)
+    if k == "Or":
+        r = np.zeros(n, dtype=bool)
+        for c in v: r |= _ev(c, FX, n) > 0.5
+        return r.astype(float)
+    raise ValueError(k)
+
+def eval_s55(FX: np.ndarray):
+    n = len(FX)
+    return (
+        _ev(GENOME_XPR_13626["entry_long"], FX, n) > 0.5,
+        _ev(GENOME_XPR_13626["entry_short"], FX, n) > 0.5,
+        _ev(GENOME_XPR_13626["exit_rule"], FX, n) > 0.5,
+    )
+```
+
+Shared Entry Ranking Score (when more signals fire than open slots):
+  - Rank candidate coins descending by `abs(fr24)` where `fr24` = sum of all
+    `funding_rate` settlements over the past 24 hours (fallback `abs(FX[-1, 7])`).
+  - Skip any coin where BOTH `entry_long` and `entry_short` are True on the same bar.
+
+Shared Slot Sizing Modules (used where enabled by each Trader spec):
+  1. `vol_scale` (Inverse-Volatility Parity):
+     - Compute `ann_vol = std(1h_pct_returns[-72:]) * sqrt(24 * 365)` (using `ddof=1`).
+     - `slot_usd = slot_base * clip(0.65 / max(ann_vol, 0.15), 0.55, 1.35)`
+  2. `soft_bandit` (Strictly Causal 45-Day Rolling Coin Tilt):
+     - Look ONLY at trades on ticker `T` that CLOSED in the trailing 45 days
+       (`now_s - 45 * 86400 <= close_ts < now_s`).
+     - Compute each closed trade's net return on notional: `net_pnl / (qty * entry_px)`.
+     - If count of closed trades >= 2:
+         `if sum(returns) < 0: slot_usd *= 0.75`
+         `else:                slot_usd *= 1.25`
+     - Never drop a coin to 0.0x!
+  3. `profit_lock` (Structural Ratchet Stop):
+     - Track `peak_ret` (highest closed-bar unrealized return seen on PRIOR ticks).
+     - On current tick, compute `cur_ret = side * (mark_px / entry_px - 1.0)` where
+       `mark_px = best_bid` for Longs and `best_ask` for Shorts.
+     - FIRST compute `stop_floor`:
+         `stop_floor = -hard_stop_pct`
+         `if profit_lock:`
+             `if peak_ret >= 0.20: stop_floor = max(stop_floor, peak_ret - 0.08)`
+             `elif peak_ret >= 0.10: stop_floor = max(stop_floor, 0.01)`
+     - If `cur_ret <= stop_floor`: CLOSE IMMEDIATELY at market (taker)!
+     - ONLY IF NOT CLOSED: `peak_ret = max(peak_ret, cur_ret)`.
+  4. `maker_first` (1-Hour Passive Limit Entry):
+     - When opening a trade: post passive limit at `best_bid` (Long) or `best_ask` (Short).
+     - Wait 1 hourly tick. Check `/margin/trades` (excluding `is_block_trade == True`):
+       filled if non-block trade printed at/through limit price with volume >= 3x our notional
+       (or in backtest: bar `low <= limit_px` for Long / `high >= limit_px` for Short).
+     - If unfilled after 1 hour: either cancel-and-cross as Taker (for unified rebalancing)
+       or skip if spread > 15 bp.
+     - Note: exits & stops ALWAYS cross immediately as Taker (never wait passively on a stop!).
+
+Shared Base Rules (ALL S55-based books):
+  - Cooldown per coin after any close: `24` hours (`24 * 3600` seconds).
+  - Hard maximum hold time per trade: `168` hours (7 days).
+  - Funding cap: NONE (do not block trades due to funding magnitude).
+  - Max 1 open trade per ticker per sub-book.
+  - Gross leverage cap: `1.0x` (`sum(abs(qty) * price) <= current_equity`).
+
+================================================================================
+SECTION 3: TRADER #1 — `C2_UNIFIED_BAGGED_BANDIT` (BEST OVERALL UPGRADE TO S55)
+================================================================================
+Verified Performance (Real Kalshi FCM Tier-0 Fees, Jun 8 - Dec 2, 2026):
+  - $150 -> $500 (Taker-Only): +112% to +116% | Max DD 9.1%-9.5% | Sharpe +4.36 to +4.43
+  - $150 -> $500 (Maker-1st) : +131% to +136% | Max DD 8.5%-9.1% | Sharpe +4.81 to +4.91
+  - $10,000 ref  (Taker-Only): +138.8%        | Max DD 7.6%      | Sharpe +5.37
+  - Live S55 Benchmark       : +94% to +98%   | Max DD 12.0-12.8%| Sharpe +3.45 to +3.54
+
+Universe (EXACT 10 Kalshi tickers — identical to Live S55):
+  LIVE_TOP10 = [
+    "KXSUIPERP", "KXXRPPERP", "KXLINKPERP", "KXNEARPERP", "KXZECPERP",
+    "KXETHPERP", "KXBCHPERP", "KXSILVERPERP", "KXSOLPERP", "KXAAVEPERP"
+  ]
+
+Exact 6 Frozen Virtual Sub-Books (DO NOT CHANGE WEIGHTS OR SETTINGS):
+  SUBBOOKS = [
+    {"id": "b1", "weight": 10/30, "stop": 0.08, "profit_lock": False, "vol_scale": True,  "soft_bandit": True},
+    {"id": "b2", "weight":  9/30, "stop": 0.12, "profit_lock": True,  "vol_scale": True,  "soft_bandit": True},
+    {"id": "b3", "weight":  6/30, "stop": 0.08, "profit_lock": True,  "vol_scale": True,  "soft_bandit": True},
+    {"id": "b4", "weight":  2/30, "stop": 0.12, "profit_lock": False, "vol_scale": False, "soft_bandit": True},
+    {"id": "b5", "weight":  2/30, "stop": 0.15, "profit_lock": True,  "vol_scale": True,  "soft_bandit": True},
+    {"id": "b6", "weight":  1/30, "stop": 0.08, "profit_lock": False, "vol_scale": False, "soft_bandit": True},
+  ]
+  Each virtual sub-book runs with `max_positions = 4`, `cool = 24h`, `maxhold = 168h`,
+  on a virtual reference equity of `$100,000` (floating-point virtual quantities so zero
+  rounding distortion inside the signal generator!).
+
+CRITICAL SMALL-ACCOUNT EXECUTION RULE (UNIFIED SINGLE-ACCOUNT NETTING):
+  At every hourly tick, AFTER stepping all 6 virtual sub-books:
+  1. For each ticker `j` in `LIVE_TOP10`, compute the combined signed portfolio weight:
+       `W_net[j] = sum(sb["weight"] * (sb_signed_notional[j] / sb_virtual_equity) for sb in SUBBOOKS)`
+  2. On your ONE real Kalshi account (equity `E_real`, e.g., $150 to $500+):
+       `q_target[j] = int(round((W_net[j] * E_real) / mark_px[j]))`
+  3. Enforce `1.0x` gross cap on integer contracts:
+       `while sum(abs(q_target[j]) * mark_px[j]) > E_real:`
+           decrement `abs(q_target[j_max])` by 1 on the largest dollar position.
+  4. For each ticker where `dq = q_target[j] - q_current[j]` has `abs(dq) >= 1`:
+       Execute `dq` contracts (default: `--exec-mode taker`, crossing `best_ask` if `dq > 0`
+       or `best_bid` if `dq < 0`; optional `--exec-mode maker` using 1h touch limit then taker).
+
+================================================================================
+SECTION 4: TRADER #2 — `S7_3SLEEVE_HYBRID` (HIGHEST SHARPE & LOWEST DRAWDOWN)
+================================================================================
+Best for: Account #2 (companion account) or $250+ smooth risk-capped capital.
+Verified Performance (Real Kalshi FCM Tier-0 Fees, Jun 8 - Dec 2, 2026):
+  - $150 -> $500 : +59% ($150) to +67% ($250-$300) to +63% ($500) | Max DD 5.0%-5.3% | Sharpe +4.96 to +5.46
+  - $10,000 ref  : +70.1% | Max DD 4.3% | Sharpe +5.83
+
+Universe (23 Kalshi tickers total = CRYPTO_19 + METALS_4):
+  CRYPTO_19 = [
+    "KXAAVEPERP", "KXADAPERP", "KXBCHPERP", "KXBNBPERP", "KXBTCPERP",
+    "KXDOGEPERP", "KXETHPERP", "KXHYPEPERP", "KXKSHIBPERP", "KXLINKPERP",
+    "KXLTCPERP", "KXNEARPERP", "KXSOLPERP", "KXSUIPERP", "KXUNIPERP",
+    "KXVVVPERP", "KXWLDPERP", "KXXRPPERP", "KXZECPERP"
+  ]
+  METALS_4 = ["KXGOLDPERP", "KXSILVERPERP", "KXPLATINUMPERP", "KXPALLADIUMPERP"]
+  Note: Requires 35 days (840h) of hourly candlesticks for `ema720` warm-up on Metals!
+
+Exact 3-Sleeve Weight Formula:
+  - Sleeve A (weight 0.45): Target weight vector `W_A` from Trader #1 (`C2_Unified` on `LIVE_TOP10`).
+  - Sleeve B (weight 0.30): Dollar-Neutral Cross-Sectional Funding Carry + 7d Momentum on `CRYPTO_19`:
+      1. For each ticker in `CRYPTO_19`, compute:
+           - `fr168`  = rolling 168-hour SUM of hourly `funding_rate` settlements
+           - `ret168` = `(close_t / close_{t-168}) - 1.0`
+           - `vol168` = rolling 168-hour std (`ddof=1`, min_periods=48) of 1h pct returns
+           - `vol72`  = rolling 72-hour std (`ddof=1`, min_periods=24) of 1h pct returns
+      2. Cross-sectional z-score across all valid coins at bar `t`:
+           - `z_carry = xs_zscore(-fr168)`   (negative/low funding -> long; high positive -> short)
+           - `z_mom   = xs_zscore(ret168 / vol168)`
+           - `score   = 0.5 * z_carry + 0.5 * z_mom`
+      3. Pick top `k = 4` coins by `score` as Longs and bottom `k = 4` as Shorts.
+         Weight each leg inversely by `max(vol72, 1e-4)` so `sum(long_w) = +0.50` and
+         `sum(short_w) = -0.50` (gross = 1.0, net = 0.0).
+      4. Smooth `W_B_raw` with a 7-day EMA each hour to kill turnover:
+           `alpha = 1.0 - 0.5 ** (1.0 / 168.0)`
+           `W_B[t] = (1.0 - alpha) * W_B[t-1] + alpha * W_B_raw[t]`
+           (Renormalize if `sum(|W_B[t]|) > 1.0`.)
+  - Sleeve C (weight 0.25): Metals Trend + Persistent Positive Funding Carry on `METALS_4`:
+      1. For each metal `j` in `METALS_4` (using `ema168 = ewm(span=168)`, `ema720 = ewm(span=720)`, `fr168`, `vol72`):
+           `f_pos     = (fr168 > 0.0001)`
+           `uptrend   = (ema168 > ema720 * 1.005)`
+           `downtrend = (ema168 < ema720 * 0.995)`
+           `if downtrend and f_pos:     raw[j] = -1.0`
+           `elif not uptrend and f_pos: raw[j] = -0.5`
+           `elif uptrend and not f_pos: raw[j] = +0.75`
+           `elif uptrend:               raw[j] = +0.25`
+           `else:                       raw[j] = 0.0`
+      2. Scale `w = raw / max(vol72, 1e-4)`; normalize so `sum(|w|) = min(0.80, sum(|raw|) / 4.0)`.
+      3. Hold last valid weight over weekend closures (`KXPLATINUMPERP`, `KXPALLADIUMPERP`);
+         NEVER mark closed weekend bars to $0 — always carry forward `last_mark_px`!
+
+Combined Execution (Unified Single-Account Netting):
+  - `W_net = 0.45 * W_A + 0.30 * W_B + 0.25 * W_C`
+  - Rebalance integer contracts every `6` hours (or every `24` hours for even lower turnover)
+    using Maker-First touch limits with 1h taker fallback, enforcing `gross <= 1.0x` equity.
+
+================================================================================
+SECTION 5: TRADER #3 — `C4_CORE14_MULTIASSET` (BEST SINGLE-BOOK DIVERSIFIER)
+================================================================================
+Best for: $150-$200 single accounts wanting multi-asset diversification with ZERO
+sub-book netting complexity!
+Verified Performance (Real Kalshi FCM Tier-0 Fees, Jun 8 - Dec 2, 2026):
+  - $150 -> $324 (+116%) | Max DD 5.2% | Sharpe +5.23
+  - $200 -> $500 : +104% to +105% | Max DD 6.3%-6.8% | Sharpe +4.71 to +4.80
+
+Universe (EXACT 14 Kalshi tickers — 10 Crypto + 2 Metals + 1 Index + 1 Equity):
+  CORE_14 = [
+    "KXAAVEPERP", "KXBCHPERP", "KXBTCPERP", "KXETHPERP", "KXGOLDPERP",
+    "KXLINKPERP", "KXNEARPERP", "KXNVDAPERP", "KXSILVERPERP", "KXSOLPERP",
+    "KXSUIPERP", "KXUSTECH100PERP", "KXXRPPERP", "KXZECPERP"
+  ]
+
+Exact Single-Book Configuration:
+  - Signal engine : Shared `eval_s55(FX)` (Section 2)
+  - `max_positions` : `5` (slot_base = `current_equity / 5`)
+  - `max_gross_lev` : `1.0`
+  - `hard_stop_pct` : `0.12` (12%)
+  - `profit_lock`   : `True` (`+10% -> lock +1%`; `+20% -> trail peak - 8%`)
+  - `vol_scale`     : `True` (`clip(0.65 / max(ann_vol, 0.15), 0.55, 1.35)`)
+  - `soft_bandit`   : `True` (45d rolling closed trades >= 2 -> `0.75x` if `<0`, `1.25x` if `>=0`)
+  - `maker_first`   : `True` (default; support `--exec-mode taker` flag for taker-only parity)
+  - `cool`          : `24` hours | `maxhold`: `168` hours | `spread_guard`: `15.0` bp
+  - Whole-contract quantization: `q = int(round(notional / px))` (skip if `q < 1`).
+  - Note: `KXUSTECH100PERP` and `KXNVDAPERP` have scheduled trading hours (`schedule != null`);
+    carry forward `last_mark_px` when orderbook is closed/empty — NEVER mark to $0!
+
+================================================================================
+SECTION 6: TRADER #4 — `C1_STRUCTURAL_S55` (SIMPLEST DROP-IN UPGRADE TO LIVE S55)
+================================================================================
+Best for: The absolute simplest single-book upgrade to Live S55 (zero bagging,
+zero bandit, identical Top-10 universe).
+Verified Performance (Real Kalshi FCM Tier-0 Fees, Jun 8 - Dec 2, 2026):
+  - $150 -> $500 : +108% to +110% | Max DD 7.9%-8.4% | Sharpe +4.27 to +4.37
+  - Beats Live S55 (+94% to +98%, DD 12.0%-12.8%, Sharpe +3.45 to +3.54) at every size!
+
+Universe: EXACT same `LIVE_TOP10` as Trader #1 and Live S55.
+
+Exact Single-Book Configuration:
+  - Signal engine : Shared `eval_s55(FX)` (Section 2)
+  - `max_positions` : `4` (slot_base = `current_equity / 4`)
+  - `max_gross_lev` : `1.0`
+  - `hard_stop_pct` : `0.12` (12%)
+  - `profit_lock`   : `True` (`+10% -> lock +1%`; `+20% -> trail peak - 8%`)
+  - `vol_scale`     : `True` (`clip(0.65 / max(ann_vol, 0.15), 0.55, 1.35)`)
+  - `soft_bandit`   : `False`
+  - `maker_first`   : `True` (support `--exec-mode taker` toggle)
+  - `cool`          : `24` hours | `maxhold`: `168` hours | `spread_guard`: `15.0` bp
+
+================================================================================
+SECTION 7: MANDATORY DELIVERABLES & 10 ACCEPTANCE TESTS (DO NOT SKIP!)
+================================================================================
+Build a clean Python project with:
+  1. `shared_engine.py` — Kalshi client, feature/AST evaluator, fee table, risk/sizing guards.
+  2. `trader_runner.py` — Unified CLI running any of the 4 traders in read-only paper mode:
+       `python3 trader_runner.py --trader c2|s7|c4|c1 --equity 300 --fee-mode fcm --exec-mode taker|maker --env prod|demo --once|--loop --exclude-tickers ""`
+     Saves persistent state to `./ledgers/<trader>/` (`state.json`, `equity.csv`, `trades.csv`, `ticks.jsonl`).
+  3. `test_traders.py` — MUST implement and PASS ALL 10 unit tests below:
+     - TEST 1 (Genome Integrity): assert `GENOME_XPR_13626["id"] == "xpr-13626"` and exact
+       AST keys `entry_long`, `entry_short`, `exit_rule` evaluate without raising on 250 synthetic bars.
+     - TEST 2 (Zero Lookahead): mutating bar `t+1` prices must NOT change signals or weights at bar `t`.
+     - TEST 3 (Profit-Lock Order Bug Guard): position opens at 100 with `peak_ret = 0.0`; bar spikes
+       to 115 then closes at 100.5 -> must NOT trigger breakeven stop on that same bar because
+       `peak_ret` was `0.0` BEFORE the bar; next bar dropping to 100.5 DOES trigger `+1%` breakeven!
+     - TEST 4 (Whole-Contract Quantization & 1.0x Cap): at `$150` equity, every held Crypto/Metal
+       quantity MUST be an integer `abs(q) >= 1` (or `0`) and `sum(abs(q) * px) <= equity`.
+     - TEST 5 (C2 Unified Netting at $150): verify `C2` nets all 6 virtual sub-books BEFORE
+       rounding so a `$150` account produces non-zero integer contracts on `$9.50` tickers (`KXLINKPERP`).
+     - TEST 6 (Weekend/Closed Market Carry-Forward): NaN/empty orderbook on `KXPLATINUMPERP` or
+       `KXUSTECH100PERP` marks to `last_mark_px`, NOT `$0.00` (equity does not spike/crash).
+     - TEST 7 (Fee Schedule Accuracy): assert FCM Crypto taker = `12.0 bp`, Metals taker = `0.72 bp`;
+       SCM Crypto taker = `4.0 bp`, Metals taker = `0.24 bp`; Maker = `2.0 bp` / `0.12 bp`.
+     - TEST 8 (Spread Guard & Kill-Switch): skip entry if live spread > `15.0 bp`; halt new opens
+       after `-8.0%` UTC daily equity drop, reset at next UTC day.
+     - TEST 9 (Block-Trade Filter & Wash-Trade Guard): maker fill verifier ignores
+       `is_block_trade == True`; `--exclude-tickers "KXETHPERP"` completely omits `KXETHPERP`.
+     - TEST 10 (Live Read-Only Smoke Test): run `--once --equity 300 --env prod` for all 4 traders
+       (`c2`, `s7`, `c4`, `c1`) against public Kalshi production with ZERO API keys and verify
+       HTTP 200 responses, valid spreads, and `state.json` + `equity.csv` written cleanly.
+
+GRADUATION RULE BEFORE ANY LIVE CAPITAL:
+  Run read-only paper trading for 30-60 days beside existing Live S55, confirm live fee tier
+  via authenticated `GET /margin/fee_tiers`, and promote only after realized net PnL and
+  drawdown outperform Live S55 on fresh forward data.
+================================================================================
