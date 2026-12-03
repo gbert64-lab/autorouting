@@ -1,5 +1,5 @@
 {
-  "count": 21,
+  "count": 22,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -128,6 +128,12 @@
       "round": 28,
       "rule": "skip_monday",
       "result": "No nominee. Refusing a new fill on Monday UTC raised the fit return on all three books. Live S55 fit rose from +25.4% to +36.1%. September was worse on every book, and live S55 September went from +2.3% to -2.2%. skip_monday stays off."
+    },
+    {
+      "n": 22,
+      "round": 29,
+      "rule": "round_trip 0.06",
+      "result": "No nominee. Skipping a fade whose prior day swung at least 6% and then gave back at least half of that range missed the fit return on all three books. Live S55 fit fell from +25.4% to +24.1%. September was worse on every book, and live S55 September went from +2.3% to -3.5%. round_trip stays unset."
     }
   ]
 }
