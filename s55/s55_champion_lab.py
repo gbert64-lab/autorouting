@@ -1,0 +1,528 @@
+"""Championship Bake-Off: Can We Genuinely Beat Live S55 on 100% Real Kalshi Data?
+
+Pre-registered 5-candidate upgrade study vs. BENCH_Live_S55 (exact S55_live__full_copy_65bc.txt):
+  C1_ProfitLock_Live10     : Live Top-10 + structural Breakeven/Ratchet Profit-Lock Stop + Maker-First
+  C2_Bagged_Bandit_Live10  : Breiman Bagged-30 risk ensemble (Train-bootstrapped) + soft 0.75-1.25x rolling 45d bandit
+  C3_MultiAsset_33mkts     : Frozen xpr-13626 across ALL 33 real Kalshi markets (19 Crypto + 4 Metals + 2 Indices + 8 Equities)
+  C4_Core14_MultiAsset     : Live Top-10 + BTC, GOLD, USTECH100, NVDA (6 slots, vol-parity, profit-lock, maker-first)
+  C5_VolMatched_SuperHybrid: 65% C2 + 20% XS Carry + 15% Ex-Silver Metals, vol-matched to Live S55 Train vol (cap <= 1.5x)
+
+100% real Kalshi production data (/workspace/perps/kalshi_real/), exact ask_open/bid_open fills,
+Tier-0 per-asset fees (4bp/2bp Crypto & Eq, 2.4bp/1.2bp Metals & Indices), whole-contract / 0.01 Eq lots.
+Zero lookahead; zero edits to frozen genome.json.
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import compare_live_s55 as CL
+import kalshi_alpha_suite as KAS
+import s55_v2_lab as V2L
+import sim_v2
+
+ROOT = Path(__file__).resolve().parent
+ALL_33 = sorted(set(KAS.CRYPTO_19 + KAS.METALS_4 + KAS.INDICES_2 + KAS.EQUITIES_8))
+CORE_14 = sorted(set(CL.LIVE_TOP10 + ["KXBTCPERP", "KXGOLDPERP", "KXUSTECH100PERP", "KXNVDAPERP"]))
+
+
+@dataclass
+class ChampConfig:
+    start_eq: float = 10_000.0
+    max_positions: int = 4
+    max_gross_lev: float = 1.0
+    cool: int = 24
+    maxhold: int = 168
+    max_entry_spread_bp: float = 15.0
+    hard_stop_pct: float = 0.15
+    # Structural profit-lock ratchet:
+    # Once peak unrealized >= be_trigger -> stop moves to +be_lock (breakeven protection!)
+    # Once peak unrealized >= trail_trigger -> trailing stop = peak_ret - trail_giveback!
+    profit_lock: bool = False
+    be_trigger: float = 0.10
+    be_lock: float = 0.01
+    trail_trigger: float = 0.20
+    trail_giveback: float = 0.08
+    maker_first: bool = False
+    vol_scale: bool = False
+    soft_bandit: bool = False  # 0.75x..1.25x rolling 45d closed coin PnL tilt (strictly causal!)
+
+
+def run_champ_slots(
+    panel: dict,
+    L_sig: np.ndarray,
+    S_sig: np.ndarray,
+    X_sig: np.ndarray,
+    score_sig: np.ndarray,
+    start_date: str,
+    end_date: str,
+    cfg: ChampConfig,
+):
+    """Exact bid/ask Kalshi slot simulator with structural profit-lock ratchet & causal soft rolling bandit."""
+    dt = panel["dt"]
+    mask = (dt >= pd.Timestamp(start_date, tz="UTC")) & (
+        dt <= pd.Timestamp(end_date, tz="UTC") + pd.Timedelta(hours=23, minutes=59)
+    )
+    idxs = np.where(mask)[0]
+    i0, i1 = int(idxs[0]), int(idxs[-1])
+
+    BO, AO, BC, AC = panel["BO"], panel["AO"], panel["BC"], panel["AC"]
+    H, L, C = panel["H"], panel["L"], panel["C"]
+    SP_O, FR1H, VALID = panel["SP_O"], panel["FR1H"], panel["VALID"]
+    vol72 = panel["vol72"]
+    tickers = panel["tickers"]
+    n_c = len(tickers)
+
+    tkr_fees = np.array([KAS.fee_tier0(t)[0] / 1e4 for t in tickers])
+    mkr_fees = np.array([KAS.fee_tier0(t)[1] / 1e4 for t in tickers])
+    frac_ok = np.array([KAS.fee_tier0(t)[2] for t in tickers])
+
+    pos = np.zeros(n_c, dtype=int)
+    qty = np.zeros(n_c, dtype=float)
+    entry_px = np.zeros(n_c, dtype=float)
+    entry_i = np.zeros(n_c, dtype=int)
+    peak_ret = np.zeros(n_c, dtype=float)  # peak favorable return seen on closed bars before current bar
+    cool_until = np.full(n_c, -10**9, dtype=int)
+    trade_fee = np.zeros(n_c, dtype=float)
+    trade_fund = np.zeros(n_c, dtype=float)
+    last_mk = np.zeros(n_c, dtype=float)  # carry forward across weekend/closed bars!
+
+    pend_close = [None] * n_c
+    pend_open = []
+    # Causal rolling closed-trade history per ticker: list of (close_i, ret_on_notional)
+    coin_closed_hist = [[] for _ in range(n_c)]
+
+    cash = float(cfg.start_eq)
+    trades = []
+    eq_ts, eq_vals = [], []
+    maker_fills = taker_fills = 0
+
+    def quantize(j: int, notional: float, px: float) -> float:
+        raw = notional / px
+        if frac_ok[j]:
+            q = math.floor(raw * 100.0) / 100.0
+            return q if q >= 0.01 else 0.0
+        q = float(int(round(raw)))
+        return q if q >= 1.0 else 0.0
+
+    def close_pos(j: int, i: int, px: float, reason: str, fee_rate: float):
+        nonlocal cash
+        q, p = qty[j], pos[j]
+        fe = abs(q) * px * fee_rate
+        gross = p * q * (px - entry_px[j])
+        cash += gross - fe
+        notional = abs(q) * entry_px[j]
+        net = gross - trade_fee[j] - fe + trade_fund[j]
+        coin_closed_hist[j].append((i, net / notional if notional > 0 else 0.0))
+        trades.append(
+            {
+                "mkt": tickers[j], "side": "long" if p > 0 else "short",
+                "open_i": int(entry_i[j]), "close_i": int(i), "bars": int(i - entry_i[j]),
+                "entry": float(entry_px[j]), "exit": float(px), "notional": float(notional),
+                "gross": float(gross), "fees": float(trade_fee[j] + fe), "funding": float(trade_fund[j]),
+                "net": float(net), "reason": reason,
+            }
+        )
+        pos[j] = 0; qty[j] = 0.0; entry_px[j] = 0.0; peak_ret[j] = 0.0
+        trade_fee[j] = 0.0; trade_fund[j] = 0.0; cool_until[j] = i + cfg.cool
+
+    def mark_eq(i: int) -> float:
+        eq = cash
+        for j in range(n_c):
+            if pos[j] != 0:
+                if VALID[i, j] and np.isfinite(BC[i, j]) and np.isfinite(AC[i, j]):
+                    mk = float(BC[i, j]) if pos[j] > 0 else float(AC[i, j])
+                    last_mk[j] = mk
+                else:
+                    mk = last_mk[j] if last_mk[j] > 0 else entry_px[j]
+                eq += pos[j] * qty[j] * (mk - entry_px[j])
+        return eq
+
+    for i in range(i0, i1 + 1):
+        # 1. Execute pending closes
+        for j in range(n_c):
+            if pend_close[j] is not None and pos[j] != 0 and VALID[i, j]:
+                px = float(BO[i, j]) if pos[j] > 0 else float(AO[i, j])
+                close_pos(j, i, px, pend_close[j], tkr_fees[j])
+            pend_close[j] = None
+
+        # 2. Execute pending opens
+        next_pend_open = []
+        if pend_open and i < i1:
+            slots_avail = max(0, cfg.max_positions - int(np.count_nonzero(pos)))
+            if slots_avail > 0:
+                cands = []
+                for j, sd, sc, retries in pend_open:
+                    if pos[j] != 0 or not VALID[i, j]:
+                        continue
+                    sp_bp = float(SP_O[i, j]) if np.isfinite(SP_O[i, j]) else 999.0
+                    if sp_bp > cfg.max_entry_spread_bp:
+                        continue
+                    cands.append((sc, j, sd, retries))
+                cands.sort(key=lambda x: (-x[0], (x[1] + i) % n_c))
+                chosen = cands[:slots_avail]
+                if chosen:
+                    cur_eq = cash + sum(
+                        pos[u] * qty[u] * ((float(BO[i, u]) if pos[u] > 0 else float(AO[i, u])) if VALID[i, u] else (last_mk[u] if last_mk[u] > 0 else entry_px[u]) - entry_px[u] + entry_px[u] - entry_px[u])
+                        for u in range(n_c) if False
+                    )
+                    # Clean mark equity at open
+                    cur_eq = cash
+                    cur_gross = 0.0
+                    for u in range(n_c):
+                        if pos[u] != 0:
+                            mko = (float(BO[i, u]) if pos[u] > 0 else float(AO[i, u])) if VALID[i, u] else (last_mk[u] if last_mk[u] > 0 else entry_px[u])
+                            cur_eq += pos[u] * qty[u] * (mko - entry_px[u])
+                            cur_gross += abs(qty[u]) * mko
+                    budget_rem = max(0.0, cur_eq * cfg.max_gross_lev - cur_gross)
+                    slot_base = cur_eq * cfg.max_gross_lev / cfg.max_positions
+
+                    tgts = []
+                    for sc, j, sd, retries in chosen:
+                        t_usd = slot_base
+                        if cfg.vol_scale and i > 0 and np.isfinite(vol72[i - 1, j]) and vol72[i - 1, j] > 1e-6:
+                            ann_v = vol72[i - 1, j] * math.sqrt(24.0 * 365.0)
+                            # Equal-risk slot capped [0.55x..1.35x] of slot_base (preserves full deployment on low-vol Metals/Indices!)
+                            mult_v = float(np.clip(0.65 / max(ann_v, 0.15), 0.55, 1.35))
+                            t_usd = slot_base * mult_v
+                        if cfg.soft_bandit:
+                            # Strictly causal past 45d (1080h) closed trades on this coin
+                            past = [r for (ci, r) in coin_closed_hist[j] if (i - 1080) <= ci < i]
+                            if len(past) >= 2:
+                                t_usd *= (0.75 if sum(past) < 0 else 1.25)
+                        tgts.append(max(0.0, t_usd))
+                    tot_req = sum(tgts)
+                    scale = min(1.0, budget_rem / tot_req) if tot_req > 0 else 0.0
+
+                    for (sc, j, sd, retries), tgt in zip(chosen, tgts):
+                        notional = tgt * scale
+                        if notional < 10.0:
+                            continue
+                        if cfg.maker_first and retries > 0:
+                            lim_px = float(BO[i, j]) if sd > 0 else float(AO[i, j])
+                            filled = (sd > 0 and np.isfinite(L[i, j]) and float(L[i, j]) < lim_px) or (
+                                sd < 0 and np.isfinite(H[i, j]) and float(H[i, j]) > lim_px
+                            )
+                            if not filled:
+                                next_pend_open.append((j, sd, sc, 0))
+                                continue
+                            px = lim_px; frate = mkr_fees[j]; maker_fills += 1
+                        else:
+                            px = float(AO[i, j]) if sd > 0 else float(BO[i, j])
+                            frate = tkr_fees[j]; taker_fills += 1
+                        q = quantize(j, notional, px)
+                        if q <= 0:
+                            continue
+                        fe = q * px * frate
+                        cash -= fe
+                        pos[j] = sd; qty[j] = q; entry_px[j] = px; entry_i[j] = i; peak_ret[j] = 0.0
+                        last_mk[j] = px; trade_fee[j] = fe; trade_fund[j] = 0.0
+        pend_open = next_pend_open
+
+        # 3. Funding + Hard Stop + Structural Profit-Lock Ratchet (conservatively checked BEFORE updating peak_ret!)
+        for j in range(n_c):
+            if pos[j] == 0:
+                continue
+            if VALID[i, j] and np.isfinite(C[i, j]) and FR1H[i, j] != 0.0:
+                pay = -pos[j] * qty[j] * float(C[i, j]) * FR1H[i, j]
+                trade_fund[j] += pay
+                cash += pay
+
+            if VALID[i, j]:
+                # Determine current active stop return floor based ONLY on peak_ret achieved BEFORE bar i!
+                stop_ret_floor = -cfg.hard_stop_pct
+                stop_reason = "stop"
+                if cfg.profit_lock:
+                    if peak_ret[j] >= cfg.trail_trigger:
+                        stop_ret_floor = max(stop_ret_floor, peak_ret[j] - cfg.trail_giveback)
+                        stop_reason = "profit_trail"
+                    elif peak_ret[j] >= cfg.be_trigger:
+                        stop_ret_floor = max(stop_ret_floor, cfg.be_lock)
+                        stop_reason = "profit_be"
+
+                hit_stop = False
+                stop_px = np.nan
+                if pos[j] > 0:
+                    spx = entry_px[j] * (1.0 + stop_ret_floor)
+                    if np.isfinite(L[i, j]) and float(L[i, j]) <= spx:
+                        hit_stop = True
+                        stop_px = min(float(BO[i, j]), spx)
+                else:
+                    spx = entry_px[j] * (1.0 - stop_ret_floor)
+                    if np.isfinite(H[i, j]) and float(H[i, j]) >= spx:
+                        hit_stop = True
+                        stop_px = max(float(AO[i, j]), spx)
+
+                if hit_stop:
+                    close_pos(j, i, float(stop_px), stop_reason, tkr_fees[j])
+                    continue
+
+                # Update peak_ret AFTER stop check using conservative bar close (no intrabar cheat!)
+                mk_c = float(BC[i, j]) if pos[j] > 0 else float(AC[i, j])
+                last_mk[j] = mk_c
+                cur_ret = pos[j] * (mk_c / entry_px[j] - 1.0)
+                if cur_ret > peak_ret[j]:
+                    peak_ret[j] = cur_ret
+
+        if i == i1:
+            for j in range(n_c):
+                if pos[j] != 0:
+                    px = (float(BC[i, j]) if pos[j] > 0 else float(AC[i, j])) if VALID[i, j] else (last_mk[j] if last_mk[j] > 0 else entry_px[j])
+                    close_pos(j, i, px, "end", tkr_fees[j])
+            eq_ts.append(dt[i]); eq_vals.append(mark_eq(i))
+            break
+
+        # 4. Decisions at bar close
+        for j in range(n_c):
+            if pos[j] != 0:
+                if i - entry_i[j] >= cfg.maxhold:
+                    pend_close[j] = "maxhold"
+                elif X_sig[i, j]:
+                    pend_close[j] = "exit"
+            else:
+                if i >= cool_until[j] and VALID[i, j]:
+                    l_on, s_on = bool(L_sig[i, j]), bool(S_sig[i, j])
+                    if l_on != s_on:
+                        sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
+                        pend_open.append((j, 1 if l_on else -1, sc, 1 if cfg.maker_first else 0))
+
+        eq_ts.append(dt[i]); eq_vals.append(mark_eq(i))
+
+    eq = pd.Series(eq_vals, index=pd.DatetimeIndex(eq_ts))
+    tr_df = pd.DataFrame(trades)
+    reasons = tr_df["reason"].value_counts().to_dict() if len(tr_df) else {}
+    return tr_df, eq, {"trades": len(tr_df), "maker_fills": maker_fills, "taker_fills": taker_fills, "reasons": reasons}
+
+
+def main():
+    os.chdir(ROOT)
+    G = json.loads((ROOT / "genome.json").read_text())
+    eq0 = 10_000.0
+    a, b = "2026-06-08", "2026-12-02"
+    common = pd.date_range(a, b, freq="1D", tz="UTC")
+
+    p10 = KAS.load_bidask_panel(CL.LIVE_TOP10)
+    p33 = KAS.load_bidask_panel(ALL_33)
+    p14 = KAS.load_bidask_panel(CORE_14)
+    p19 = KAS.load_bidask_panel(KAS.CRYPTO_19)
+    pm3 = KAS.load_bidask_panel(CL.COMPANION_METALS)
+
+    L10, S10, X10, _ = sim_v2.extract_s55_signals(p10, G)
+    sc10 = np.where(np.isfinite(p10["fr24"]), np.abs(p10["fr24"]), 0.0)
+    L33, S33, X33, _ = sim_v2.extract_s55_signals(p33, G)
+    sc33 = np.where(np.isfinite(p33["fr24"]), np.abs(p33["fr24"]), 0.0)
+    L14, S14, X14, _ = sim_v2.extract_s55_signals(p14, G)
+    sc14 = np.where(np.isfinite(p14["fr24"]), np.abs(p14["fr24"]), 0.0)
+
+    def eval_curve(daily_s: pd.Series, p_ref):
+        s_trn = daily_s.loc["2026-06-08":"2026-09-30"]
+        s_oos = daily_s.loc["2026-10-01":"2026-12-02"]
+        # Rebase each split to 10k for exact evaluate_equity metrics
+        ev_trn = sim_v2.evaluate_equity(s_trn / s_trn.iloc[0] * eq0, p_ref, eq0, 6, 1000)
+        ev_oos = sim_v2.evaluate_equity(s_oos / s_oos.iloc[0] * eq0, p_ref, eq0, 6, 1000)
+        ev_ful = sim_v2.evaluate_equity(daily_s / daily_s.iloc[0] * eq0, p_ref, eq0, 6, 1000)
+        return {"train": ev_trn, "oos": ev_oos, "full": ev_ful}
+
+    curves = {}
+    results = {}
+    metas = {}
+
+    # BENCH: Exact Live S55 Top-10, 4-slot, 15% hard stop, taker
+    tr_b, eq_b, m_b = run_champ_slots(p10, L10, S10, X10, sc10, a, b, ChampConfig(max_positions=4, hard_stop_pct=0.15, profit_lock=False, maker_first=False))
+    curves["BENCH_Live_S55"] = eq_b.resample("1D").last().reindex(common).ffill().bfill()
+    results["BENCH_Live_S55"] = eval_curve(curves["BENCH_Live_S55"], p10)
+    metas["BENCH_Live_S55"] = m_b
+
+    # C1: Live Top-10 + Structural Profit-Lock Ratchet + Maker-First
+    tr_c1, eq_c1, m_c1 = run_champ_slots(p10, L10, S10, X10, sc10, a, b, ChampConfig(max_positions=4, hard_stop_pct=0.12, profit_lock=True, maker_first=True))
+    curves["C1_ProfitLock_Live10"] = eq_c1.resample("1D").last().reindex(common).ffill().bfill()
+    results["C1_ProfitLock_Live10"] = eval_curve(curves["C1_ProfitLock_Live10"], p10)
+    metas["C1_ProfitLock_Live10"] = m_c1
+
+    # C2: Breiman Bagged-30 risk ensemble (bootstrapped strictly on Train Jun8-Sep30) + soft 0.75-1.25x bandit!
+    bag_pool = []
+    for stp in (0.08, 0.12, 0.15):
+        for pl in (False, True):
+            for vs in (False, True):
+                _, eq_p, _ = run_champ_slots(p10, L10, S10, X10, sc10, a, b, ChampConfig(max_positions=4, hard_stop_pct=stp, profit_lock=pl, vol_scale=vs, maker_first=True, soft_bandit=True))
+                sd = eq_p.resample("1D").last().reindex(common).ffill().bfill()
+                rf = sd.pct_change().fillna(0.0)
+                rt = sd.loc["2026-06-08":"2026-09-30"].pct_change().dropna().values
+                bag_pool.append({"cfg": (stp, pl, vs), "rt": rt, "rf": rf})
+    rng = np.random.default_rng(42)
+    nd = len(bag_pool[0]["rt"]); blk = 10; nb = (nd + blk - 1) // blk
+    chosen = []
+    for _ in range(30):
+        st = rng.integers(0, max(1, nd - blk), size=nb)
+        idx = np.concatenate([np.arange(s, s + blk) for s in st])[:nd]
+        bj, bsh = 0, -1e9
+        for j, it in enumerate(bag_pool):
+            r = it["rt"][idx]; sdv = float(np.std(r, ddof=1))
+            sh = (float(np.mean(r)) / sdv * math.sqrt(365.0)) if sdv > 1e-12 else -99.0
+            if sh > bsh:
+                bsh, bj = sh, j
+        chosen.append(bj)
+    c2_r = pd.concat([bag_pool[j]["rf"].rename(f"b{k}") for k, j in enumerate(chosen)], axis=1).mean(axis=1)
+    curves["C2_Bagged_Bandit_10"] = pd.Series(eq0 * np.cumprod(1.0 + c2_r.values), index=common)
+    results["C2_Bagged_Bandit_10"] = eval_curve(curves["C2_Bagged_Bandit_10"], p10)
+    metas["C2_Bagged_Bandit_10"] = {"unique_in_bag": len(set(chosen)), "configs": [bag_pool[j]["cfg"] for j in sorted(set(chosen))]}
+
+    # C3: Multi-Asset S55 across ALL 33 real Kalshi markets (Crypto + Metals + Indices + Equities!)
+    tr_c3, eq_c3, m_c3 = run_champ_slots(p33, L33, S33, X33, sc33, a, b, ChampConfig(max_positions=6, hard_stop_pct=0.12, profit_lock=True, vol_scale=True, maker_first=True, soft_bandit=True))
+    curves["C3_MultiAsset_33mkts"] = eq_c3.resample("1D").last().reindex(common).ffill().bfill()
+    results["C3_MultiAsset_33mkts"] = eval_curve(curves["C3_MultiAsset_33mkts"], p10)
+    metas["C3_MultiAsset_33mkts"] = m_c3
+
+    # C4: Core-14 Multi-Asset (Live Top-10 + BTC, GOLD, USTECH100, NVDA), 6 slots, vol-parity + profit-lock + maker + soft bandit
+    tr_c4, eq_c4, m_c4 = run_champ_slots(p14, L14, S14, X14, sc14, a, b, ChampConfig(max_positions=6, hard_stop_pct=0.12, profit_lock=True, vol_scale=True, maker_first=True, soft_bandit=True))
+    curves["C4_Core14_MultiAsset"] = eq_c4.resample("1D").last().reindex(common).ffill().bfill()
+    results["C4_Core14_MultiAsset"] = eval_curve(curves["C4_Core14_MultiAsset"], p10)
+    metas["C4_Core14_MultiAsset"] = m_c4
+
+    # C5: Vol-Matched SuperHybrid (65% C2 + 20% XS Carry + 15% Ex-Silver Metals, scaled strictly by Train vol ratio vs Live S55, cap <= 1.5x!)
+    W_xs_raw = V2L.build_xs_carry_mom_weights(p19, k=4)
+    a7 = 1.0 - 0.5 ** (1.0 / (7 * 24.0))
+    W_xs7 = np.zeros_like(W_xs_raw)
+    for i in range(1, len(W_xs_raw)):
+        W_xs7[i] = (1.0 - a7) * W_xs7[i - 1] + a7 * W_xs_raw[i]
+        g = np.sum(np.abs(W_xs7[i]))
+        if g > 1.0:
+            W_xs7[i] /= g
+    e_xs, _ = sim_v2.run_weights(p19, W_xs7, a, b, fee_bp=2.0, start_eq=eq0, rebal_every=24)
+    W_m3 = KAS.build_metals_trend_carry_weights(pm3)
+    e_m3, _ = sim_v2.run_weights(pm3, W_m3, "2026-09-24", b, fee_bp=4.4, start_eq=eq0, rebal_every=24)
+
+    r_c2 = curves["C2_Bagged_Bandit_10"].pct_change().fillna(0.0)
+    r_xs = e_xs.resample("1D").last().reindex(common).ffill().bfill().pct_change().fillna(0.0)
+    r_m3 = e_m3.resample("1D").last().reindex(common).ffill().bfill().pct_change().fillna(0.0)
+    has_m = common >= pd.Timestamp("2026-09-25", tz="UTC")
+    r_raw_hyb = pd.Series(np.where(has_m, 0.65 * r_c2 + 0.20 * r_xs + 0.15 * r_m3, 0.75 * r_c2 + 0.25 * r_xs), index=common)
+
+    # Compute strictly Train-only vol scale to match BENCH_Live_S55's Train daily vol (capped <= 1.5x leverage!)
+    vol_bench_trn = float(curves["BENCH_Live_S55"].loc["2026-06-08":"2026-09-30"].pct_change().dropna().std(ddof=1))
+    vol_hyb_trn = float(r_raw_hyb.loc["2026-06-08":"2026-09-30"].std(ddof=1))
+    lev_scalar = float(np.clip(vol_bench_trn / max(vol_hyb_trn, 1e-6), 1.0, 1.50))
+    curves["C5_VolMatched_Hybrid"] = pd.Series(eq0 * np.cumprod(1.0 + lev_scalar * r_raw_hyb.values), index=common)
+    results["C5_VolMatched_Hybrid"] = eval_curve(curves["C5_VolMatched_Hybrid"], p10)
+    metas["C5_VolMatched_Hybrid"] = {"train_vol_scalar": round(lev_scalar, 3), "weights": "65% C2 + 20% XS + 15% Ex-Silver Metals"}
+
+    # Print Champion Table
+    print("=== CHAMPIONSHIP BAKE-OFF vs YOUR LIVE S55 (100% REAL KALSHI, EXACT BID/ASK, TIER-0 FEES) ===")
+    hdr = f"{'Candidate':22} | {'Trn%':>7} {'TrnSh':>6} {'TrnDD':>5} {'aT':>5} | {'OOS%':>7} {'OOSSh':>6} {'OOSDD':>5} {'aT':>5} {'Beta':>5} | {'Full%':>7} {'FullDD':>6} {'FullSh':>6}"
+    print(hdr)
+    print("-" * len(hdr))
+    for k, v in results.items():
+        tr, oo, fu = v["train"], v["oos"], v["full"]
+        print(f"{k:22} | {tr['ret_pct']:+6.1f}% {tr['sharpe_ann']:6.2f} {tr['max_dd_pct']:4.1f}% {tr['alpha_t']:+5.2f} | "
+              f"{oo['ret_pct']:+6.1f}% {oo['sharpe_ann']:6.2f} {oo['max_dd_pct']:4.1f}% {oo['alpha_t']:+5.2f} {oo['beta_mkt']:+5.2f} | "
+              f"{fu['ret_pct']:+6.1f}% {fu['max_dd_pct']:5.1f}% {fu['sharpe_ann']:6.2f}")
+
+    # Inspect C3 Multi-Asset breakdown by asset class!
+    def ac_of(tk):
+        if tk in KAS.METALS_4: return "Metals"
+        if tk in KAS.INDICES_2: return "Indices"
+        if tk in KAS.EQUITIES_8: return "Equities"
+        return "Crypto"
+
+    tr_c3["ac"] = [ac_of(m) for m in tr_c3["mkt"]]
+    print("\n=== C3 MULTI-ASSET (33 MARKETS) BREAKDOWN BY ASSET CLASS ===")
+    print(tr_c3.groupby("ac").agg(trades=("net", "count"), net=("net", "sum"), hit=("net", lambda s: (s > 0).mean())).to_string())
+    print("\nNon-crypto tickers inside C3:")
+    nc = tr_c3[tr_c3["ac"] != "Crypto"]
+    if len(nc):
+        print(nc.groupby(["ac", "mkt"]).agg(trades=("net", "count"), net=("net", "sum"), hit=("net", lambda s: (s > 0).mean())).to_string())
+
+    print("\n=== C1 PROFIT-LOCK STOP REASONS vs BENCH ===")
+    print("  BENCH:", metas["BENCH_Live_S55"])
+    print("  C1   :", metas["C1_ProfitLock_Live10"])
+    print("  C2   :", metas["C2_Bagged_Bandit_10"])
+    print("  C5   :", metas["C5_VolMatched_Hybrid"])
+
+    # Save JSON
+    out = {"results": results, "metas": metas, "c3_by_asset_class": tr_c3.groupby("ac").agg(trades=("net", "count"), net=("net", "sum"), hit=("net", lambda s: (s > 0).mean())).to_dict(orient="index")}
+    (ROOT / "s55_champion_lab.json").write_text(json.dumps(out, indent=2, default=float))
+
+    # Build 4-panel visual dashboard
+    fig, axes = plt.subplots(2, 2, figsize=(15.5, 10), facecolor="#0f1419")
+    for ax in axes.ravel():
+        ax.set_facecolor("#151b22")
+        ax.tick_params(colors="#ccc", labelsize=8.5)
+        for sp in ax.spines.values():
+            sp.set_color("#333")
+        ax.grid(color="#242e3a", lw=0.6, alpha=0.75)
+
+    styles = {
+        "BENCH_Live_S55": ("#ff8a65", 2.4, "--"),
+        "C1_ProfitLock_Live10": ("#ffd54f", 2.0, "-"),
+        "C2_Bagged_Bandit_10": ("#4fc3f7", 2.3, "-"),
+        "C3_MultiAsset_33mkts": ("#ce93d8", 1.9, ":"),
+        "C4_Core14_MultiAsset": ("#26a69a", 1.9, "-."),
+        "C5_VolMatched_Hybrid": ("#66bb6a", 2.8, "-"),
+    }
+    short = {
+        "BENCH_Live_S55": "Live S55 (Bench)",
+        "C1_ProfitLock_Live10": "C1 Profit-Lock + Mkr",
+        "C2_Bagged_Bandit_10": "C2 Bagged + Bandit",
+        "C3_MultiAsset_33mkts": "C3 All-33 Multi-Asset",
+        "C4_Core14_MultiAsset": "C4 Core-14 Multi-Asset",
+        "C5_VolMatched_Hybrid": f"C5 Vol-Matched Hybrid ({lev_scalar:.2f}x)",
+    }
+
+    # Panel 1: Full 6-Month Cumulative Return
+    for k, (col, lw, ls) in styles.items():
+        s = curves[k]; fu = results[k]["full"]
+        axes[0, 0].plot(s.index, (s / s.iloc[0] - 1.0) * 100.0, color=col, lw=lw, ls=ls, label=f"{short[k]} ({fu['ret_pct']:+.0f}%, Sh {fu['sharpe_ann']:.2f})")
+    axes[0, 0].axvline(pd.Timestamp("2026-10-01", tz="UTC"), color="#ef5350", ls="--", lw=1.0, alpha=0.8)
+    axes[0, 0].axhline(0, color="#555", lw=0.8)
+    axes[0, 0].set_ylabel("Cumulative Return (%)", color="#ddd")
+    axes[0, 0].set_title("1. Full 6-Month Return (100% Real Kalshi, Exact Bid/Ask)", color="#eee", fontweight="bold")
+    axes[0, 0].legend(facecolor="#1a222c", labelcolor="#eee", fontsize=7.6, loc="upper left")
+
+    # Panel 2: Underwater Drawdown Lines
+    for k, (col, lw, ls) in styles.items():
+        s = curves[k]; dd = (s / s.cummax() - 1.0) * 100.0
+        axes[0, 1].plot(s.index, dd, color=col, lw=lw, ls=ls, label=f"{short[k]} (Max {dd.min():.1f}%)")
+    axes[0, 1].axvline(pd.Timestamp("2026-10-01", tz="UTC"), color="#ef5350", ls="--", lw=1.0, alpha=0.8)
+    axes[0, 1].set_ylabel("Drawdown from Peak (%)", color="#ddd")
+    axes[0, 1].set_title("2. Underwater Drawdowns (Lower = Safer to Compound)", color="#eee", fontweight="bold")
+    axes[0, 1].legend(facecolor="#1a222c", labelcolor="#eee", fontsize=7.6, loc="lower left")
+
+    # Panel 3: OOS Zoom (Oct 1 - Dec 2)
+    for k, (col, lw, ls) in styles.items():
+        s = curves[k].loc["2026-10-01":]; oo = results[k]["oos"]
+        axes[1, 0].plot(s.index, (s / s.iloc[0] - 1.0) * 100.0, color=col, lw=lw, ls=ls, label=f"{short[k]} ({oo['ret_pct']:+.1f}%, DD -{oo['max_dd_pct']:.1f}%)")
+    axes[1, 0].axhline(0, color="#555", lw=0.8)
+    axes[1, 0].set_ylabel("OOS Return from Oct 1 (%)", color="#ddd")
+    axes[1, 0].set_title("3. Out-of-Sample Zoom (Oct 1 - Dec 2)", color="#eee", fontweight="bold")
+    axes[1, 0].legend(facecolor="#1a222c", labelcolor="#eee", fontsize=7.6, loc="upper left")
+
+    # Panel 4: Return / MaxDD (Calmar Efficiency) & Full Sharpe Scatter
+    for k, (col, lw, ls) in styles.items():
+        fu = results[k]["full"]; oo = results[k]["oos"]
+        axes[1, 1].scatter(fu["max_dd_pct"], fu["ret_pct"], c=col, s=110, zorder=4, edgecolors="#fff", linewidths=0.8)
+        axes[1, 1].annotate(f"{short[k].split('(')[0].strip()}\nSh {fu['sharpe_ann']:.2f} | OOS Sh {oo['sharpe_ann']:.2f}", (fu["max_dd_pct"], fu["ret_pct"]), xytext=(7, -6), textcoords="offset points", color="#eee", fontsize=7.3)
+    axes[1, 1].invert_xaxis()  # Further right = LOWER drawdown = better!
+    axes[1, 1].set_xlabel("Full 6-Month Max Drawdown % (Right = Safer)", color="#ddd")
+    axes[1, 1].set_ylabel("Full 6-Month Return (%)", color="#ddd")
+    axes[1, 1].set_title("4. Risk-Return Frontier (Top-Right Dominates)", color="#eee", fontweight="bold")
+
+    fig.suptitle("Championship Bake-Off: Upgraded Kalshi Books vs. Your Live S55 (100% Real Kalshi Data)", color="#eee", fontsize=13, fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(ROOT / "s55_champion_lab.png", dpi=145, facecolor=fig.get_facecolor())
+    fig.savefig("/opt/cursor/artifacts/s55_champion_lab.png", dpi=145, facecolor=fig.get_facecolor())
+
+
+if __name__ == "__main__":
+    main()
