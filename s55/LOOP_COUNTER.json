@@ -1,5 +1,5 @@
 {
-  "count": 47,
+  "count": 48,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -284,6 +284,12 @@
       "round": 54,
       "rule": "dow_bar",
       "result": "No nominee. Skipping a fade of one Dow-theory bar cut live S55 fit from +25.41% to +14.58% and sent September from +2.33% to -5.85%. Both C2 blends missed the fit window and finished September worse. dow_bar stays off."
+    },
+    {
+      "n": 48,
+      "round": 55,
+      "rule": "hour_break",
+      "result": "No nominee. Skipping a fade after a close through the prior hour's extreme cut live S55 fit from +25.41% to +10.15% and sent September from +2.33% to -13.38%. Both C2 blends missed the fit window and finished September negative. hour_break stays off."
     }
   ]
 }
