@@ -102,6 +102,7 @@ class ChampConfig:
     skew_max: float | None = None  # if set, skip a long when prior-24h realized skewness exceeds this, and a short when it is below the negative of this
     impact_mult: float | None = None  # if set, skip a fade when this hour's |return|/sqrt(volume) exceeds this multiple of the prior-24h median, in the direction being faded
     skip_cash_open: bool = False  # if set, skip a fill in the America/New_York 9 o'clock hour, which contains the 9:30 equity open. Positions already open still exit.
+    range_expand: float | None = None  # if set, skip a fade when the last 4-hour high-low range exceeds this multiple of the mean of the five preceding 4-hour ranges
 
 
 def _ny_cash_open(ts) -> bool:
@@ -221,6 +222,20 @@ def run_champ_slots(
             impact_r[1:] = C[1:] / C[:-1] - 1.0
             impact = np.abs(impact_r) / np.sqrt(np.where(panel["V"] > 0, panel["V"], np.nan))
         impact_med = pd.DataFrame(impact).rolling(24, min_periods=12).median().shift(1).values
+    n_range_skip = 0
+    rng_ratio = None
+    if cfg.range_expand is not None:
+        hi4 = pd.DataFrame(H).rolling(4, min_periods=4).max().values
+        lo4 = pd.DataFrame(L).rolling(4, min_periods=4).min().values
+        rng4 = hi4 - lo4
+        parts = []
+        for k in (4, 8, 12, 16, 20):
+            shifted = np.full_like(rng4, np.nan)
+            shifted[k:] = rng4[:-k]
+            parts.append(shifted)
+        prior_rng = np.nanmean(np.stack(parts, axis=0), axis=0)
+        with np.errstate(all="ignore"):
+            rng_ratio = rng4 / prior_rng
     eff = None
     if cfg.path_eff is not None:
         hour_step = np.full_like(C, np.nan)
@@ -669,6 +684,11 @@ def run_champ_slots(
                         ):
                             l_on = s_on = False
                             n_impact_skip += 1
+                    if l_on != s_on and cfg.range_expand is not None:
+                        ratio = float(rng_ratio[i, j])
+                        if np.isfinite(ratio) and ratio > cfg.range_expand:
+                            l_on = s_on = False
+                            n_range_skip += 1
                     if l_on != s_on and cfg.skew_max is not None:
                         g = float(skew24[i, j])
                         if np.isfinite(g) and ((l_on and g > cfg.skew_max) or (s_on and g < -cfg.skew_max)):
@@ -797,7 +817,7 @@ def run_champ_slots(
         "disp_skips": n_disp_skip, "trip_skips": n_trip_skip, "book_skips": n_book_skip,
         "clv_skips": n_clv_skip, "streak_skips": n_streak_skip, "tom_skips": n_tom_skip,
         "hour_echo_skips": n_hour_echo_skip, "eff_skips": n_eff_skip, "agree_skips": n_agree_skip,
-        "skew_skips": n_skew_skip, "impact_skips": n_impact_skip,
+        "skew_skips": n_skew_skip, "impact_skips": n_impact_skip, "range_skips": n_range_skip,
     }
 
 

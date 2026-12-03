@@ -54,6 +54,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.skew_max is None
     assert cfg.impact_mult is None
     assert cfg.skip_cash_open is False
+    assert cfg.range_expand is None
 
 
 def test_rounds_keep_frozen_books():
@@ -316,3 +317,10 @@ def test_rounds_keep_frozen_books():
     assert r40["results"]["C2_maker"]["cash_open"]["fit"]["ret"] < r40["results"]["C2_maker"]["base"]["fit"]["ret"]
     assert r40["activity"]["cash_open"]["S55_skips"] > 0
     assert r40["activity"]["cash_open"]["S55_trades"] == r40["activity"]["base"]["S55_trades"]
+    r41 = json.loads((ROOT / "c2_s55_iterate41.json").read_text())
+    for book, verdict in r41["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+        assert r41["results"][book]["range4"]["fit"]["ret"] < r41["results"][book]["base"]["fit"]["ret"]
+        assert r41["results"][book]["range4"]["val"]["ret"] < r41["results"][book]["base"]["val"]["ret"]
+    assert r41["activity"]["range4"]["S55_trades"] < r41["activity"]["base"]["S55_trades"]
