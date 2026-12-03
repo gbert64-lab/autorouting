@@ -1,5 +1,5 @@
 {
-  "count": 64,
+  "count": 65,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -386,6 +386,12 @@
       "round": 71,
       "rule": "oi_against",
       "result": "No nominee. Skipping a fade when this name's open interest rose while the other names' open interest fell, or the mirror, missed the fit window on every book. September was worse on every book. Live S55 fit +25.41 to +22.93 and September +2.33 to +0.05, drawdown 5.78 to 8.44. C2 taker September +10.38 to -1.37. C2 maker September +7.93 to -6.49. The later window is not a result. Binance was not consulted. oi_against stays off."
+    },
+    {
+      "n": 65,
+      "round": 72,
+      "rule": "down_beta",
+      "result": "No nominee. Skipping a fade when downside beta is above 1 on an up day, or below 1 on a down day, missed the fit window on live S55 (+25.41 to +19.08). Both C2 blends cleared the fit window and missed September. C2 taker September +10.38 to +8.45. C2 maker September +7.93 to +4.83. The later window is not a result. Binance was not consulted. down_beta stays unset."
     }
   ]
 }
