@@ -1,5 +1,5 @@
 {
-  "count": 26,
+  "count": 27,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -158,6 +158,12 @@
       "round": 33,
       "rule": "streak_bars 3",
       "result": "No nominee. Skipping a fade after three hourly returns in a row in the direction being faded raised live S55 fit from +25.4% to +31.9% and September from +2.3% to +4.7%. September drawdown was 7.13% against a 6.78% allowance. Both C2 books missed the fit return. streak_bars stays unset."
+    },
+    {
+      "n": 27,
+      "round": 34,
+      "rule": "skip_tom_short",
+      "result": "No nominee. Refusing a new short on the turn of the month cleared fit and September on all three books, then gave October-December back on all three. Binance through 2026-06-07 does not show a reliable turn-of-month premium (Welch t 0.88), and a mid-month short holiday helps a plain fade too. skip_tom_short stays off."
     }
   ]
 }
