@@ -85,6 +85,7 @@ class ChampConfig:
     max_bar_jump: float | None = None  # if set, skip a new fade when the hour that just closed moved more than this in either direction
     semi_ratio: float | None = None  # if set, skip a fade whose prior-24h realized semivariance against the trade exceeds this multiple of the other side
     vol_spike: float | None = None  # if set, skip a new fade when this hour's dollar volume exceeds this multiple of the prior-24h median hour
+    near_extreme: float | None = None  # if set, skip a fade whose close is still within this fraction of the prior-24h high (short) or low (long)
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -170,6 +171,11 @@ def run_champ_slots(
     n_jump_skip = 0
     n_semi_skip = 0
     n_vol_skip = 0
+    n_extreme_skip = 0
+    hi24 = lo24 = None
+    if cfg.near_extreme is not None:
+        hi24 = pd.DataFrame(H).rolling(24, min_periods=12).max().values
+        lo24 = pd.DataFrame(L).rolling(24, min_periods=12).min().values
     vol_med = None
     if cfg.vol_spike is not None:
         vol_med = pd.DataFrame(panel["V"]).rolling(24, min_periods=12).median().shift(1).values
@@ -509,6 +515,18 @@ def run_champ_slots(
                         if prev > 0 and np.isfinite(now) and abs(now / prev - 1.0) > cfg.max_bar_jump:
                             l_on = s_on = False
                             n_jump_skip += 1
+                    if l_on != s_on and cfg.near_extreme is not None:
+                        close = float(C[i, j])
+                        if l_on and close > 0:
+                            low = float(lo24[i, j])
+                            if np.isfinite(low) and low > 0 and (close - low) / close < cfg.near_extreme:
+                                l_on = s_on = False
+                                n_extreme_skip += 1
+                        elif s_on:
+                            high = float(hi24[i, j])
+                            if np.isfinite(high) and high > 0 and close > 0 and (high - close) / high < cfg.near_extreme:
+                                l_on = s_on = False
+                                n_extreme_skip += 1
                     if l_on != s_on and cfg.vol_spike is not None:
                         traded = float(panel["V"][i, j])
                         base = float(vol_med[i, j])
@@ -557,6 +575,7 @@ def run_champ_slots(
         "oi_skips": n_oi_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
         "jump_skips": n_jump_skip, "semi_skips": n_semi_skip, "vol_skips": n_vol_skip,
+        "extreme_skips": n_extreme_skip,
     }
 
 
