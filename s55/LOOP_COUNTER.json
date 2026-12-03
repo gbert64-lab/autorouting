@@ -1,5 +1,5 @@
 {
-  "count": 37,
+  "count": 38,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -224,6 +224,12 @@
       "round": 44,
       "rule": "early_volume 0.7",
       "result": "No nominee. Skipping a fade whose first twelve hours already held 70% of the day's volume left live S55 at 107 trades. September rose from +2.33% to +2.34% on live S55 and from +10.38% to +10.39% on the C2 taker blend, short of one percentage point. The C2 maker fit rose and September fell. early_volume stays unset."
+    },
+    {
+      "n": 38,
+      "round": 45,
+      "rule": "carry_slope_bp 1",
+      "result": "No nominee. Skipping a fade when the last day's funding was more than 1 bp away from that coin's own prior-six-day pace raised live S55 fit from +25.4% to +30.6%. September fell from +2.3% to +1.6%. Both C2 books missed the fit window. carry_slope_bp stays unset."
     }
   ]
 }
