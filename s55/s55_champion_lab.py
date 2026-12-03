@@ -119,6 +119,7 @@ class ChampConfig:
     hour_break: bool = False  # if set, skip a short when this hour's close is above the prior hour's high, and a long when this hour's close is below the prior hour's low. A one-hour range break, not a higher high and a higher low.
     xspread: float | None = None  # if set, skip a fade when this hour's open spread exceeds this multiple of the other names' median open spread, and the open spread is at least 1 bp. The wide name, not the coin's own past spread.
     season_spread: float | None = None  # if set, skip a fade when this hour's open spread exceeds this multiple of the open spread 24 hours earlier, and the open spread is at least 1 bp. The same hour yesterday, not the trailing median and not the other names.
+    season_volume: float | None = None  # if set, skip a short when this hour's dollar volume exceeds this multiple of the volume 24 hours earlier and the hour's return is positive, and a long when the volume exceeds the multiple and the hour's return is negative. The same hour yesterday, not the trailing median.
 
 
 def _ny_cash_open(ts) -> bool:
@@ -226,6 +227,7 @@ def run_champ_slots(
     n_brk_skip = 0
     n_xs_skip = 0
     n_season_skip = 0
+    n_svol_skip = 0
     week_ret = None
     absorb_quiet = None
     absorb_flow = None
@@ -295,6 +297,23 @@ def run_champ_slots(
             np.isfinite(sp_ss[24:]) & np.isfinite(sp_yest[24:]) & (sp_yest[24:] > 0.0)
             & (sp_ss[24:] >= 1.0) & (sp_ss[24:] > cfg.season_spread * sp_yest[24:])
         )
+    svol_up = None
+    svol_dn = None
+    if cfg.season_volume is not None:
+        svol_up = np.zeros(C.shape, dtype=bool)
+        svol_dn = np.zeros(C.shape, dtype=bool)
+        v_ss = np.asarray(panel["V"], dtype=float)
+        v_yest = np.full_like(v_ss, np.nan)
+        v_yest[24:] = v_ss[:-24]
+        step_ss = np.full_like(C, np.nan)
+        with np.errstate(all="ignore"):
+            step_ss[1:] = C[1:] / C[:-1] - 1.0
+        hot_ss = (
+            np.isfinite(v_ss[24:]) & np.isfinite(v_yest[24:]) & (v_yest[24:] > 0.0)
+            & (v_ss[24:] > cfg.season_volume * v_yest[24:])
+        )
+        svol_up[24:] = hot_ss & np.isfinite(step_ss[24:]) & (step_ss[24:] > 0.0)
+        svol_dn[24:] = hot_ss & np.isfinite(step_ss[24:]) & (step_ss[24:] < 0.0)
     book_lead = None
     abs_ac48 = None
     if cfg.abs_ac is not None:
@@ -1103,6 +1122,10 @@ def run_champ_slots(
                         if bool(season_wide[i, j]):
                             l_on = s_on = False
                             n_season_skip += 1
+                    if l_on != s_on and cfg.season_volume is not None and i >= 24:
+                        if (s_on and bool(svol_up[i, j])) or (l_on and bool(svol_dn[i, j])):
+                            l_on = s_on = False
+                            n_svol_skip += 1
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))
@@ -1118,7 +1141,7 @@ def run_champ_slots(
         "sign_skips": n_sign_skip, "early_vol_skips": n_early_vol_skip, "slope_skips": n_slope_skip,
         "coskew_skips": n_coskew_skip, "widen_skips": n_widen_skip, "catch_skips": n_catch_skip,
         "week_skips": n_week_skip, "lead_skips": n_lead_skip, "cluster_skips": n_cluster_skip,
-        "absorb_skips": n_absorb_skip, "lead6_skips": n_lead6_skip, "dow_skips": n_dow_skip, "brk_skips": n_brk_skip, "xs_skips": n_xs_skip, "season_skips": n_season_skip,
+        "absorb_skips": n_absorb_skip, "lead6_skips": n_lead6_skip, "dow_skips": n_dow_skip, "brk_skips": n_brk_skip, "xs_skips": n_xs_skip, "season_skips": n_season_skip, "svol_skips": n_svol_skip,
         "oi_skips": n_oi_skip, "oi_drop_skips": n_oidrop_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip,
         "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
