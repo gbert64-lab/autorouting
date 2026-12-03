@@ -1,5 +1,5 @@
 {
-  "count": 15,
+  "count": 16,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -92,6 +92,12 @@
       "round": 22,
       "rule": "semi_ratio 2",
       "result": "No nominee. Skipping a fade when prior-24h semivariance is one-sided by more than 2x cut the fit return on all three books and made September negative on all three. Live S55 fit fell from +25.4% to +19.2%. semi_ratio stays unset."
+    },
+    {
+      "n": 16,
+      "round": 23,
+      "rule": "vol_spike 2",
+      "result": "No nominee. Skipping a fade in an hour whose dollar volume is more than twice the coin's own prior-day median hour cut the fit return on all three books and made September negative on all three. Live S55 fit fell from +25.4% to -5.1%. vol_spike stays unset."
     }
   ]
 }
