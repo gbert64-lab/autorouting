@@ -1,5 +1,5 @@
 {
-  "count": 34,
+  "count": 35,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -206,6 +206,12 @@
       "round": 41,
       "rule": "range_expand 2",
       "result": "No nominee. Skipping a fade when the last four hours' high-low range was more than twice the recent pace sent live S55 fit from +25.4% to -3.6% and September from +2.3% to -4.1%. Both C2 books missed the fit window and finished September worse. range_expand stays unset."
+    },
+    {
+      "n": 35,
+      "round": 42,
+      "rule": "carry_unwind_bp 2",
+      "result": "No nominee. Skipping a fade when lagged funding moved more than 2 bp against it raised live S55 fit from +25.4% to +34.7%. September rose from +2.3% to +2.8%, short of one percentage point. Both C2 books missed the fit window. carry_unwind_bp stays unset."
     }
   ]
 }
