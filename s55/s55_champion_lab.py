@@ -82,6 +82,7 @@ class ChampConfig:
     skip_weekend: bool = False  # if set, skip a fill on Saturday or Sunday UTC. Positions already open still exit.
     cool_after_stop: int | None = None  # if set, a hard-stop close waits this many bars instead of `cool`
     min_abs_ret24: float | None = None  # if set, skip a new fade whose absolute prior 24h return is below this
+    max_bar_jump: float | None = None  # if set, skip a new fade when the hour that just closed moved more than this in either direction
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -164,6 +165,7 @@ def run_champ_slots(
     n_weekend_skip = 0
     n_stop_cool = 0
     n_small_skip = 0
+    n_jump_skip = 0
     sp_med = None
     if cfg.spread_shock is not None:
         sp_med = pd.DataFrame(SP_O).rolling(24, min_periods=12).median().shift(1).values
@@ -477,6 +479,12 @@ def run_champ_slots(
                             traded = float(vol24h[i, j])
                             if (not np.isfinite(traded)) or traded < cfg.min_vol24h_usd:
                                 l_on = s_on = False
+                    if l_on != s_on and cfg.max_bar_jump is not None and i > 0:
+                        prev = float(C[i - 1, j])
+                        now = float(C[i, j])
+                        if prev > 0 and np.isfinite(now) and abs(now / prev - 1.0) > cfg.max_bar_jump:
+                            l_on = s_on = False
+                            n_jump_skip += 1
                     if l_on != s_on and cfg.min_abs_ret24 is not None:
                         rj = float(ret24[i, j])
                         if (not np.isfinite(rj)) or abs(rj) < cfg.min_abs_ret24:
@@ -511,6 +519,7 @@ def run_champ_slots(
         "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip,
         "oi_skips": n_oi_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
+        "jump_skips": n_jump_skip,
     }
 
 
