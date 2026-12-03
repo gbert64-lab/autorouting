@@ -58,6 +58,11 @@ class ChampConfig:
     maker_first: bool = False
     vol_scale: bool = False
     soft_bandit: bool = False  # 0.75x..1.25x rolling 45d closed coin PnL tilt (strictly causal!)
+    # Research overlays. Defaults reproduce the frozen books exactly.
+    ignore_genome_exit: bool = False
+    scale_out_ret: float | None = None  # one-shot: close half (integer) next open after close-mark >= this
+    vol_stop_k: float | None = None  # if set, stop at entry = clip(k * 1-day vol, floor, 20%)
+    vol_stop_floor: float = 0.04  # Dai 2021 / Fan 2024: floors under ~10% get eaten by costs; 4% was the round-1 default
 
 
 def run_champ_slots(
@@ -97,9 +102,14 @@ def run_champ_slots(
     cool_until = np.full(n_c, -10**9, dtype=int)
     trade_fee = np.zeros(n_c, dtype=float)
     trade_fund = np.zeros(n_c, dtype=float)
+    realized_gross = np.zeros(n_c, dtype=float)
+    entry_notional = np.zeros(n_c, dtype=float)
+    stop_pct = np.full(n_c, cfg.hard_stop_pct, dtype=float)
+    scale_done = np.zeros(n_c, dtype=bool)
     last_mk = np.zeros(n_c, dtype=float)  # carry forward across weekend/closed bars!
 
     pend_close = [None] * n_c
+    pend_scale = [False] * n_c
     pend_open = []
     # Causal rolling closed-trade history per ticker: list of (close_i, ret_on_notional)
     coin_closed_hist = [[] for _ in range(n_c)]
@@ -123,20 +133,37 @@ def run_champ_slots(
         fe = abs(q) * px * fee_rate
         gross = p * q * (px - entry_px[j])
         cash += gross - fe
-        notional = abs(q) * entry_px[j]
-        net = gross - trade_fee[j] - fe + trade_fund[j]
+        notional = entry_notional[j] if entry_notional[j] > 0 else abs(q) * entry_px[j]
+        net = realized_gross[j] + gross - trade_fee[j] - fe + trade_fund[j]
         coin_closed_hist[j].append((i, net / notional if notional > 0 else 0.0))
         trades.append(
             {
                 "mkt": tickers[j], "side": "long" if p > 0 else "short",
                 "open_i": int(entry_i[j]), "close_i": int(i), "bars": int(i - entry_i[j]),
                 "entry": float(entry_px[j]), "exit": float(px), "notional": float(notional),
-                "gross": float(gross), "fees": float(trade_fee[j] + fe), "funding": float(trade_fund[j]),
+                "gross": float(realized_gross[j] + gross), "fees": float(trade_fee[j] + fe), "funding": float(trade_fund[j]),
                 "net": float(net), "reason": reason,
             }
         )
         pos[j] = 0; qty[j] = 0.0; entry_px[j] = 0.0; peak_ret[j] = 0.0
-        trade_fee[j] = 0.0; trade_fund[j] = 0.0; cool_until[j] = i + cfg.cool
+        trade_fee[j] = 0.0; trade_fund[j] = 0.0; realized_gross[j] = 0.0
+        entry_notional[j] = 0.0
+        scale_done[j] = False; stop_pct[j] = cfg.hard_stop_pct
+        cool_until[j] = i + cfg.cool
+
+    def scale_half(j: int, i: int, px: float, fee_rate: float):
+        nonlocal cash
+        close_q = float(math.floor(qty[j] / 2.0))
+        if close_q < 1.0:
+            scale_done[j] = True
+            return
+        gross = pos[j] * close_q * (px - entry_px[j])
+        fe = close_q * px * fee_rate
+        cash += gross - fe
+        realized_gross[j] += gross
+        trade_fee[j] += fe
+        qty[j] -= close_q
+        scale_done[j] = True
 
     def mark_eq(i: int) -> float:
         eq = cash
@@ -157,6 +184,13 @@ def run_champ_slots(
                 px = float(BO[i, j]) if pos[j] > 0 else float(AO[i, j])
                 close_pos(j, i, px, pend_close[j], tkr_fees[j])
             pend_close[j] = None
+
+        # 1b. One-shot scale-out queued at the prior close. Taker at this open. Skipped when a full close already ran.
+        for j in range(n_c):
+            if pend_scale[j] and pos[j] != 0 and VALID[i, j]:
+                px = float(BO[i, j]) if pos[j] > 0 else float(AO[i, j])
+                scale_half(j, i, px, tkr_fees[j])
+            pend_scale[j] = False
 
         # 2. Execute pending opens
         next_pend_open = []
@@ -229,6 +263,12 @@ def run_champ_slots(
                         cash -= fe
                         pos[j] = sd; qty[j] = q; entry_px[j] = px; entry_i[j] = i; peak_ret[j] = 0.0
                         last_mk[j] = px; trade_fee[j] = fe; trade_fund[j] = 0.0
+                        realized_gross[j] = 0.0; entry_notional[j] = q * px; scale_done[j] = False
+                        if cfg.vol_stop_k is not None and i > 0 and np.isfinite(vol72[i - 1, j]) and vol72[i - 1, j] > 0:
+                            day_vol = float(vol72[i - 1, j] * math.sqrt(24.0))
+                            stop_pct[j] = float(np.clip(cfg.vol_stop_k * day_vol, cfg.vol_stop_floor, 0.20))
+                        else:
+                            stop_pct[j] = cfg.hard_stop_pct
         pend_open = next_pend_open
 
         # 3. Funding + Hard Stop + Structural Profit-Lock Ratchet (conservatively checked BEFORE updating peak_ret!)
@@ -242,7 +282,7 @@ def run_champ_slots(
 
             if VALID[i, j]:
                 # Determine current active stop return floor based ONLY on peak_ret achieved BEFORE bar i!
-                stop_ret_floor = -cfg.hard_stop_pct
+                stop_ret_floor = -float(stop_pct[j])
                 stop_reason = "stop"
                 if cfg.profit_lock:
                     if peak_ret[j] >= cfg.trail_trigger:
@@ -289,8 +329,15 @@ def run_champ_slots(
             if pos[j] != 0:
                 if i - entry_i[j] >= cfg.maxhold:
                     pend_close[j] = "maxhold"
-                elif X_sig[i, j]:
+                elif (not cfg.ignore_genome_exit) and X_sig[i, j]:
                     pend_close[j] = "exit"
+                elif (
+                    cfg.scale_out_ret is not None
+                    and (not scale_done[j])
+                    and peak_ret[j] >= cfg.scale_out_ret
+                    and qty[j] >= 2.0
+                ):
+                    pend_scale[j] = True
             else:
                 if i >= cool_until[j] and VALID[i, j]:
                     l_on, s_on = bool(L_sig[i, j]), bool(S_sig[i, j])
