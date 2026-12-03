@@ -133,6 +133,7 @@ class ChampConfig:
     book_match: float | None = None  # if set, skip a short when the other names' 24-hour return is above 1% and this coin's return is within this slack of that book return, and the day is up. Skip a long on the mirror. A day the book carried, not a name that led the book.
     thin_oi: float | None = None  # if set, skip a short when open interest is below this fraction of the coin's own trailing 168-hour median and the day is up. Skip a long on the mirror. The median excludes the current hour and needs 24 finite hours. A thin inventory, not a change in open interest and not one name's share of the book.
     oi_against: bool = False  # if set, skip a short when this coin's open interest is higher than 24 hours ago, the other names' open interest is lower, and the day is up. Skip a long on the mirror. At least four other names must be finite. Inventory that moved against the book, not a thin level and not one name's share of a book that is itself adding.
+    down_beta: float | None = None  # if set, skip a short when the downside beta of this coin's hourly return on the leave-one-out book, over the prior 72 hours, is above this and the day is up. Skip a long when that beta is below this and the day is down. Only hours the book fell count, and at least 12 of them, with four other names. The premium for falling with the book, not a 72-hour volatility level.
 
 
 def _ny_cash_open(ts) -> bool:
@@ -262,6 +263,7 @@ def run_champ_slots(
     n_match_skip = 0
     n_thin_skip = 0
     n_against_skip = 0
+    n_down_skip = 0
     week_ret = None
     absorb_quiet = None
     absorb_flow = None
@@ -507,6 +509,41 @@ def run_champ_slots(
                 book_a[:, j] = np.where(denom >= 4, others / denom, np.nan)
         against_short = np.isfinite(chg_a) & np.isfinite(book_a) & (chg_a > 0) & (book_a < 0) & np.isfinite(day_a) & (day_a > 0)
         against_long = np.isfinite(chg_a) & np.isfinite(book_a) & (chg_a < 0) & (book_a > 0) & np.isfinite(day_a) & (day_a < 0)
+    down_short = None
+    down_long = None
+    if cfg.down_beta is not None:
+        c_d = np.asarray(panel["C"], dtype=float)
+        day_d = np.asarray(panel["ret24"], dtype=float)
+        r_d = np.full_like(c_d, np.nan)
+        with np.errstate(all="ignore"):
+            r_d[1:] = np.where(c_d[:-1] > 0, c_d[1:] / c_d[:-1] - 1.0, np.nan)
+        fin_d = np.isfinite(r_d)
+        cnt_d = fin_d.sum(axis=1)
+        sum_d = np.nansum(np.where(fin_d, r_d, 0.0), axis=1)
+        book_d = np.full_like(r_d, np.nan)
+        for j in range(r_d.shape[1]):
+            denom = cnt_d - fin_d[:, j].astype(int)
+            others = sum_d - np.where(fin_d[:, j], r_d[:, j], 0.0)
+            with np.errstate(all="ignore"):
+                book_d[:, j] = np.where(denom >= 4, others / denom, np.nan)
+        beta_d = np.full_like(r_d, np.nan)
+        hurdle = float(cfg.down_beta)
+        for j in range(r_d.shape[1]):
+            rj = r_d[:, j]
+            bj = book_d[:, j]
+            for t in range(71, r_d.shape[0]):
+                sl = slice(t - 71, t + 1)
+                msk = np.isfinite(rj[sl]) & np.isfinite(bj[sl]) & (bj[sl] < 0)
+                if int(msk.sum()) < 12:
+                    continue
+                x = bj[sl][msk]
+                y = rj[sl][msk]
+                vx = float(np.dot(x - x.mean(), x - x.mean()) / x.size)
+                if vx <= 0:
+                    continue
+                beta_d[t, j] = float(np.dot(y - y.mean(), x - x.mean()) / x.size) / vx
+        down_short = np.isfinite(beta_d) & (beta_d > hurdle) & np.isfinite(day_d) & (day_d > 0)
+        down_long = np.isfinite(beta_d) & (beta_d < hurdle) & np.isfinite(day_d) & (day_d < 0)
     book_lead = None
     abs_ac48 = None
     if cfg.abs_ac is not None:
@@ -1386,6 +1423,11 @@ def run_champ_slots(
                     ):
                         l_on = s_on = False
                         n_against_skip += 1
+                    if l_on != s_on and cfg.down_beta is not None and (
+                        (s_on and bool(down_short[i, j])) or (l_on and bool(down_long[i, j]))
+                    ):
+                        l_on = s_on = False
+                        n_down_skip += 1
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))
@@ -1401,7 +1443,7 @@ def run_champ_slots(
         "sign_skips": n_sign_skip, "early_vol_skips": n_early_vol_skip, "slope_skips": n_slope_skip,
         "coskew_skips": n_coskew_skip, "widen_skips": n_widen_skip, "catch_skips": n_catch_skip,
         "week_skips": n_week_skip, "lead_skips": n_lead_skip, "cluster_skips": n_cluster_skip,
-        "absorb_skips": n_absorb_skip, "lead6_skips": n_lead6_skip, "dow_skips": n_dow_skip, "brk_skips": n_brk_skip, "xs_skips": n_xs_skip, "season_skips": n_season_skip, "svol_skips": n_svol_skip, "oirun_skips": n_oirun_skip, "oihalf_skips": n_oihalf_skip, "vollead_skips": n_vollead_skip, "vollevel_skips": n_vollevel_skip, "volcommon_skips": n_volcommon_skip, "flow_skips": n_flow_skip, "dip_skips": n_dip_skip, "span_skips": n_span_skip, "match_skips": n_match_skip, "thin_skips": n_thin_skip, "against_skips": n_against_skip,
+        "absorb_skips": n_absorb_skip, "lead6_skips": n_lead6_skip, "dow_skips": n_dow_skip, "brk_skips": n_brk_skip, "xs_skips": n_xs_skip, "season_skips": n_season_skip, "svol_skips": n_svol_skip, "oirun_skips": n_oirun_skip, "oihalf_skips": n_oihalf_skip, "vollead_skips": n_vollead_skip, "vollevel_skips": n_vollevel_skip, "volcommon_skips": n_volcommon_skip, "flow_skips": n_flow_skip, "dip_skips": n_dip_skip, "span_skips": n_span_skip, "match_skips": n_match_skip, "thin_skips": n_thin_skip, "against_skips": n_against_skip, "down_skips": n_down_skip,
         "oi_skips": n_oi_skip, "oi_drop_skips": n_oidrop_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip, "macro_skips": n_macro_skip, "futures_skips": n_futures_skip,
         "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,

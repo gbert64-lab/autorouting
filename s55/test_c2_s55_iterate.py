@@ -85,6 +85,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.book_match is None
     assert cfg.thin_oi is None
     assert cfg.oi_against is False
+    assert cfg.down_beta is None
 
 
 def test_rounds_keep_frozen_books():
@@ -725,3 +726,25 @@ def test_rounds_keep_frozen_books():
     assert r71["activity"]["base"]["S55_trades"] == 107
     assert r71["activity"]["base"]["C2_taker_trades"] == 694
     assert r71["activity"]["base"]["C2_maker_trades"] == 685
+    r72 = json.loads((ROOT / "c2_s55_iterate72.json").read_text())
+    assert r72["down_beta"] == 1.0
+    assert r72["beta_hours"] == 72
+    assert r72["min_down_hours"] == 12
+    for book, verdict in r72["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+    assert r72["results"]["S55"]["b1"]["fit"]["ret"] < r72["results"]["S55"]["base"]["fit"]["ret"]
+    assert r72["results"]["S55"]["b1"]["val"]["ret"] > r72["results"]["S55"]["base"]["val"]["ret"]
+    assert r72["results"]["C2_taker"]["b1"]["fit"]["ret"] >= r72["results"]["C2_taker"]["base"]["fit"]["ret"]
+    assert r72["results"]["C2_taker"]["b1"]["val"]["ret"] < r72["results"]["C2_taker"]["base"]["val"]["ret"]
+    assert r72["results"]["C2_taker"]["b1"]["val"]["sh"] < r72["results"]["C2_taker"]["base"]["val"]["sh"]
+    assert r72["results"]["C2_maker"]["b1"]["fit"]["ret"] >= r72["results"]["C2_maker"]["base"]["fit"]["ret"]
+    assert r72["results"]["C2_maker"]["b1"]["val"]["ret"] < r72["results"]["C2_maker"]["base"]["val"]["ret"]
+    assert r72["results"]["C2_maker"]["b1"]["val"]["sh"] < r72["results"]["C2_maker"]["base"]["val"]["sh"]
+    assert r72["activity"]["b1"]["S55_skips"] > 0
+    assert r72["activity"]["b1"]["S55_trades"] < r72["activity"]["base"]["S55_trades"]
+    assert r72["activity"]["b1"]["C2_taker_trades"] < r72["activity"]["base"]["C2_taker_trades"]
+    assert r72["activity"]["b1"]["C2_maker_trades"] < r72["activity"]["base"]["C2_maker_trades"]
+    assert r72["activity"]["base"]["S55_trades"] == 107
+    assert r72["activity"]["base"]["C2_taker_trades"] == 694
+    assert r72["activity"]["base"]["C2_maker_trades"] == 685
