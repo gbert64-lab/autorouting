@@ -83,6 +83,7 @@ class ChampConfig:
     cool_after_stop: int | None = None  # if set, a hard-stop close waits this many bars instead of `cool`
     min_abs_ret24: float | None = None  # if set, skip a new fade whose absolute prior 24h return is below this
     max_bar_jump: float | None = None  # if set, skip a new fade when the hour that just closed moved more than this in either direction
+    semi_ratio: float | None = None  # if set, skip a fade whose prior-24h realized semivariance against the trade exceeds this multiple of the other side
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -166,6 +167,24 @@ def run_champ_slots(
     n_stop_cool = 0
     n_small_skip = 0
     n_jump_skip = 0
+    n_semi_skip = 0
+    semi_dn = semi_up = None
+    if cfg.semi_ratio is not None:
+        bar_ret = np.full_like(C, np.nan)
+        with np.errstate(all="ignore"):
+            bar_ret[1:] = C[1:] / C[:-1] - 1.0
+        neg_sq = np.where(np.isfinite(bar_ret) & (bar_ret < 0.0), bar_ret * bar_ret, 0.0)
+        pos_sq = np.where(np.isfinite(bar_ret) & (bar_ret > 0.0), bar_ret * bar_ret, 0.0)
+        n_fin = np.isfinite(bar_ret).astype(float)
+
+        def _roll24(a: np.ndarray) -> np.ndarray:
+            csum = np.cumsum(a, axis=0)
+            out = csum.copy()
+            out[24:] = csum[24:] - csum[:-24]
+            out[:23] = np.nan
+            return out
+
+        semi_dn, semi_up, semi_n = _roll24(neg_sq), _roll24(pos_sq), _roll24(n_fin)
     sp_med = None
     if cfg.spread_shock is not None:
         sp_med = pd.DataFrame(SP_O).rolling(24, min_periods=12).median().shift(1).values
@@ -485,6 +504,13 @@ def run_champ_slots(
                         if prev > 0 and np.isfinite(now) and abs(now / prev - 1.0) > cfg.max_bar_jump:
                             l_on = s_on = False
                             n_jump_skip += 1
+                    if l_on != s_on and cfg.semi_ratio is not None and np.isfinite(semi_n[i, j]) and semi_n[i, j] >= 12:
+                        down = float(semi_dn[i, j])
+                        up = float(semi_up[i, j])
+                        one_sided = (l_on and down > cfg.semi_ratio * up) or (s_on and up > cfg.semi_ratio * down)
+                        if one_sided:
+                            l_on = s_on = False
+                            n_semi_skip += 1
                     if l_on != s_on and cfg.min_abs_ret24 is not None:
                         rj = float(ret24[i, j])
                         if (not np.isfinite(rj)) or abs(rj) < cfg.min_abs_ret24:
@@ -519,7 +545,7 @@ def run_champ_slots(
         "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip,
         "oi_skips": n_oi_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
-        "jump_skips": n_jump_skip,
+        "jump_skips": n_jump_skip, "semi_skips": n_semi_skip,
     }
 
 
