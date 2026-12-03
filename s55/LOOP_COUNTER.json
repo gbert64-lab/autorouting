@@ -1,5 +1,5 @@
 {
-  "count": 54,
+  "count": 55,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -326,6 +326,12 @@
       "round": 61,
       "rule": "vol_lead",
       "result": "No nominee. Skipping a fade when lagged volume led the next hour's return raised live S55 fit from +25.41% to +33.43%. September rose from +2.33% to +2.57%, short of one percentage point. Both C2 blends cleared the fit window and missed September. vol_lead stays unset."
+    },
+    {
+      "n": 55,
+      "round": 62,
+      "rule": "vol_level",
+      "result": "No nominee. Skipping a fade when 72-hour volatility is more than twice the coin's own prior week cleared the fit window and September on every book. October-December misses on live S55 and the C2 taker blend. The 1.5x and 3x neighbors do not clear. Binance through 2026-06-07 does not support the skip. vol_level stays unset."
     }
   ]
 }
