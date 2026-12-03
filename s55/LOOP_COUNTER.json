@@ -1,5 +1,5 @@
 {
-  "count": 40,
+  "count": 41,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -242,6 +242,12 @@
       "round": 47,
       "rule": "spread_widen 2",
       "result": "No nominee. Skipping a fade when the hour's close spread was more than twice that hour's open spread raised the fit window on every book. Live S55 September was unchanged at +2.33%. The C2 taker September fell from +10.38% to +10.28%. The C2 maker September fell from +7.9% to +4.1%. spread_widen stays unset."
+    },
+    {
+      "n": 41,
+      "round": 48,
+      "rule": "catchup_min 0.01",
+      "result": "No nominee. Skipping a low-volume name that lagged a book move of more than 1% raised live S55 fit from +25.41% to +27.12% and cut September from +2.33% to +0.85%. The C2 taker blend fit rose and September fell from +10.38% to +9.30%. The C2 maker blend missed the fit window. catchup_min stays unset."
     }
   ]
 }
