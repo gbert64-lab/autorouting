@@ -1,6 +1,6 @@
-# C2 and live S55: sixteen locked rounds
+# C2 and live S55: seventeen locked rounds
 
-Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September. Round 9 skips names under $1M of trailing volume and loses September. Round 10 cuts a loser at 72 hours and misses the fit window on every book. Round 11 keeps only a cross-sectional fade and misses both the fit window and September. Round 12 skips new shorts after a broad up day and clears the gate for live S55 at one threshold. The neighbors do not, so the switch stays off. Round 13 gives a winner one extra day at the hold cap and misses the fit window on every book. Round 14 skips a new trade that would pay more than 1 bp of trailing funding. Live S55's fit rises and September misses. Both C2 blends miss the fit window. Round 15 skips a fade into a 5% open-interest build and misses the fit window on every book. Round 16 skips a fill when the open spread has doubled versus the coin's own prior day. It does not bind on live S55 or the C2 taker blend until after September, and it makes the C2 maker September worse.
+Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September. Round 9 skips names under $1M of trailing volume and loses September. Round 10 cuts a loser at 72 hours and misses the fit window on every book. Round 11 keeps only a cross-sectional fade and misses both the fit window and September. Round 12 skips new shorts after a broad up day and clears the gate for live S55 at one threshold. The neighbors do not, so the switch stays off. Round 13 gives a winner one extra day at the hold cap and misses the fit window on every book. Round 14 skips a new trade that would pay more than 1 bp of trailing funding. Live S55's fit rises and September misses. Both C2 blends miss the fit window. Round 15 skips a fade into a 5% open-interest build and misses the fit window on every book. Round 16 skips a fill when the open spread has doubled versus the coin's own prior day. It does not bind on live S55 or the C2 taker blend until after September, and it makes the C2 maker September worse. Round 17 refuses new fills in the six thinnest UTC hours and misses the fit window on every book.
 
 Fees are the FCM Tier-0 override: 12.0 / 2.0 bp crypto and equities, 0.72 / 0.12 bp metals and indices. Engine is `run_champ_slots`. C2 is the frozen six-config blend (weights 10, 9, 6, 2, 2, 1 over 30), taker and maker separately. Live S55 is the 15% stop, taker, no profit-lock, no vol-scale, no bandit book. Genome `xpr-13626` was not edited.
 
@@ -276,3 +276,22 @@ No nominee. The later window looks better on every book and is not a result.
 | C2 maker, 2× spread | +42.5% / 4.95 / 6.7% | +5.5% / 2.39 / 4.0% | +62.6% / 6.59 / 4.5% |
 
 `spread_shock` stays unset. The train checksum is still $12,891.28.
+
+## Round 17 — no new fill in the six thinnest hours
+
+Admati and Pfleiderer (Review of Financial Studies, 1988) show that discretionary liquidity concentrates, so a taker in a thin hour pays more for immediacy. Before any return was computed, the fit window's mean book dollar volume was ranked by UTC hour. The six thinnest hours are 03, 04, 06, 07, 11, and 21. A pending open is refused when the fill bar falls in one of those hours. The order is not retried.
+
+It fires. Live S55 refuses 60 opens and goes from 107 trades to 103. The C2 taker blend refuses 347 opens and goes from 694 trades to 679. The C2 maker blend refuses 378 opens.
+
+Every book misses the fit-return gate. Live S55 fit falls from +25.4% to +10.2%. C2 taker falls from +39.3% to +23.0%. C2 maker falls from +42.5% to +26.4%. September looks better on live S55 and is not a result, because the fit gate failed. No nominee.
+
+| Book | Fit | September | Oct 1–Dec 2 |
+|---|---|---|---|
+| S55 frozen | +25.4% / 2.64 / 12.4% | +2.3% / 0.90 / 5.8% | +51.8% / 5.67 / 7.1% |
+| S55, thin hours off | +10.2% / 1.35 / 15.5% | +14.0% / 3.91 / 5.8% | +64.9% / 5.69 / 6.7% |
+| C2 taker frozen | +39.3% / 4.61 / 7.6% | +10.4% / 4.61 / 3.8% | +56.3% / 6.70 / 3.8% |
+| C2 taker, thin hours off | +23.0% / 3.33 / 6.5% | +11.8% / 5.36 / 4.2% | +58.7% / 6.08 / 5.8% |
+| C2 maker frozen | +42.5% / 4.95 / 6.7% | +7.9% / 3.44 / 4.0% | +59.5% / 6.43 / 4.5% |
+| C2 maker, thin hours off | +26.4% / 3.72 / 6.2% | +9.0% / 4.07 / 4.2% | +57.1% / 6.17 / 5.3% |
+
+`skip_utc_hours` stays empty. The train checksum is still $12,891.28.

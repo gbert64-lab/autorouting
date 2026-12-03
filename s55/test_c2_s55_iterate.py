@@ -30,6 +30,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.adverse_funding_bp is None
     assert cfg.oi_build_min is None
     assert cfg.spread_shock is None
+    assert cfg.skip_utc_hours == ()
 
 
 def test_rounds_keep_frozen_books():
@@ -106,3 +107,10 @@ def test_rounds_keep_frozen_books():
     assert abs(r16["results"]["S55"]["shock_2x"]["fit"]["ret"] - r16["results"]["S55"]["base"]["fit"]["ret"]) < 1e-6
     assert r16["results"]["C2_maker"]["shock_2x"]["val"]["ret"] < r16["results"]["C2_maker"]["base"]["val"]["ret"]
     assert r16["activity"]["shock_2x"]["S55_skips"] > 0
+    r17 = json.loads((ROOT / "c2_s55_iterate17.json").read_text())
+    for book, verdict in r17["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+        assert r17["results"][book]["quiet6"]["fit"]["ret"] < r17["results"][book]["base"]["fit"]["ret"]
+    assert r17["quiet_utc_hours"] == [3, 4, 6, 7, 11, 21]
+    assert r17["activity"]["quiet6"]["S55_skips"] > 0
