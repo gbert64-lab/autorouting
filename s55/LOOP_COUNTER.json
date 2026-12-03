@@ -1,5 +1,5 @@
 {
-  "count": 46,
+  "count": 47,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -278,6 +278,12 @@
       "round": 53,
       "rule": "lead_6h 0.01",
       "result": "No nominee. Skipping a fade of a coin that led the other names by more than 1% over six hours cut live S55 fit from +25.41% to +0.24% and sent September from +2.33% to -1.41%. Both C2 blends missed the fit window and finished September worse. lead_6h stays unset."
+    },
+    {
+      "n": 47,
+      "round": 54,
+      "rule": "dow_bar",
+      "result": "No nominee. Skipping a fade of one Dow-theory bar cut live S55 fit from +25.41% to +14.58% and sent September from +2.33% to -5.85%. Both C2 blends missed the fit window and finished September worse. dow_bar stays off."
     }
   ]
 }
