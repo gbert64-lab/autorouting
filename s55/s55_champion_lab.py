@@ -105,6 +105,7 @@ class ChampConfig:
     range_expand: float | None = None  # if set, skip a fade when the last 4-hour high-low range exceeds this multiple of the mean of the five preceding 4-hour ranges
     carry_unwind_bp: float | None = None  # if set, skip a long when lagged 24h funding rose by more than this many bp over the prior day, and a short when it fell by more than this. Distinct from the funding-level veto.
     sign_count: int | None = None  # if set, skip a fade when at least this many of the prior 24 hourly returns have the sign being faded. A count, not a consecutive streak.
+    early_volume: float | None = None  # if set, skip a fade when the first 12 hours hold at least this fraction of the 24h dollar volume and moved in the direction being faded
 
 
 def _ny_cash_open(ts) -> bool:
@@ -195,6 +196,7 @@ def run_champ_slots(
     n_funding_skip = 0
     n_carry_skip = 0
     n_sign_skip = 0
+    n_early_vol_skip = 0
     pos24 = neg24 = None
     if cfg.sign_count is not None:
         step = np.full_like(C, np.nan)
@@ -828,6 +830,20 @@ def run_champ_slots(
                         if consistent:
                             l_on = s_on = False
                             n_sign_skip += 1
+                    if l_on != s_on and cfg.early_volume is not None and i >= 24:
+                        c0 = float(C[i - 24, j])
+                        c1 = float(C[i - 12, j])
+                        if c0 > 0.0 and np.isfinite(c1) and c1 > 0.0:
+                            half = c1 / c0 - 1.0
+                            v1 = float(np.nansum(panel["V"][i - 23:i - 11, j]))
+                            v2 = float(np.nansum(panel["V"][i - 11:i + 1, j]))
+                            tot = v1 + v2
+                            early = tot > 0.0 and v1 / tot >= cfg.early_volume and (
+                                (s_on and half > 0.0) or (l_on and half < 0.0)
+                            )
+                            if early:
+                                l_on = s_on = False
+                                n_early_vol_skip += 1
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))
@@ -840,7 +856,7 @@ def run_champ_slots(
     return tr_df, eq, {
         "trades": len(tr_df), "maker_fills": maker_fills, "taker_fills": taker_fills,
         "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip, "carry_skips": n_carry_skip,
-        "sign_skips": n_sign_skip,
+        "sign_skips": n_sign_skip, "early_vol_skips": n_early_vol_skip,
         "oi_skips": n_oi_skip, "oi_drop_skips": n_oidrop_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip,
         "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
