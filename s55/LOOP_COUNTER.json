@@ -1,5 +1,5 @@
 {
-  "count": 58,
+  "count": 59,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -350,6 +350,12 @@
       "round": 65,
       "rule": "flow_corr",
       "result": "No nominee. Skipping a fade when the hourly return's correlation with the change in the other names' volume exceeds 0.3 raised the fit window on every book. Live S55 September rose from +2.33% to +4.47% and the drawdown widened from 5.78% to 6.86%, past the 6.78% allowance. Both C2 blends missed September. The later window is not a result. Binance was not consulted. flow_corr stays unset."
+    },
+    {
+      "n": 59,
+      "round": 66,
+      "rule": "skip_futures_open",
+      "result": "No promotion. Refusing a new fill in the America/New_York hour of the 18:00 futures open cleared the fit window and September on the C2 maker blend only. September rose from +7.93% to +9.37%. October-December rose from +59.46% to +59.82%, short of one percentage point. Live S55 September +2.33 to +2.34. C2 taker September +10.38 to +11.01, short of +11.38. Hour 17 and hour 19 miss September. Binance hour 18 averages +3.24 bp against +0.71 bp, and flattening it makes a fade worse. skip_futures_open stays off."
     }
   ]
 }
