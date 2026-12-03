@@ -81,6 +81,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.flow_corr is None
     assert cfg.skip_futures_open is False
     assert cfg.dip_add is None
+    assert cfg.range_span is None
 
 
 def test_rounds_keep_frozen_books():
@@ -643,3 +644,19 @@ def test_rounds_keep_frozen_books():
     assert r67["activity"]["base"]["S55_trades"] == 107
     assert r67["activity"]["base"]["C2_taker_trades"] == 694
     assert r67["activity"]["base"]["C2_maker_trades"] == 685
+    r68 = json.loads((ROOT / "c2_s55_iterate68.json").read_text())
+    assert abs(r68["range_span"] - (1.0 / 3.0)) < 1e-12
+    for book, verdict in r68["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+        assert r68["results"][book]["s33"]["fit"]["ret"] < r68["results"][book]["base"]["fit"]["ret"]
+        assert r68["results"][book]["s33"]["val"]["ret"] < r68["results"][book]["base"]["val"]["ret"]
+    assert r68["results"]["S55"]["s33"]["val"]["dd"] > r68["results"]["S55"]["base"]["val"]["dd"] + 1.0
+    assert r68["results"]["C2_taker"]["s33"]["val"]["ret"] < 0
+    assert r68["results"]["C2_taker"]["s33"]["val"]["sh"] < 0
+    assert r68["results"]["C2_maker"]["s33"]["val"]["ret"] < 0
+    assert r68["results"]["C2_maker"]["s33"]["val"]["sh"] < 0
+    assert r68["activity"]["s33"]["S55_trades"] < r68["activity"]["base"]["S55_trades"]
+    assert r68["activity"]["base"]["S55_trades"] == 107
+    assert r68["activity"]["base"]["C2_taker_trades"] == 694
+    assert r68["activity"]["base"]["C2_maker_trades"] == 685
