@@ -70,6 +70,7 @@ class ChampConfig:
     book_vol_scale: bool = False  # scale new entries by the same 0.65 inverse-vol clip, using the book's own trailing hourly vol
     book_vol_hi: float = 1.35  # upper clip for book_vol_scale; 1.35 matches the per-coin scaler. Not a fitted knob.
     maker_entries: str = ""  # "" follows maker_first. "short" makes short entries maker and leaves longs on maker_first.
+    min_vol24h_usd: float | None = None  # if set, skip a new entry when trailing 24h dollar volume is below this
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -106,6 +107,7 @@ def run_champ_slots(
     SP_O, FR1H, VALID = panel["SP_O"], panel["FR1H"], panel["VALID"]
     vol72 = panel["vol72"]
     ret168 = panel["ret168"] if cfg.skip_trend_vs_stop else None
+    vol24h = panel["vol24h_usd"] if cfg.min_vol24h_usd is not None else None
     tickers = panel["tickers"]
     n_c = len(tickers)
 
@@ -406,6 +408,11 @@ def run_champ_slots(
                             (l_on and r168 <= -cfg.hard_stop_pct) or (s_on and r168 >= cfg.hard_stop_pct)
                         ):
                             l_on = s_on = False
+                    if l_on != s_on:
+                        if cfg.min_vol24h_usd is not None:
+                            traded = float(vol24h[i, j])
+                            if (not np.isfinite(traded)) or traded < cfg.min_vol24h_usd:
+                                l_on = s_on = False
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))

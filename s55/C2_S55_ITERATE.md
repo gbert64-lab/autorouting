@@ -1,6 +1,6 @@
-# C2 and live S55: eight locked rounds
+# C2 and live S55: nine locked rounds
 
-Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September.
+Rounds 1–4 do not change the frozen books. Round 5 and round 7 each clear the written gate for live S55 only. In both cases a neighbor of the winning setting misses the fit window or September, so the frozen book stays the one that is published. Round 8 posts shorts as maker and does not clear September. Round 9 skips names under $1M of trailing volume and loses September.
 
 Fees are the FCM Tier-0 override: 12.0 / 2.0 bp crypto and equities, 0.72 / 0.12 bp metals and indices. Engine is `run_champ_slots`. C2 is the frozen six-config blend (weights 10, 9, 6, 2, 2, 1 over 30), taker and maker separately. Live S55 is the 15% stop, taker, no profit-lock, no vol-scale, no bandit book. Genome `xpr-13626` was not edited.
 
@@ -124,3 +124,22 @@ It fires. Live S55 goes from 0 maker fills to 76, with 30 taker fills left. The 
 | C2 taker maker short | +43.4% / 5.02 / 6.6% | +10.4% / 4.50 / 4.0% | +56.1% / 6.67 / 4.0% |
 
 The fit window keeps the fee savings. September does not: S55 September is +2.23% versus +2.33%, and C2 taker September is +10.36% versus +10.38%, with a lower Sharpe. No nominee. `maker_entries` stays empty. The train checksum is still $12,891.28.
+
+## Round 9 — skip a name that traded under $1M in the last day
+
+Amihud and Mendelson (Journal of Financial Economics, 1986) treat illiquidity as a cost the taker pays up front. The published gate on a new entry is a 15 bp spread. It does not look at how much traded. The floor here is $1,000,000 of trailing 24-hour dollar volume, a round number near the 10th percentile of fit-window S55 entries. The profit of that thin tail was not used to choose it. The check is at the decision close. The fill is still the next open.
+
+It fires. Full-sample trade counts fall from 107 to 105 on live S55, from 694 to 670 on the C2 taker blend, and from 685 to 661 on the C2 maker blend.
+
+The fit window improves on every book. September does not.
+
+| Book | Fit | September | Oct 1–Dec 2 |
+|---|---|---|---|
+| S55 frozen | +25.4% / 2.64 / 12.4% | +2.3% / 0.90 / 5.8% | +51.8% / 5.67 / 7.1% |
+| S55 under $1M skipped | +29.8% / 3.09 / 12.4% | −2.7% / −0.62 / 7.7% | +56.0% / 5.67 / 5.2% |
+| C2 taker frozen | +39.3% / 4.61 / 7.6% | +10.4% / 4.61 / 3.8% | +56.3% / 6.70 / 3.8% |
+| C2 taker under $1M skipped | +43.6% / 5.36 / 4.4% | +9.8% / 4.67 / 4.2% | +51.0% / 6.17 / 4.2% |
+| C2 maker frozen | +42.5% / 4.95 / 6.7% | +7.9% / 3.44 / 4.0% | +59.5% / 6.43 / 4.5% |
+| C2 maker under $1M skipped | +47.1% / 5.70 / 4.3% | +8.3% / 3.96 / 4.0% | +52.9% / 6.31 / 3.7% |
+
+S55 September goes negative and the drawdown is 7.69% against a 6.78% gate. C2 taker September is +9.82% versus +10.38%. C2 maker September is +8.28%, short of the required +8.93%. No nominee. `min_vol24h_usd` stays unset. The train checksum is still $12,891.28.

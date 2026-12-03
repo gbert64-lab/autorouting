@@ -1,0 +1,157 @@
+{
+  "floor_usd": 1000000.0,
+  "trades": {
+    "base": {
+      "S55": 107,
+      "C2_taker": 694,
+      "C2_maker": 685
+    },
+    "vol_floor_1m": {
+      "S55": 105,
+      "C2_taker": 670,
+      "C2_maker": 661
+    }
+  },
+  "results": {
+    "S55": {
+      "base": {
+        "fit": {
+          "ret": 25.41,
+          "dd": 12.38,
+          "sh": 2.64,
+          "days": 85
+        },
+        "val": {
+          "ret": 2.33,
+          "dd": 5.78,
+          "sh": 0.9,
+          "days": 30
+        },
+        "oos": {
+          "ret": 51.84,
+          "dd": 7.08,
+          "sh": 5.67,
+          "days": 63
+        }
+      },
+      "vol_floor_1m": {
+        "fit": {
+          "ret": 29.79,
+          "dd": 12.4,
+          "sh": 3.09,
+          "days": 85
+        },
+        "val": {
+          "ret": -2.71,
+          "dd": 7.69,
+          "sh": -0.62,
+          "days": 30
+        },
+        "oos": {
+          "ret": 56.03,
+          "dd": 5.22,
+          "sh": 5.67,
+          "days": 63
+        }
+      }
+    },
+    "C2_taker": {
+      "base": {
+        "fit": {
+          "ret": 39.32,
+          "dd": 7.63,
+          "sh": 4.61,
+          "days": 85
+        },
+        "val": {
+          "ret": 10.38,
+          "dd": 3.81,
+          "sh": 4.61,
+          "days": 30
+        },
+        "oos": {
+          "ret": 56.3,
+          "dd": 3.84,
+          "sh": 6.7,
+          "days": 63
+        }
+      },
+      "vol_floor_1m": {
+        "fit": {
+          "ret": 43.63,
+          "dd": 4.42,
+          "sh": 5.36,
+          "days": 85
+        },
+        "val": {
+          "ret": 9.82,
+          "dd": 4.17,
+          "sh": 4.67,
+          "days": 30
+        },
+        "oos": {
+          "ret": 50.97,
+          "dd": 4.24,
+          "sh": 6.17,
+          "days": 63
+        }
+      }
+    },
+    "C2_maker": {
+      "base": {
+        "fit": {
+          "ret": 42.51,
+          "dd": 6.71,
+          "sh": 4.95,
+          "days": 85
+        },
+        "val": {
+          "ret": 7.93,
+          "dd": 3.99,
+          "sh": 3.44,
+          "days": 30
+        },
+        "oos": {
+          "ret": 59.46,
+          "dd": 4.48,
+          "sh": 6.43,
+          "days": 63
+        }
+      },
+      "vol_floor_1m": {
+        "fit": {
+          "ret": 47.11,
+          "dd": 4.26,
+          "sh": 5.7,
+          "days": 85
+        },
+        "val": {
+          "ret": 8.28,
+          "dd": 3.99,
+          "sh": 3.96,
+          "days": 30
+        },
+        "oos": {
+          "ret": 52.92,
+          "dd": 3.72,
+          "sh": 6.31,
+          "days": 63
+        }
+      }
+    }
+  },
+  "verdict": {
+    "S55": {
+      "nominee_from_fit_and_val": null,
+      "meaningful_oos_change": false
+    },
+    "C2_taker": {
+      "nominee_from_fit_and_val": null,
+      "meaningful_oos_change": false
+    },
+    "C2_maker": {
+      "nominee_from_fit_and_val": null,
+      "meaningful_oos_change": false
+    }
+  }
+}
