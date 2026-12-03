@@ -1,5 +1,5 @@
 {
-  "count": 52,
+  "count": 53,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -314,6 +314,12 @@
       "round": 59,
       "rule": "oi_run",
       "result": "No nominee. Skipping a fade when open interest rose or fell for three hours in the direction being faded cut live S55 fit from +25.41% to +23.78% and sent September from +2.33% to -7.16%. Both C2 blends missed the fit window and finished September worse. oi_run stays off."
+    },
+    {
+      "n": 53,
+      "round": 60,
+      "rule": "oi_half",
+      "result": "No nominee. Skipping a fade when one coin took more than half the book's new open interest cut live S55 fit from +25.41% to +23.46%. September rose from +2.33% to +7.65% and is not a result. Both C2 blends missed the fit window. oi_half stays off."
     }
   ]
 }
