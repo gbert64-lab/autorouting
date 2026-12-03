@@ -100,6 +100,7 @@ class ChampConfig:
     path_eff: float | None = None  # if set, skip a fade whose |24h return| exceeds this fraction of the sum of absolute hourly returns
     agree_bars: int | None = None  # if set, skip a fade whose prior-24h return has the same sign as the return over this many hours
     skew_max: float | None = None  # if set, skip a long when prior-24h realized skewness exceeds this, and a short when it is below the negative of this
+    impact_mult: float | None = None  # if set, skip a fade when this hour's |return|/sqrt(volume) exceeds this multiple of the prior-24h median, in the direction being faded
 
 
 def _turn_of_month(ts) -> bool:
@@ -205,6 +206,14 @@ def run_champ_slots(
         skew24 = np.column_stack([
             pd.Series(step[:, j]).rolling(24, min_periods=18).skew().to_numpy() for j in range(n_c)
         ])
+    n_impact_skip = 0
+    impact = impact_med = impact_r = None
+    if cfg.impact_mult is not None:
+        impact_r = np.full_like(C, np.nan)
+        with np.errstate(all="ignore"):
+            impact_r[1:] = C[1:] / C[:-1] - 1.0
+            impact = np.abs(impact_r) / np.sqrt(np.where(panel["V"] > 0, panel["V"], np.nan))
+        impact_med = pd.DataFrame(impact).rolling(24, min_periods=12).median().shift(1).values
     eff = None
     if cfg.path_eff is not None:
         hour_step = np.full_like(C, np.nan)
@@ -639,6 +648,17 @@ def run_champ_slots(
                             if (s_on and loc > 1.0 - cfg.close_loc) or (l_on and loc < cfg.close_loc):
                                 l_on = s_on = False
                                 n_clv_skip += 1
+                    if l_on != s_on and cfg.impact_mult is not None and i > 0:
+                        hit = float(impact[i, j])
+                        base_imp = float(impact_med[i, j])
+                        move = float(impact_r[i, j])
+                        if (
+                            np.isfinite(hit) and np.isfinite(base_imp) and base_imp > 0.0 and np.isfinite(move)
+                            and hit > cfg.impact_mult * base_imp
+                            and ((s_on and move > 0.0) or (l_on and move < 0.0))
+                        ):
+                            l_on = s_on = False
+                            n_impact_skip += 1
                     if l_on != s_on and cfg.skew_max is not None:
                         g = float(skew24[i, j])
                         if np.isfinite(g) and ((l_on and g > cfg.skew_max) or (s_on and g < -cfg.skew_max)):
@@ -766,7 +786,7 @@ def run_champ_slots(
         "disp_skips": n_disp_skip, "trip_skips": n_trip_skip, "book_skips": n_book_skip,
         "clv_skips": n_clv_skip, "streak_skips": n_streak_skip, "tom_skips": n_tom_skip,
         "hour_echo_skips": n_hour_echo_skip, "eff_skips": n_eff_skip, "agree_skips": n_agree_skip,
-        "skew_skips": n_skew_skip,
+        "skew_skips": n_skew_skip, "impact_skips": n_impact_skip,
     }
 
 

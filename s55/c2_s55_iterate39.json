@@ -1,0 +1,163 @@
+{
+  "impact_mult": 2.0,
+  "activity": {
+    "base": {
+      "S55_skips": 0,
+      "S55_trades": 107,
+      "C2_taker_skips": 0,
+      "C2_taker_trades": 694,
+      "C2_maker_skips": 0,
+      "C2_maker_trades": 685
+    },
+    "impact2": {
+      "S55_skips": 266,
+      "S55_trades": 105,
+      "C2_taker_skips": 1513,
+      "C2_taker_trades": 685,
+      "C2_maker_skips": 1486,
+      "C2_maker_trades": 677
+    }
+  },
+  "results": {
+    "S55": {
+      "base": {
+        "fit": {
+          "ret": 25.41,
+          "dd": 12.38,
+          "sh": 2.64,
+          "days": 85
+        },
+        "val": {
+          "ret": 2.33,
+          "dd": 5.78,
+          "sh": 0.9,
+          "days": 30
+        },
+        "oos": {
+          "ret": 51.84,
+          "dd": 7.08,
+          "sh": 5.67,
+          "days": 63
+        }
+      },
+      "impact2": {
+        "fit": {
+          "ret": 10.88,
+          "dd": 10.51,
+          "sh": 1.5,
+          "days": 85
+        },
+        "val": {
+          "ret": -7.05,
+          "dd": 11.39,
+          "sh": -2.01,
+          "days": 30
+        },
+        "oos": {
+          "ret": 67.05,
+          "dd": 5.17,
+          "sh": 6.77,
+          "days": 63
+        }
+      }
+    },
+    "C2_taker": {
+      "base": {
+        "fit": {
+          "ret": 39.32,
+          "dd": 7.63,
+          "sh": 4.61,
+          "days": 85
+        },
+        "val": {
+          "ret": 10.38,
+          "dd": 3.81,
+          "sh": 4.61,
+          "days": 30
+        },
+        "oos": {
+          "ret": 56.3,
+          "dd": 3.84,
+          "sh": 6.7,
+          "days": 63
+        }
+      },
+      "impact2": {
+        "fit": {
+          "ret": 15.24,
+          "dd": 9.82,
+          "sh": 2.04,
+          "days": 85
+        },
+        "val": {
+          "ret": 1.21,
+          "dd": 4.51,
+          "sh": 0.7,
+          "days": 30
+        },
+        "oos": {
+          "ret": 69.16,
+          "dd": 3.86,
+          "sh": 7.47,
+          "days": 63
+        }
+      }
+    },
+    "C2_maker": {
+      "base": {
+        "fit": {
+          "ret": 42.51,
+          "dd": 6.71,
+          "sh": 4.95,
+          "days": 85
+        },
+        "val": {
+          "ret": 7.93,
+          "dd": 3.99,
+          "sh": 3.44,
+          "days": 30
+        },
+        "oos": {
+          "ret": 59.46,
+          "dd": 4.48,
+          "sh": 6.43,
+          "days": 63
+        }
+      },
+      "impact2": {
+        "fit": {
+          "ret": 15.44,
+          "dd": 9.92,
+          "sh": 2.07,
+          "days": 85
+        },
+        "val": {
+          "ret": -2.78,
+          "dd": 5.61,
+          "sh": -1.05,
+          "days": 30
+        },
+        "oos": {
+          "ret": 64.87,
+          "dd": 4.22,
+          "sh": 7.01,
+          "days": 63
+        }
+      }
+    }
+  },
+  "verdict": {
+    "S55": {
+      "nominee_from_fit_and_val": null,
+      "meaningful_oos_change": false
+    },
+    "C2_taker": {
+      "nominee_from_fit_and_val": null,
+      "meaningful_oos_change": false
+    },
+    "C2_maker": {
+      "nominee_from_fit_and_val": null,
+      "meaningful_oos_change": false
+    }
+  }
+}

@@ -52,6 +52,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.path_eff is None
     assert cfg.agree_bars is None
     assert cfg.skew_max is None
+    assert cfg.impact_mult is None
 
 
 def test_rounds_keep_frozen_books():
@@ -297,3 +298,10 @@ def test_rounds_keep_frozen_books():
     assert r38["results"]["S55"]["skew1"]["val"]["ret"] > r38["results"]["S55"]["base"]["val"]["ret"] + 1.0
     assert r38["results"]["C2_taker"]["skew1"]["val"]["ret"] < r38["results"]["C2_taker"]["base"]["val"]["ret"] + 1.0
     assert r38["activity"]["skew1"]["S55_trades"] < r38["activity"]["base"]["S55_trades"]
+    r39 = json.loads((ROOT / "c2_s55_iterate39.json").read_text())
+    for book, verdict in r39["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+        assert r39["results"][book]["impact2"]["fit"]["ret"] < r39["results"][book]["base"]["fit"]["ret"]
+        assert r39["results"][book]["impact2"]["val"]["ret"] < r39["results"][book]["base"]["val"]["ret"]
+    assert r39["activity"]["impact2"]["S55_trades"] < r39["activity"]["base"]["S55_trades"]
