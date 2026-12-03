@@ -1,0 +1,558 @@
+{
+  "window": [
+    "2026-06-08",
+    "2026-12-02"
+  ],
+  "oos_from": "2026-10-01",
+  "sharpe": "daily_pct_change std ddof=1 * sqrt(365)",
+  "fee": "FCM override taker/maker bp: crypto+equities 12.0/2.0, metals+indices 0.72/0.12",
+  "data": {
+    "candles_rows": 78773,
+    "funding_rows": 9106,
+    "close_sum": 404670.6613,
+    "bid_close_sum": 404389.9938,
+    "ask_close_sum": 404935.1989
+  },
+  "results": {
+    "C2_Unified_Taker": {
+      "150": {
+        "start_usd": 150,
+        "end_usd": 317.76,
+        "profit_usd": 167.76,
+        "ret_pct": 111.8,
+        "oos_pct": 58.7,
+        "max_dd": 9.5,
+        "sharpe": 4.36,
+        "fills": 1436,
+        "fees_usd": 14.49,
+        "fund_usd": 3.95,
+        "zero_rounded": 6
+      },
+      "200": {
+        "start_usd": 200,
+        "end_usd": 430.73,
+        "profit_usd": 230.73,
+        "ret_pct": 115.4,
+        "oos_pct": 60.1,
+        "max_dd": 9.1,
+        "sharpe": 4.43,
+        "fills": 1890,
+        "fees_usd": 20.1,
+        "fund_usd": 5.35,
+        "zero_rounded": 4
+      },
+      "250": {
+        "start_usd": 250,
+        "end_usd": 535.17,
+        "profit_usd": 285.17,
+        "ret_pct": 114.1,
+        "oos_pct": 59.4,
+        "max_dd": 9.1,
+        "sharpe": 4.39,
+        "fills": 2142,
+        "fees_usd": 24.65,
+        "fund_usd": 6.73,
+        "zero_rounded": 0
+      },
+      "300": {
+        "start_usd": 300,
+        "end_usd": 645.3,
+        "profit_usd": 345.3,
+        "ret_pct": 115.1,
+        "oos_pct": 61.3,
+        "max_dd": 9.2,
+        "sharpe": 4.41,
+        "fills": 2457,
+        "fees_usd": 30.87,
+        "fund_usd": 8.02,
+        "zero_rounded": 0
+      },
+      "350": {
+        "start_usd": 350,
+        "end_usd": 753.54,
+        "profit_usd": 403.54,
+        "ret_pct": 115.3,
+        "oos_pct": 60.8,
+        "max_dd": 9.4,
+        "sharpe": 4.42,
+        "fills": 2854,
+        "fees_usd": 36.04,
+        "fund_usd": 9.34,
+        "zero_rounded": 0
+      },
+      "400": {
+        "start_usd": 400,
+        "end_usd": 855.76,
+        "profit_usd": 455.76,
+        "ret_pct": 113.9,
+        "oos_pct": 59.9,
+        "max_dd": 9.2,
+        "sharpe": 4.39,
+        "fills": 2848,
+        "fees_usd": 38.95,
+        "fund_usd": 10.7,
+        "zero_rounded": 0
+      },
+      "450": {
+        "start_usd": 450,
+        "end_usd": 970.65,
+        "profit_usd": 520.65,
+        "ret_pct": 115.7,
+        "oos_pct": 60.0,
+        "max_dd": 9.2,
+        "sharpe": 4.41,
+        "fills": 3374,
+        "fees_usd": 47.07,
+        "fund_usd": 12.13,
+        "zero_rounded": 0
+      },
+      "500": {
+        "start_usd": 500,
+        "end_usd": 1067.81,
+        "profit_usd": 567.81,
+        "ret_pct": 113.6,
+        "oos_pct": 59.8,
+        "max_dd": 9.3,
+        "sharpe": 4.37,
+        "fills": 3339,
+        "fees_usd": 49.05,
+        "fund_usd": 13.34,
+        "zero_rounded": 0
+      }
+    },
+    "C2_Unified_Maker": {
+      "150": {
+        "start_usd": 150,
+        "end_usd": 349.68,
+        "profit_usd": 199.68,
+        "ret_pct": 133.1,
+        "oos_pct": 63.9,
+        "max_dd": 9.1,
+        "sharpe": 4.85,
+        "fills": 1570,
+        "fees_usd": 4.47,
+        "fund_usd": 4.34,
+        "zero_rounded": 5
+      },
+      "200": {
+        "start_usd": 200,
+        "end_usd": 465.21,
+        "profit_usd": 265.21,
+        "ret_pct": 132.6,
+        "oos_pct": 64.2,
+        "max_dd": 8.5,
+        "sharpe": 4.86,
+        "fills": 2036,
+        "fees_usd": 6.05,
+        "fund_usd": 5.66,
+        "zero_rounded": 3
+      },
+      "250": {
+        "start_usd": 250,
+        "end_usd": 586.92,
+        "profit_usd": 336.92,
+        "ret_pct": 134.8,
+        "oos_pct": 67.1,
+        "max_dd": 8.8,
+        "sharpe": 4.89,
+        "fills": 2185,
+        "fees_usd": 7.75,
+        "fund_usd": 7.11,
+        "zero_rounded": 0
+      },
+      "300": {
+        "start_usd": 300,
+        "end_usd": 706.93,
+        "profit_usd": 406.93,
+        "ret_pct": 135.6,
+        "oos_pct": 67.3,
+        "max_dd": 8.8,
+        "sharpe": 4.91,
+        "fills": 2615,
+        "fees_usd": 9.54,
+        "fund_usd": 8.6,
+        "zero_rounded": 0
+      },
+      "350": {
+        "start_usd": 350,
+        "end_usd": 809.29,
+        "profit_usd": 459.29,
+        "ret_pct": 131.2,
+        "oos_pct": 65.5,
+        "max_dd": 8.7,
+        "sharpe": 4.81,
+        "fills": 2616,
+        "fees_usd": 10.62,
+        "fund_usd": 9.85,
+        "zero_rounded": 0
+      },
+      "400": {
+        "start_usd": 400,
+        "end_usd": 935.78,
+        "profit_usd": 535.78,
+        "ret_pct": 133.9,
+        "oos_pct": 66.6,
+        "max_dd": 8.8,
+        "sharpe": 4.86,
+        "fills": 2816,
+        "fees_usd": 12.07,
+        "fund_usd": 11.39,
+        "zero_rounded": 0
+      },
+      "450": {
+        "start_usd": 450,
+        "end_usd": 1058.27,
+        "profit_usd": 608.27,
+        "ret_pct": 135.2,
+        "oos_pct": 65.7,
+        "max_dd": 8.7,
+        "sharpe": 4.87,
+        "fills": 3466,
+        "fees_usd": 14.32,
+        "fund_usd": 13.0,
+        "zero_rounded": 0
+      },
+      "500": {
+        "start_usd": 500,
+        "end_usd": 1163.82,
+        "profit_usd": 663.82,
+        "ret_pct": 132.8,
+        "oos_pct": 66.1,
+        "max_dd": 8.9,
+        "sharpe": 4.84,
+        "fills": 3600,
+        "fees_usd": 15.21,
+        "fund_usd": 14.2,
+        "zero_rounded": 0
+      }
+    },
+    "S7_3Sleeve_Unified": {
+      "150": {
+        "start_usd": 150,
+        "end_usd": 238.06,
+        "profit_usd": 88.06,
+        "ret_pct": 58.7,
+        "oos_pct": 27.6,
+        "max_dd": 5.3,
+        "sharpe": 4.96,
+        "fills": 1142,
+        "fees_usd": 1.78,
+        "fund_usd": 3.16,
+        "zero_rounded": 249
+      },
+      "200": {
+        "start_usd": 200,
+        "end_usd": 327.5,
+        "profit_usd": 127.5,
+        "ret_pct": 63.7,
+        "oos_pct": 29.0,
+        "max_dd": 5.2,
+        "sharpe": 5.25,
+        "fills": 1365,
+        "fees_usd": 2.37,
+        "fund_usd": 4.62,
+        "zero_rounded": 60
+      },
+      "250": {
+        "start_usd": 250,
+        "end_usd": 416.95,
+        "profit_usd": 166.95,
+        "ret_pct": 66.8,
+        "oos_pct": 28.5,
+        "max_dd": 5.3,
+        "sharpe": 5.44,
+        "fills": 1640,
+        "fees_usd": 3.17,
+        "fund_usd": 5.84,
+        "zero_rounded": 16
+      },
+      "300": {
+        "start_usd": 300,
+        "end_usd": 499.86,
+        "profit_usd": 199.86,
+        "ret_pct": 66.6,
+        "oos_pct": 28.9,
+        "max_dd": 5.3,
+        "sharpe": 5.46,
+        "fills": 1835,
+        "fees_usd": 3.67,
+        "fund_usd": 6.9,
+        "zero_rounded": 0
+      },
+      "350": {
+        "start_usd": 350,
+        "end_usd": 575.21,
+        "profit_usd": 225.21,
+        "ret_pct": 64.3,
+        "oos_pct": 29.6,
+        "max_dd": 5.3,
+        "sharpe": 5.25,
+        "fills": 2005,
+        "fees_usd": 4.31,
+        "fund_usd": 7.92,
+        "zero_rounded": 0
+      },
+      "400": {
+        "start_usd": 400,
+        "end_usd": 657.8,
+        "profit_usd": 257.8,
+        "ret_pct": 64.5,
+        "oos_pct": 28.9,
+        "max_dd": 5.0,
+        "sharpe": 5.31,
+        "fills": 2085,
+        "fees_usd": 4.78,
+        "fund_usd": 9.05,
+        "zero_rounded": 0
+      },
+      "450": {
+        "start_usd": 450,
+        "end_usd": 736.59,
+        "profit_usd": 286.59,
+        "ret_pct": 63.7,
+        "oos_pct": 28.5,
+        "max_dd": 5.1,
+        "sharpe": 5.23,
+        "fills": 2290,
+        "fees_usd": 5.52,
+        "fund_usd": 10.24,
+        "zero_rounded": 0
+      },
+      "500": {
+        "start_usd": 500,
+        "end_usd": 816.98,
+        "profit_usd": 316.98,
+        "ret_pct": 63.4,
+        "oos_pct": 28.4,
+        "max_dd": 5.1,
+        "sharpe": 5.23,
+        "fills": 2475,
+        "fees_usd": 6.05,
+        "fund_usd": 11.43,
+        "zero_rounded": 0
+      }
+    },
+    "C4_Core14_Maker": {
+      "150": {
+        "start_usd": 150,
+        "end_usd": 323.58,
+        "profit_usd": 173.58,
+        "ret_pct": 115.7,
+        "oos_pct": 57.6,
+        "max_dd": 5.2,
+        "sharpe": 5.23
+      },
+      "200": {
+        "start_usd": 200,
+        "end_usd": 408.39,
+        "profit_usd": 208.39,
+        "ret_pct": 104.2,
+        "oos_pct": 47.7,
+        "max_dd": 6.7,
+        "sharpe": 4.74
+      },
+      "250": {
+        "start_usd": 250,
+        "end_usd": 512.45,
+        "profit_usd": 262.45,
+        "ret_pct": 105.0,
+        "oos_pct": 46.9,
+        "max_dd": 6.3,
+        "sharpe": 4.8
+      },
+      "300": {
+        "start_usd": 300,
+        "end_usd": 612.89,
+        "profit_usd": 312.89,
+        "ret_pct": 104.3,
+        "oos_pct": 47.8,
+        "max_dd": 6.7,
+        "sharpe": 4.73
+      },
+      "350": {
+        "start_usd": 350,
+        "end_usd": 713.95,
+        "profit_usd": 363.95,
+        "ret_pct": 104.0,
+        "oos_pct": 47.9,
+        "max_dd": 6.8,
+        "sharpe": 4.71
+      },
+      "400": {
+        "start_usd": 400,
+        "end_usd": 819.95,
+        "profit_usd": 419.95,
+        "ret_pct": 105.0,
+        "oos_pct": 48.0,
+        "max_dd": 6.6,
+        "sharpe": 4.75
+      },
+      "450": {
+        "start_usd": 450,
+        "end_usd": 918.93,
+        "profit_usd": 468.93,
+        "ret_pct": 104.2,
+        "oos_pct": 48.2,
+        "max_dd": 6.8,
+        "sharpe": 4.72
+      },
+      "500": {
+        "start_usd": 500,
+        "end_usd": 1021.31,
+        "profit_usd": 521.31,
+        "ret_pct": 104.3,
+        "oos_pct": 48.1,
+        "max_dd": 6.7,
+        "sharpe": 4.73
+      }
+    },
+    "C1_Structural_Maker": {
+      "150": {
+        "start_usd": 150,
+        "end_usd": 313.08,
+        "profit_usd": 163.08,
+        "ret_pct": 108.7,
+        "oos_pct": 51.9,
+        "max_dd": 8.3,
+        "sharpe": 4.27
+      },
+      "200": {
+        "start_usd": 200,
+        "end_usd": 417.02,
+        "profit_usd": 217.02,
+        "ret_pct": 108.5,
+        "oos_pct": 52.0,
+        "max_dd": 8.4,
+        "sharpe": 4.29
+      },
+      "250": {
+        "start_usd": 250,
+        "end_usd": 526.14,
+        "profit_usd": 276.14,
+        "ret_pct": 110.5,
+        "oos_pct": 51.5,
+        "max_dd": 7.9,
+        "sharpe": 4.37
+      },
+      "300": {
+        "start_usd": 300,
+        "end_usd": 627.16,
+        "profit_usd": 327.16,
+        "ret_pct": 109.1,
+        "oos_pct": 51.9,
+        "max_dd": 8.2,
+        "sharpe": 4.32
+      },
+      "350": {
+        "start_usd": 350,
+        "end_usd": 729.8,
+        "profit_usd": 379.8,
+        "ret_pct": 108.5,
+        "oos_pct": 52.0,
+        "max_dd": 8.2,
+        "sharpe": 4.3
+      },
+      "400": {
+        "start_usd": 400,
+        "end_usd": 837.51,
+        "profit_usd": 437.51,
+        "ret_pct": 109.4,
+        "oos_pct": 52.0,
+        "max_dd": 8.0,
+        "sharpe": 4.32
+      },
+      "450": {
+        "start_usd": 450,
+        "end_usd": 941.06,
+        "profit_usd": 491.06,
+        "ret_pct": 109.1,
+        "oos_pct": 51.8,
+        "max_dd": 8.2,
+        "sharpe": 4.32
+      },
+      "500": {
+        "start_usd": 500,
+        "end_usd": 1044.9,
+        "profit_usd": 544.9,
+        "ret_pct": 109.0,
+        "oos_pct": 51.8,
+        "max_dd": 7.9,
+        "sharpe": 4.32
+      }
+    },
+    "LIVE_S55_Current": {
+      "150": {
+        "start_usd": 150,
+        "end_usd": 296.75,
+        "profit_usd": 146.75,
+        "ret_pct": 97.8,
+        "oos_pct": 52.3,
+        "max_dd": 12.5,
+        "sharpe": 3.54
+      },
+      "200": {
+        "start_usd": 200,
+        "end_usd": 390.14,
+        "profit_usd": 190.14,
+        "ret_pct": 95.1,
+        "oos_pct": 52.0,
+        "max_dd": 12.8,
+        "sharpe": 3.46
+      },
+      "250": {
+        "start_usd": 250,
+        "end_usd": 483.88,
+        "profit_usd": 233.88,
+        "ret_pct": 93.6,
+        "oos_pct": 51.3,
+        "max_dd": 12.0,
+        "sharpe": 3.47
+      },
+      "300": {
+        "start_usd": 300,
+        "end_usd": 586.81,
+        "profit_usd": 286.81,
+        "ret_pct": 95.6,
+        "oos_pct": 52.2,
+        "max_dd": 12.3,
+        "sharpe": 3.49
+      },
+      "350": {
+        "start_usd": 350,
+        "end_usd": 681.78,
+        "profit_usd": 331.78,
+        "ret_pct": 94.8,
+        "oos_pct": 52.0,
+        "max_dd": 12.7,
+        "sharpe": 3.45
+      },
+      "400": {
+        "start_usd": 400,
+        "end_usd": 781.09,
+        "profit_usd": 381.09,
+        "ret_pct": 95.3,
+        "oos_pct": 51.9,
+        "max_dd": 12.2,
+        "sharpe": 3.49
+      },
+      "450": {
+        "start_usd": 450,
+        "end_usd": 878.06,
+        "profit_usd": 428.06,
+        "ret_pct": 95.1,
+        "oos_pct": 52.2,
+        "max_dd": 12.3,
+        "sharpe": 3.49
+      },
+      "500": {
+        "start_usd": 500,
+        "end_usd": 968.58,
+        "profit_usd": 468.58,
+        "ret_pct": 93.7,
+        "oos_pct": 51.5,
+        "max_dd": 12.5,
+        "sharpe": 3.45
+      }
+    }
+  }
+}

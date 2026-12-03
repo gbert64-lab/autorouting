@@ -1,0 +1,662 @@
+TOP 4 KALSHI TRADERS — EXACT BACKTEST SETUP
+Copy this entire file to the implementing AI.
+Purpose: reproduce the published Jun 8–Dec 2 2026 dollar balances.
+Paper / research only. No API keys. No live orders.
+
+If your ending dollars differ from section 12, you are running a different program.
+The earlier file TOP4_TRADERS_AI_BUILD_SPEC.txt and c2_paper_trader.py are live
+paper sketches. They are a different program. The published $150–$500 table is
+the output of s55/small_account_sweep.py on the data fingerprint in section 2.
+
+
+==========================================================================
+0. DEFINITION OF "THE SAME RESULTS"
+==========================================================================
+
+Window: 2026-06-08 00:00 UTC through 2026-12-02 00:00 UTC, inclusive daily index.
+Out-of-sample slice starts 2026-10-01 00:00 UTC.
+Reported end_usd is the last value of:
+
+    equity.resample("1D").last().reindex(pd.date_range("2026-06-08","2026-12-02",freq="1D",tz="UTC")).ffill().bfill()
+
+Sharpe = mean(daily pct_change) / sample_std(ddof=1) * sqrt(365).
+An hourly Sharpe (sqrt(8760)) is a different statistic.
+ret_pct = (end_usd / start_usd - 1) * 100, rounded to 1 decimal.
+oos_pct = (daily_equity on/after 2026-10-01).iloc[-1] / .iloc[0] - 1, in percent, 1 decimal.
+max_dd = max(1 - equity / running_peak) * 100, 1 decimal, on that daily series.
+
+The reference command, from the repo root, with the parquet files present:
+
+    python3 s55/small_account_sweep.py
+
+It rewrites s55/small_account_sweep.json. The rounded fields in
+s55/TOP4_GOLDEN_CHECKSUMS.json must match exactly (end_usd to the cent,
+fills / fees_usd / fund_usd / zero_rounded as integers or 2-decimal dollars).
+
+Tolerance if you reimplement the math in another language: end_usd within $0.05
+on both $150 and $500 for all four traders and for LIVE S55. Fill counts must
+match exactly, because a one-contract difference compounds.
+
+
+==========================================================================
+1. WHY A REWRITE MISSES — FIX THESE BEFORE TOUCHING STRATEGY LOGIC
+==========================================================================
+
+1. Fee function. kalshi_alpha_suite.fee_tier0, as written, returns
+   (4.0, 2.0, False) for crypto and (2.4, 1.2, False) for metals.
+   test_kalshi_suite.py asserts that default. The published table does not
+   use it. small_account_sweep.main monkeypatches BEFORE any panel trade:
+
+       import kalshi_alpha_suite as KAS
+       KAS.fee_tier0 = lambda tk: (
+           (0.72, 0.12, False) if tk in (KAS.METALS_4 + KAS.INDICES_2)
+           else (12.0, 2.0, tk in KAS.EQUITIES_8)
+       )
+
+   The first two numbers are basis points. The simulator divides by 10_000.
+   Crypto / equities: taker 0.0012, maker 0.0002 per side.
+   Metals / indices: taker 0.000072, maker 0.000012 per side.
+   Fee is charged on notional on the open and again on the close.
+   Leaving the library default makes crypto three times cheaper and metals
+   about three times more expensive than the published book.
+
+2. Two simulators. C4, C1, and LIVE S55 call
+   s55_champion_lab.run_champ_slots.
+   C2 and S7 call extract_subbook_weight_matrix (virtual $100,000, float
+   quantity) and then simulate_unified_integer_account.
+   Those two functions do not share maker-fill rules or the volatility lag.
+   Section 6 and section 7 are both required. Using only run_champ_slots for
+   C2 will miss the published C2 dollars.
+
+3. C2 is one account. Run the six sub-books on a virtual $100,000 float book,
+   record target weights, multiply by the frozen weights, sum, then integer-round
+   the net weight on the real $150–$500 account.
+   Six separate integer books whose equities are added is the row
+   C2_NaiveSplit6_Taker: $150 ends at $295.68. Published C2 taker ends at $317.76.
+
+4. C4 slot count. The $150–$500 C4 uses max_positions=5.
+   s55_champion_lab.main prints a $10,000 study with max_positions=6.
+   The $10,000 print and the small-account table are different runs.
+
+5. S7 rebalance. The $150–$500 S7 rebalances every 6 hours
+   (rebal_every=6) inside simulate_unified_integer_account, maker_first=True.
+   A daily sim_v2.run_weights path exists in other scripts. It is a different S7.
+
+6. Entry rank score is abs(fr24). fr24 is the 24-bar rolling SUM of the
+   hourly funding array FR1H. It is not the genome size output, not RSI,
+   not a hand-rolled funding z-score.
+
+7. Signals come from sim_v2.extract_s55_signals(panel, genome), which calls
+   engine.signals(genome, FX). FX is built by engine.features inside
+   load_bidask_panel. A hand-copied feature function has to match engine.py
+   byte-for-byte, including ddof=0 on z-scores, NaN propagation, and the
+   funding visibility rule (last funding timestamp strictly before bar end).
+
+8. No 8% UTC-day kill switch in this backtest.
+   c2_paper_trader.py sets c2_halted_dd when equity falls to 92% of the UTC-day
+   start. run_champ_slots and simulate_unified_integer_account do not.
+   Adding that halt changes the path.
+
+9. Prices. Buys pay ask_open. Sells receive bid_open. Marks: long = bid_close,
+   short = ask_close. A mid-price fill book is a different strategy.
+   Data file is /workspace/perps/kalshi_real/ (bid/ask columns).
+   perps/parquet_2yr and perps/parquet are different datasets.
+
+10. Contracts. Crypto, metals, indices: q = int(round(notional/price)), and
+    q < 1 becomes 0. Equities (NVDA is in C4): q = floor(notional/price*100)/100,
+    and q < 0.01 becomes 0. Kalshi mini prices in this file are about $1–$10,
+    so a $150 account holds whole contracts.
+
+
+==========================================================================
+2. DATA FINGERPRINT (must match before you trust any dollar)
+==========================================================================
+
+Path: /workspace/perps/kalshi_real/candles_1h.parquet
+Rows: 78773
+Columns: ticker, ts, end_ts, open, high, low, close,
+         bid_open, bid_close, ask_open, ask_close,
+         volume, volume_usd, oi, oi_usd
+Tickers: 33 (the union of CRYPTO_19, METALS_4, INDICES_2, EQUITIES_8)
+ts: unix seconds, 1780495200 .. 1796252400
+close.sum()        = 404670.6613
+bid_close.sum()    = 404389.9938
+ask_close.sum()    = 404935.1989
+volume.sum()       = 37794142879.23
+
+Path: /workspace/perps/kalshi_real/funding.parquet
+Rows: 9106
+Columns: ticker, funding_time, fts, funding_rate, mark_price
+
+These parquets are not in git. If the sums differ, stop. You will not match.
+
+Loader: kalshi_alpha_suite.load_bidask_panel
+DATA = Path("/workspace/perps/kalshi_real")
+Tickers inside a panel are sorted alphabetically. Column j is that sorted order.
+LIVE_TOP10's list order is not the column order.
+
+A bar is VALID when all of these hold:
+    spread_close_bp <= 200
+    spread_open_bp  <= 200
+    bid_open > 0
+    bid_close > 0
+spread_bp = (ask - bid) / mid * 10000, mid = (bid+ask)/2.
+Invalid bars are stored as forward-filled mid for the price arrays, and VALID=False.
+You do not open, close, or rebalance a name on an invalid bar.
+If the name is already in a position, mark it at last_mk (last valid bid_close
+if long, ask_close if short). Never mark a closed weekend bar at 0.
+This matters for platinum, palladium, indices, and equities.
+
+Funding placement inside the loader:
+    bts = (fts // 3600) * 3600
+    ii = index of bts, or index of bts-3600 if bts is missing
+    FR1H[ii, ticker] += funding_rate
+There is no +0.01%/8h interest floor. The rate in the file is the whole rate.
+
+
+==========================================================================
+3. UNIVERSES (exact tickers)
+==========================================================================
+
+LIVE_TOP10, used by C2, C1, LIVE S55. After the loader sorts them:
+    KXAAVEPERP KXBCHPERP KXETHPERP KXLINKPERP KXNEARPERP
+    KXSILVERPERP KXSOLPERP KXSUIPERP KXXRPPERP KXZECPERP
+
+CORE_14, used by C4. sorted(LIVE_TOP10 + BTC + GOLD + USTECH100 + NVDA):
+    KXAAVEPERP KXBCHPERP KXBTCPERP KXETHPERP KXGOLDPERP KXLINKPERP
+    KXNEARPERP KXNVDAPERP KXSILVERPERP KXSOLPERP KXSUIPERP
+    KXUSTECH100PERP KXXRPPERP KXZECPERP
+
+S7 23 names. sorted(CRYPTO_19 + METALS_4):
+    KXAAVEPERP KXADAPERP KXBCHPERP KXBNBPERP KXBTCPERP KXDOGEPERP
+    KXETHPERP KXGOLDPERP KXHYPEPERP KXKSHIBPERP KXLINKPERP KXLTCPERP
+    KXNEARPERP KXPALLADIUMPERP KXPLATINUMPERP KXSILVERPERP KXSOLPERP
+    KXSUIPERP KXUNIPERP KXVVVPERP KXWLDPERP KXXRPPERP KXZECPERP
+
+CRYPTO_19 is the 19 crypto names in that list (no metals).
+METALS_4 = KXGOLDPERP KXSILVERPERP KXPLATINUMPERP KXPALLADIUMPERP
+INDICES_2 = KXUSTECH100PERP KXUS500PERP
+EQUITIES_8 = KXNVDAPERP KXMUPERP KXTSLAPERP KXAMDPERP KXMETAPERP
+             KXANTPERP KXSPCXPERP KXGOOGLPERP
+Only EQUITIES_8 are fractional. NVDA is the only equity inside CORE_14.
+
+
+==========================================================================
+4. GENOME AND SIGNALS
+==========================================================================
+
+Genome file: s55/genome.json (xpr-13626). Load it. Do not edit it.
+Feature code: s55/engine.py functions features() and signals().
+Entry point used by the sweep:
+
+    G = json.loads(Path("s55/genome.json").read_text())
+    L, S, X, _sz = sim_v2.extract_s55_signals(panel, G)
+    score = np.where(np.isfinite(panel["fr24"]), np.abs(panel["fr24"]), 0.0)
+
+extract_s55_signals evaluates the genome per ticker on that ticker's FX,
+then scatters the boolean arrays onto the panel row index (panel["per_ticker"][t]["idx"]).
+Long and short are mutually exclusive at the decision: a name is a candidate
+only when bool(L) != bool(S). Exit when X is true, or when bars held >= 168.
+
+Decision is read at the close of bar t. The order is sent at the open of bar t+1.
+That is "pending open / pending close" in both simulators.
+
+
+==========================================================================
+5. SHARED RISK RULES (ChampConfig defaults)
+==========================================================================
+
+    max_gross_lev        = 1.0
+    cool                 = 24          # bars after a close before re-entry
+    maxhold              = 168
+    max_entry_spread_bp  = 15.0       # open spread; skip the entry if wider
+    be_trigger           = 0.10
+    be_lock              = 0.01
+    trail_trigger        = 0.20
+    trail_giveback       = 0.08
+
+slot_base = equity * max_gross_lev / max_positions
+Skip an entry whose target notional is under $10 (slot engines and the virtual book).
+
+Inverse-vol, when vol_scale is on:
+    ann = hourly_std_72 * sqrt(24 * 365)
+    multiplier = clip(0.65 / max(ann, 0.15), 0.55, 1.35)
+Which 72-bar std, and which bar, depends on the simulator. See sections 6 and 7.
+The two are not interchangeable.
+
+Soft bandit, when soft_bandit is on:
+    Look at closed trades on THIS ticker whose close-bar index ci satisfies
+    (i - 1080) <= ci < i.   # 45 days of hourly bars, strictly before now
+    If fewer than 2 such trades: multiplier 1.
+    If the sum of their return-on-notional is negative: 0.75.
+    Otherwise: 1.25.
+    Return-on-notional = (gross - entry_fee - exit_fee + funding) / entry_notional.
+    The bandit never outputs 0.
+
+Profit lock, when profit_lock is on. Read peak_ret from bars BEFORE the current
+bar, then update peak_ret after the stop check:
+    floor = -hard_stop_pct
+    if peak_ret >= 0.20: floor = max(floor, peak_ret - 0.08)
+    elif peak_ret >= 0.10: floor = max(floor, 0.01)
+Long stop fires when low <= entry * (1 + floor).
+    Fill at min(bid_open, entry * (1 + floor)). Fee = taker.
+Short stop fires when high >= entry * (1 - floor).
+    Fill at max(ask_open, entry * (1 - floor)). Fee = taker.
+Stops and signal exits and end-of-test liquidation are always taker.
+hard_stop_pct=None crashes (unary minus). The "no stop" experiment uses 9.99.
+
+Peak update after the stop check, using the close mark:
+    long:  bid_close / entry - 1
+    short: -(ask_close / entry - 1)     # because side is -1: side * (mark/entry - 1)
+
+Funding cash each bar, when the bar is valid and the rate is not exactly 0:
+    cash += -side * qty * clean_close * FR1H
+    side = +1 long, -1 short. A positive funding_rate therefore pays shorts.
+
+End of window: flatten every position at the close mark (bid_close if long,
+ask_close if short) and charge taker. That fee is inside the published end_usd.
+
+Gross cap: sum of absolute notionals <= equity. The integer account enforces
+this by subtracting one contract from the largest dollar position until
+gross <= equity * 1.0001.
+
+
+==========================================================================
+6. ENGINE A — run_champ_slots  (C4, C1, LIVE S55)
+==========================================================================
+
+File: s55/s55_champion_lab.py function run_champ_slots.
+This is the engine for traders 3 and 4 and for the live-S55 benchmark.
+
+Quantize (function inside run_champ_slots):
+    if ticker is in EQUITIES_8:
+        q = floor(notional / price * 100) / 100
+        q = 0 if q < 0.01
+    else:
+        q = float(int(round(notional / price)))
+        q = 0 if q < 1
+
+Volatility input, at the open of bar i:
+    ann = panel["vol72"][i - 1, j] * sqrt(24 * 365)
+    panel vol72 is pandas rolling(72, min_periods=24).std() of close-to-close
+    returns (pandas default ddof=1). Bar i-1 is the last CLOSED bar.
+
+Maker-first inside this engine:
+    The signal bar queues the order with retries=1.
+    On the next bar, if maker_first and retries>0:
+        Buy limit = bid_open. Filled only when low < limit.   # strict <
+        Sell limit = ask_open. Filled only when high > limit. # strict >
+        Fill price = that limit. Fee = maker.
+        If not touched: requeue with retries=0, so the FOLLOWING bar is taker
+        at ask_open (buy) or bid_open (sell).
+    maker_first False: fill this next bar as taker immediately.
+
+Candidate sort: higher score first. Tie-break: (column_index + bar_index) % n_columns.
+Open budget = equity * 1.0 - current gross. Scale all new targets by
+min(1, budget / sum(targets)).
+
+Call used by the small-account table (fee override already installed):
+
+    # C4
+    CH.run_champ_slots(p14, L14, S14, X14, sc14, "2026-06-08", "2026-12-02",
+        CH.ChampConfig(start_eq=E, max_positions=5, hard_stop_pct=0.12,
+                       profit_lock=True, vol_scale=True, maker_first=True,
+                       soft_bandit=True))
+
+    # C1
+    CH.run_champ_slots(p10, L10, S10, X10, sc10, "2026-06-08", "2026-12-02",
+        CH.ChampConfig(start_eq=E, max_positions=4, hard_stop_pct=0.12,
+                       profit_lock=True, vol_scale=True, maker_first=True,
+                       soft_bandit=False))
+
+    # LIVE S55 benchmark (this is the book the top 4 are compared with)
+    CH.run_champ_slots(p10, L10, S10, X10, sc10, "2026-06-08", "2026-12-02",
+        CH.ChampConfig(start_eq=E, max_positions=4, hard_stop_pct=0.15,
+                       profit_lock=False, vol_scale=False, maker_first=False,
+                       soft_bandit=False))
+
+p10 = load_bidask_panel(LIVE_TOP10)
+p14 = load_bidask_panel(CORE_14)
+The function returns (trades_df, equity_series, meta). Pass equity_series to
+the daily resampler in section 0.
+
+
+==========================================================================
+7. ENGINE B — virtual weights, then one integer account  (C2 and S7)
+==========================================================================
+
+File: s55/small_account_sweep.py
+    extract_subbook_weight_matrix
+    simulate_unified_integer_account
+
+7.1 Virtual sub-book (this is how C2 weights are born)
+
+Reference equity is fixed at $100,000. Quantity is a float. There is no
+integer rounding in this pass. The pass exists to record weights:
+
+    W[t, j] = (side * qty * mark) / equity_now
+    at the close of bar t, after stops and funding, before the next open.
+
+maker_first on this virtual pass does not wait for a touch.
+It fills immediately at the taker price and charges the maker fee:
+    buy price  = ask_open, sell price = bid_open
+    fee rate   = maker bp/1e4 if maker_first else taker bp/1e4
+Copy that. A "more realistic" touch-fill inside the virtual book changes W
+and then changes every later dollar.
+
+Volatility on this virtual pass is recomputed, and it uses bar i (the fill bar):
+    ret[i] = close[i] / close[i-1] - 1
+    ann_vol = pandas rolling(72, min_periods=24).std() * sqrt(24*365)
+    multiplier uses ann_vol[i, j], and only when ann_vol > 0.05
+run_champ_slots uses vol72[i-1]. Keep each engine's own lag.
+
+Spread guard on the virtual pass:
+    (ask_open - bid_open) / close * 1e4 > 15  -> skip
+Stops use the same profit-lock floors as section 5, and they pay taker.
+Signal exits are queued and filled next bar at bid_open (long) or ask_open (short), taker fee.
+Bandit history is the virtual book's own closed trades.
+
+Frozen C2 bag. Each row is (weight, hard_stop, profit_lock, vol_scale).
+Every row uses max_positions=4, soft_bandit=True, universe LIVE_TOP10.
+
+    (10/30, 0.08, False, True)
+    ( 9/30, 0.12, True,  True)
+    ( 6/30, 0.08, True,  True)
+    ( 2/30, 0.12, False, False)
+    ( 2/30, 0.15, True,  True)
+    ( 1/30, 0.08, False, False)
+
+Build two matrices:
+    W_c2_taker = sum_k  weight_k * virtual_book(row_k, maker_first=False)
+    W_c2_maker = sum_k  weight_k * virtual_book(row_k, maker_first=True)
+The maker matrix is used only by C2 maker. S7 uses the taker matrix.
+
+7.2 Integer account (this is how C2 and S7 become dollars)
+
+simulate_unified_integer_account(panel, W, start_eq, maker_first, rebal_every):
+
+At bar i, when (i - i0) % rebal_every == 0 and i > i0, read W at bar i-1.
+For each valid name:
+    px_ref = ask_open if w>0 else bid_open if w<0 else close
+    q_raw  = int(round(w * equity / px_ref))
+    if abs(w) > 0.02 and q_raw == 0: count it as zero_rounded
+Hold the previous integer qty on an invalid bar (do not zero it).
+Then while sum(|q| * mark) > equity * 1.0001:
+    subtract sign(q) from the name with the largest |q|*mark.
+Execute dq = q_target - q_current. Skip when abs(dq) < 1 or the bar is invalid.
+
+Taker (maker_first False):
+    buy at ask_open, sell at bid_open, fee = taker.
+
+Maker (maker_first True) — different inequality from engine A:
+    Buy:  limit = bid_open. If low <= limit: fill at limit, maker fee.
+          Else fill at ask_open, taker fee.
+    Sell: limit = ask_open. If high >= limit: fill at limit, maker fee.
+          Else fill at bid_open, taker fee.
+    This is a same-bar touch check. It does not rest the order for a second hour.
+
+Average price:
+    Closing or flipping realizes cash += sign(old_q) * closed_qty * (px - avg_px)
+    on the closed quantity. A flip sets avg_px to the new fill.
+    Adding to a position sets avg_px to the size-weighted average.
+    Fee cash -= abs(dq) * px * fee_rate, counted in fees_usd.
+
+Funding uses the integer qty and clean close, same sign convention as section 5.
+Last bar liquidates at the close mark and charges taker.
+
+C2 calls:
+    simulate_unified_integer_account(p10, W_c2_taker, E, maker_first=False, rebal_every=1)
+    simulate_unified_integer_account(p10, W_c2_maker, E, maker_first=True,  rebal_every=1)
+
+Checksums that prove this pass, not just the percent return:
+    C2 taker $150: end 317.76, fills 1436, fees 14.49, fund 3.95, zero_rounded 6
+    C2 maker $150: end 349.68, fills 1570, fees 4.47, fund 4.34, zero_rounded 5
+    C2 taker $500: end 1067.81, fills 3339, fees 49.05, fund 13.34, zero_rounded 0
+    C2 maker $500: end 1163.82, fills 3600, fees 15.21, fund 14.20, zero_rounded 0
+
+
+==========================================================================
+8. TRADER 2 — S7 THREE-SLEEVE WEIGHTS, THEN ENGINE B
+==========================================================================
+
+S7 does not have its own entry genome. It mixes three weight matrices and
+feeds the mix to engine B with maker_first=True and rebal_every=6.
+
+Sleeve A, C2 taker weights from section 7, reindexed onto the 23 S7 names.
+Names that are not in LIVE_TOP10 stay 0.
+
+Sleeve B, cross-sectional carry + momentum, on the CRYPTO_19 panel only.
+Function: s55_v2_lab.build_xs_carry_mom_weights(panel, k=4)
+
+    z_carry = cross_sectional_zscore(-fr168)     # low funding -> long
+    z_mom   = cross_sectional_zscore(ret168 / vol168)
+    score   = 0.5 * z_carry + 0.5 * z_mom
+    Cross-sectional z: per row, mean/std of the finite entries, clip to [-3, 3].
+    Need at least 4 finite names or the row stays NaN.
+    std is numpy std (population, ddof=0). If std <= 1e-12 the row is 0.
+    Eligible names: finite score, finite vol72, VALID.
+    If fewer than 8 eligible names, weight row is 0.
+    Short the 4 lowest scores, long the 4 highest.
+    Inverse-vol (vol72) inside each side, normalized so the long side sums
+    to +0.50 and the short side sums to -0.50.
+
+Then a 7-day half-life EMA, alpha = 1 - 0.5 ** (1/168):
+
+    W7[0] = 0
+    W7[i] = (1 - alpha) * W7[i-1] + alpha * W_raw[i]
+    if sum(abs(W7[i])) > 1: W7[i] /= that sum
+
+Sleeve C, metals trend/carry. Function: kalshi_alpha_suite.build_metals_trend_carry_weights
+on the METALS_4 panel. For each valid name with finite ema168, ema720, vol72>1e-6:
+
+    f_pos     = fr168 > 0.0001
+    uptrend   = ema168 > ema720 * 1.005
+    downtrend = ema168 < ema720 * 0.995
+    downtrend and f_pos      -> raw = -1.00
+    not uptrend and f_pos    -> raw = -0.50
+    uptrend and not f_pos    -> raw = +0.75
+    uptrend                  -> raw = +0.25
+    otherwise                -> raw = 0
+    w = raw / vol72
+    g = sum(abs(w))
+    if g > 0: w = w / g * min(0.80, sum(abs(raw)) / n_names)
+
+ema168 = close.ewm(span=168, adjust=False).mean()
+ema720 = close.ewm(span=720, adjust=False).mean()
+fr168  = FR1H.rolling(168, min_periods=1).sum()
+ret168 = close.pct_change(168)
+vol168 = close.pct_change().rolling(168, min_periods=48).std()   # ddof=1
+
+Align XS and metals onto the C2 index and the 23 S7 columns with fill 0.
+
+Mix, timestamp compared in UTC:
+    if bar_time >= 2026-09-12 00:00 UTC:
+        W = 0.45 * C2_taker + 0.30 * XS_ema + 0.25 * metals
+    else:
+        W = 0.60 * C2_taker + 0.40 * XS_ema
+
+Execute:
+    simulate_unified_integer_account(p_s7, W_s7, E, maker_first=True, rebal_every=6)
+
+Checksums:
+    S7 $150: end 238.06, fills 1142, fees 1.78, fund 3.16, zero_rounded 249
+    S7 $250: end 416.95, fills 1640, fees 3.17, fund 5.84, zero_rounded 16
+    S7 $500: end 816.98, fills 2475, fees 6.05, fund 11.43, zero_rounded 0
+zero_rounded=249 at $150 is expected: many sleeve targets are under one contract.
+
+
+==========================================================================
+9. THE FOUR TRADERS, ONE SCREEN
+==========================================================================
+
+Trader 1. C2 unified.
+    Universe LIVE_TOP10. Bag in section 7.1. Engine B. rebal_every=1.
+    Publish both:
+        C2_Unified_Taker  (virtual maker_first False, integer maker_first False)
+        C2_Unified_Maker  (virtual maker_first True,  integer maker_first True)
+    The maker row is the higher-return published book.
+    The taker row is the book inside the S7 mix.
+
+Trader 2. S7.
+    Section 8. 23 names. rebal_every=6. maker_first True on the integer pass.
+    Lower return than C2, smaller drawdown, higher Sharpe around $250–$300.
+
+Trader 3. C4.
+    Engine A. CORE_14. max_positions=5. hard_stop=0.12.
+    profit_lock on, vol_scale on, maker_first on, soft_bandit on.
+
+Trader 4. C1.
+    Engine A. LIVE_TOP10. max_positions=4. hard_stop=0.12.
+    profit_lock on, vol_scale on, maker_first on, soft_bandit OFF.
+
+Benchmark you must also print, so the comparison is the same one:
+    LIVE S55. Engine A. LIVE_TOP10. max_positions=4. hard_stop=0.15.
+    profit_lock off, vol_scale off, maker_first off, soft_bandit off.
+
+All four beat that benchmark on the $150 and $500 ending dollars below.
+S7 beats it on drawdown and Sharpe and loses to it on total return at $150
+($238 vs $297). It is still trader 2 of the published set.
+
+
+==========================================================================
+10. METRIC CODE (copy this; do not invent another Sharpe)
+==========================================================================
+
+    def eval_curve(eq, start_eq):
+        common = pd.date_range("2026-06-08", "2026-12-02", freq="1D", tz="UTC")
+        sd = eq.resample("1D").last().reindex(common).ffill().bfill()
+        r = sd.pct_change().dropna().values
+        dd = float(np.max(1.0 - sd.values / np.maximum.accumulate(sd.values)))
+        sh = float(np.mean(r) / (np.std(r, ddof=1) + 1e-12) * math.sqrt(365))
+        end = float(sd.iloc[-1])
+        oos = sd.loc["2026-10-01":]
+        return {
+            "end_usd": round(end, 2),
+            "ret_pct": round((end / start_eq - 1) * 100, 1),
+            "oos_pct": round((float(oos.iloc[-1] / oos.iloc[0]) - 1) * 100, 1),
+            "max_dd": round(dd * 100, 1),
+            "sharpe": round(sh, 2),
+        }
+
+
+==========================================================================
+11. IMPLEMENTATION ORDER FOR THE OTHER AI
+==========================================================================
+
+Step A. Confirm the parquet sums in section 2. Stop if they differ.
+Step B. Install the fee lambda from section 1.1. Print fee_tier0("KXBTCPERP")
+        and fee_tier0("KXGOLDPERP"). Required prints: (12.0, 2.0, False)
+        and (0.72, 0.12, False).
+Step C. Load genome.json. Run extract_s55_signals on LIVE_TOP10.
+        Assert L, S, X shapes equal (n_hours, 10) and score is abs(fr24).
+Step D. Call the three run_champ_slots lines in section 6 at E=150 and E=500.
+        Match section 12 before writing any new simulator.
+Step E. Build W_c2_taker and W_c2_maker with the six-row bag.
+        Run the integer account. Match the fill / fee / fund checksums in 7.2.
+Step F. Build the S7 mix exactly as section 8, including the 2026-09-12 switch
+        and rebal_every=6. Match the S7 checksums.
+Step G. Only after A–F match, wire a paper loop. The paper loop is extra.
+        It is not how these numbers were produced. Leave the 8% daily halt off
+        if the goal is still to match this table.
+
+Do not retune stops, bag weights, k, EMA spans, or the fee override to chase
+a higher number. Those constants are frozen.
+
+
+==========================================================================
+12. GOLDEN TABLE
+==========================================================================
+
+Columns: end_usd, ret_pct, oos_pct, max_dd_pct, sharpe.
+Same order for every account size. Source file with the unrounded siblings
+and the fill counters: s55/TOP4_GOLDEN_CHECKSUMS.json
+
+C2_Unified_Maker
+    150 -> 349.68   133.1  63.9  9.1  4.85
+    200 -> 465.21   132.6  64.2  8.5  4.86
+    250 -> 586.92   134.8  67.1  8.8  4.89
+    300 -> 706.93   135.6  67.3  8.8  4.91
+    350 -> 809.29   131.2  65.5  8.7  4.81
+    400 -> 935.78   133.9  66.6  8.8  4.86
+    450 -> 1058.27  135.2  65.7  8.7  4.87
+    500 -> 1163.82  132.8  66.1  8.9  4.84
+
+C2_Unified_Taker
+    150 -> 317.76   111.8  58.7  9.5  4.36
+    200 -> 430.73   115.4  60.1  9.1  4.43
+    250 -> 535.17   114.1  59.4  9.1  4.39
+    300 -> 645.30   115.1  61.3  9.2  4.41
+    350 -> 753.54   115.3  60.8  9.4  4.42
+    400 -> 855.76   113.9  59.9  9.2  4.39
+    450 -> 970.65   115.7  60.0  9.2  4.41
+    500 -> 1067.81  113.6  59.8  9.3  4.37
+
+C4_Core14_Maker   (max_positions=5)
+    150 -> 323.58   115.7  57.6  5.2  5.23
+    200 -> 408.39   104.2  47.7  6.7  4.74
+    250 -> 512.45   105.0  46.9  6.3  4.80
+    300 -> 612.89   104.3  47.8  6.7  4.73
+    350 -> 713.95   104.0  47.9  6.8  4.71
+    400 -> 819.95   105.0  48.0  6.6  4.75
+    450 -> 918.93   104.2  48.2  6.8  4.72
+    500 -> 1021.31  104.3  48.1  6.7  4.73
+
+C1_Structural_Maker   (bandit off)
+    150 -> 313.08   108.7  51.9  8.3  4.27
+    200 -> 417.02   108.5  52.0  8.4  4.29
+    250 -> 526.14   110.5  51.5  7.9  4.37
+    300 -> 627.16   109.1  51.9  8.2  4.32
+    350 -> 729.80   108.5  52.0  8.2  4.30
+    400 -> 837.51   109.4  52.0  8.0  4.32
+    450 -> 941.06   109.1  51.8  8.2  4.32
+    500 -> 1044.90  109.0  51.8  7.9  4.32
+
+S7_3Sleeve_Unified   (rebalance every 6 hours)
+    150 -> 238.06    58.7  27.6  5.3  4.96
+    200 -> 327.50    63.7  29.0  5.2  5.25
+    250 -> 416.95    66.8  28.5  5.3  5.44
+    300 -> 499.86    66.6  28.9  5.3  5.46
+    350 -> 575.21    64.3  29.6  5.3  5.25
+    400 -> 657.80    64.5  28.9  5.0  5.31
+    450 -> 736.59    63.7  28.5  5.1  5.23
+    500 -> 816.98    63.4  28.4  5.1  5.23
+
+LIVE_S55_Current   (benchmark, taker, 15% stop, no lock, no vol, no bandit)
+    150 -> 296.75    97.8  52.3  12.5  3.54
+    200 -> 390.14    95.1  52.0  12.8  3.46
+    250 -> 483.88    93.6  51.3  12.0  3.47
+    300 -> 586.81    95.6  52.2  12.3  3.49
+    350 -> 681.78    94.8  52.0  12.7  3.45
+    400 -> 781.09    95.3  51.9  12.2  3.49
+    450 -> 878.06    95.1  52.2  12.3  3.49
+    500 -> 968.58    93.7  51.5  12.5  3.45
+
+A result that lands near LIVE S55 ($297 from $150, drawdown about 12%) usually
+means the run is the live configuration: 15% stop, taker, no profit lock,
+no vol scale, no bandit. C2 maker at $150 is $349.68 with drawdown 9.1%.
+
+
+==========================================================================
+13. ACCEPTANCE CHECK THE OTHER AI MUST PRINT
+==========================================================================
+
+    import json
+    from pathlib import Path
+    gold = json.loads(Path("s55/TOP4_GOLDEN_CHECKSUMS.json").read_text())
+    # got = your dict[strategy][str(equity)] with the same keys
+    keys = ["end_usd","ret_pct","oos_pct","max_dd","sharpe"]
+    for name in ["C2_Unified_Maker","C2_Unified_Taker","S7_3Sleeve_Unified",
+                 "C4_Core14_Maker","C1_Structural_Maker","LIVE_S55_Current"]:
+        for eq in ["150","500"]:
+            g = gold["results"][name][eq]
+            y = got[name][eq]
+            for k in keys:
+                assert abs(float(y[k]) - float(g[k])) < 1e-9, (name, eq, k, y[k], g[k])
+            if "fills" in g:
+                assert y["fills"] == g["fills"]
+                assert y["fees_usd"] == g["fees_usd"]
+                assert y["fund_usd"] == g["fund_usd"]
+                assert y["zero_rounded"] == g["zero_rounded"]
+    print("TOP4 MATCH")
+
+Passing that print is the result. A nearby Sharpe with a different end_usd is a miss.
