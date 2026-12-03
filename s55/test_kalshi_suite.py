@@ -41,7 +41,10 @@ class TestKalshiPaperAndSuite(unittest.TestCase):
         self.assertEqual(KAS.fee_tier0("KXNVDAPERP"), (4.0, 2.0, True))
         self.assertEqual(KPT.env_ticker("KXBTCPERP", "demo"), "KXBTCPERP1")
         self.assertEqual(KPT.env_ticker("KXBTCPERP", "prod"), "KXBTCPERP")
-        self.assertEqual(KPT.fee_tier0_bp("KXSILVERPERP1"), (2.4, 1.2))
+        self.assertEqual(KPT.fee_tier0_bp("KXSILVERPERP1", "fcm"), (0.72, 0.12))
+        self.assertEqual(KPT.fee_tier0_bp("KXBTCPERP", "fcm"), (12.0, 2.0))
+        self.assertEqual(KPT.fee_tier0_bp("KXSILVERPERP1", "scm"), (0.24, 0.12))
+        self.assertEqual(KPT.fee_tier0_bp("KXBTCPERP", "scm"), (4.0, 2.0))
 
     def test_check_maker_fill_ignores_block_trades_and_enforces_queue_mult(self):
         # Order: BUY $100 at limit $10.00 (needs >= $300 non-block traded strictly below $10.00)

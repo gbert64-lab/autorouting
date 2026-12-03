@@ -1,6 +1,9 @@
 # Kalshi Perpetuals Master Plan — Exact Bid/Ask Suite & Paper-to-Live Playbook
 
-Separate-account baseline: **Tier 0** (`4.0 bp` taker / `2.0 bp` maker Crypto & Equities; `0.6×` = `2.4 bp` / `1.2 bp` Metals & Indices per Oct 29, 2026 CFTC filing). Zero live orders or API keys here.
+Separate-account baseline (verified against Oct 29–30, 2026 CFTC filings `rules10152633992.pdf` & `rules10182634487.pdf`; confirm your exact live rate via authenticated `GET /margin/fee_tiers`):
+- **FCM / Kalshi Prime Tier 0 (`<$100K` 30d vol — conservative default `--fee-mode fcm`):** `12.0 bp` taker / `2.0 bp` maker Crypto & Equities; `0.72 bp` taker / `0.12 bp` maker Metals & Indices.
+- **Self-Clearing Member (SCM) Tier 0 (`--fee-mode scm`):** `4.0 bp` taker / `2.0 bp` maker Crypto & Equities; `0.24 bp` taker / `0.12 bp` maker Metals & Indices.
+Zero live orders or API keys here.
 
 ---
 

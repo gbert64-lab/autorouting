@@ -66,12 +66,21 @@ def env_ticker(tk: str, env: str) -> str:
     return f"{tk}1" if (env == "demo" and not tk.endswith("1")) else tk
 
 
-def fee_tier0_bp(ticker: str) -> tuple[float, float]:
-    """Return (taker_bp, maker_bp) for Kalshi Tier-0 separate account."""
+def fee_tier0_bp(ticker: str, fee_mode: str = "fcm") -> tuple[float, float]:
+    """Return (taker_bp, maker_bp) for Kalshi Tier-0 separate account.
+
+    Verified against Oct 29-30, 2026 CFTC filings (rules10152633992.pdf & rules10182634487.pdf):
+      - fcm (default conservative / Kalshi Prime): 12.0 bp taker / 2.0 bp maker Crypto & Eq;
+        0.72 bp taker / 0.12 bp maker Metals & Indices (0.06x table rates).
+      - scm (Self-Clearing Member): 4.0 bp taker / 2.0 bp maker Crypto & Eq;
+        0.24 bp taker / 0.12 bp maker Metals & Indices.
+    Always verify your live account schedule via authenticated GET /margin/fee_tiers.
+    """
     base_tk = ticker[:-1] if ticker.endswith("1") else ticker
-    if base_tk in METALS_4 or base_tk in ("KXUSTECH100PERP", "KXUS500PERP", "KXUS2000PERP"):
-        return 2.4, 1.2
-    return 4.0, 2.0
+    is_met_idx = base_tk in METALS_4 or base_tk in ("KXUSTECH100PERP", "KXUS500PERP", "KXUS2000PERP")
+    if fee_mode == "scm":
+        return (0.24, 0.12) if is_met_idx else (4.0, 2.0)
+    return (0.72, 0.12) if is_met_idx else (12.0, 2.0)
 
 
 def walk_l2_fill(levels: list[tuple[float, float]], target_usd: float) -> tuple[float, float, float]:
@@ -451,6 +460,7 @@ def run_tick(
     ledger_dir: Path,
     start_eq: float = 1000.0,
     env: str = "prod",
+    fee_mode: str = "fcm",
     exclude: set[str] | None = None,
     max_spread_bp: float = 15.0,
     hard_stop_pct: float = 0.15,
@@ -542,7 +552,7 @@ def run_tick(
         sc_t, tj = polite_get(sess, base_url, "/margin/trades", {"ticker": tk, "min_ts": int(po["placed_ts"]), "max_ts": now_s, "limit": 1000})
         tr_list = tj.get("trades", []) if sc_t == 200 else []
         filled_mkr, crossed_usd = check_maker_fill_from_trades(tr_list, po["side"], po["limit_px"], po["order_usd"], queue_mult=3.0)
-        tkr_bp, mkr_bp = fee_tier0_bp(tk)
+        tkr_bp, mkr_bp = fee_tier0_bp(tk, fee_mode)
         mid_now = bs.get("mid", po["placed_mid"]) if bs.get("valid") else po["placed_mid"]
 
         if filled_mkr:
@@ -605,7 +615,7 @@ def run_tick(
             lvls = books[tk]["bids"] if pos["side"] > 0 else books[tk]["asks"]
             vwap, _, _ = walk_l2_fill(lvls, pos["qty"] * mk_px)
             fill_px = vwap if vwap > 0 else mk_px
-            tkr_bp, _ = fee_tier0_bp(tk)
+            tkr_bp, _ = fee_tier0_bp(tk, fee_mode)
             fe = pos["qty"] * fill_px * (tkr_bp / 1e4)
             gross = pos["side"] * pos["qty"] * (fill_px - pos["entry_px"])
             sl1["cash"] += gross - fe
@@ -770,6 +780,7 @@ def main():
     ap.add_argument("--interval", type=int, default=3600)
     ap.add_argument("--equity", type=float, default=1000.0)
     ap.add_argument("--env", choices=["prod", "demo"], default="prod")
+    ap.add_argument("--fee-mode", choices=["fcm", "scm"], default="fcm", help="fcm=12/2bp (conservative default), scm=4/2bp")
     ap.add_argument("--ledger-dir", default=str(ROOT / "paper_ledger"))
     ap.add_argument("--exclude-tickers", default="", help="Comma-separated canonical tickers reserved for another account")
     args = ap.parse_args()
@@ -778,11 +789,11 @@ def main():
     ledger = Path(args.ledger_dir)
     if args.loop:
         while True:
-            rec = run_tick(ledger, start_eq=args.equity, env=args.env, exclude=excl)
+            rec = run_tick(ledger, start_eq=args.equity, env=args.env, fee_mode=args.fee_mode, exclude=excl)
             print(json.dumps({"ts": rec["ts_utc"], "total_eq": rec["total_eq"], "sleeve_eq": rec["sleeve_eq"], "actions": rec["actions"]}, indent=2), flush=True)
             time.sleep(args.interval)
     else:
-        rec = run_tick(ledger, start_eq=args.equity, env=args.env, exclude=excl)
+        rec = run_tick(ledger, start_eq=args.equity, env=args.env, fee_mode=args.fee_mode, exclude=excl)
         print(json.dumps(rec, indent=2))
 
 

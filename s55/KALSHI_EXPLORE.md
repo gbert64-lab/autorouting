@@ -36,11 +36,11 @@ Direct `/margin/trades` lookup proved those extreme `SILVER` wicks were **100% r
 
 ## 3. Real Kalshi Perps Fee Schedule & 30-Day Funding
 
-Per Kalshi's Oct 29, 2026 CFTC filing (`rules10152633992.pdf`, self-clearing members — confirm your exact live tier via `/margin/account/fee_tiers` once authenticated):
-- **Crypto base (Tier 0 = `$0`):** **`4.0 bp` taker / `2.0 bp` maker** (dropping to `1.0 bp` taker / **`0.0 bp` maker** at Tier 3+ `≥$10M` 30d volume) — **3×–6× cheaper than the old June 2026 `12 bp` launch fee we modeled previously!**
-- **Metals & Indices:** **`0.6×` base rates** (verify exact decimal multiplier on your account's live fee-tier endpoint).
-- **Energy:** `0.2×` base rates.
-- **Combined volume tiering:** 30-day trailing volume **combines Perpetuals + Prediction Contracts**, so an existing Kalshi trader boosts your perps fee tier automatically.
+Per Kalshi's Oct 29–30, 2026 CFTC filings (`rules10152633992.pdf` & `rules10182634487.pdf` — confirm your exact live tier via authenticated `GET /margin/fee_tiers`, as `/margin/account/fee_tiers` is `404`):
+- **SCM (Self-Clearing Member) Tier 0 (`$0`):** `4.0 bp` taker / `2.0 bp` maker Crypto & Equities (`0.24 bp` / `0.12 bp` Metals & Indices).
+- **FCM / Kalshi Prime Tier 0 (`$0`):** `12.0 bp` taker / `2.0 bp` maker Crypto & Equities (`0.72 bp` / `0.12 bp` Metals & Indices; drops to `10/1.5` at `$100K`, `6/1.2` at `$1M`, `2/0` at `$10M`).
+- **Energy:** `0.2×` base rates (`0.8 bp` / `0.4 bp` SCM).
+- **Combined volume tiering:** 30-day trailing volume combines Perpetuals + Prediction Contracts on the *same* account (separate accounts do not pool volume).
 
 ### 30-Day Live Funding (`Nov 3 – Dec 2`)
 - `KXGOLDPERP` (24h): **`+15.4%/yr`** mean & median (`0.0` to `+9.8 bp/day`)
