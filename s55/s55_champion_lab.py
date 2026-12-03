@@ -90,6 +90,7 @@ class ChampConfig:
     max_autocorr: float | None = None  # if set, skip a new fade whose prior-48h lag-1 hourly autocorrelation exceeds this
     back_loaded: float | None = None  # if set, skip a fade when the last 6h return exceeds this fraction of the 24h return, in the direction being faded
     min_dispersion: float | None = None  # if set, skip a new fade when the cross-sectional std of prior-24h returns is below this
+    round_trip: float | None = None  # if set, skip a fade when the prior-24h high-low range is at least this fraction of price and the close-to-close return is less than half that range
 
 
 def entry_is_maker(cfg: ChampConfig, is_long: bool) -> bool:
@@ -191,6 +192,13 @@ def run_champ_slots(
         with np.errstate(all="ignore"):
             disp24 = np.nanstd(panel["ret24"], axis=1)
         disp_n = np.isfinite(panel["ret24"]).sum(axis=1)
+    n_trip_skip = 0
+    trip_rng = None
+    if cfg.round_trip is not None:
+        hi_r = pd.DataFrame(H).rolling(24, min_periods=24).max().values
+        lo_r = pd.DataFrame(L).rolling(24, min_periods=24).min().values
+        with np.errstate(all="ignore"):
+            trip_rng = (hi_r - lo_r) / C
     ac48 = None
     if cfg.max_autocorr is not None:
         rets = pd.DataFrame(C).pct_change()
@@ -541,6 +549,12 @@ def run_champ_slots(
                         if prev > 0 and np.isfinite(now) and abs(now / prev - 1.0) > cfg.max_bar_jump:
                             l_on = s_on = False
                             n_jump_skip += 1
+                    if l_on != s_on and cfg.round_trip is not None:
+                        span = float(trip_rng[i, j])
+                        day_net = float(panel["ret24"][i, j])
+                        if np.isfinite(span) and np.isfinite(day_net) and span >= cfg.round_trip and abs(day_net) < 0.5 * span:
+                            l_on = s_on = False
+                            n_trip_skip += 1
                     if l_on != s_on and cfg.min_dispersion is not None:
                         spread = float(disp24[i])
                         if np.isfinite(spread) and int(disp_n[i]) >= 4 and spread < cfg.min_dispersion:
@@ -622,7 +636,7 @@ def run_champ_slots(
         "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
         "jump_skips": n_jump_skip, "semi_skips": n_semi_skip, "vol_skips": n_vol_skip,
         "extreme_skips": n_extreme_skip, "ac_skips": n_ac_skip, "back_skips": n_back_skip,
-        "disp_skips": n_disp_skip,
+        "disp_skips": n_disp_skip, "trip_skips": n_trip_skip,
     }
 
 
