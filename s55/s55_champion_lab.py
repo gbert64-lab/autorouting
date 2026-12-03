@@ -112,6 +112,7 @@ class ChampConfig:
     catchup_min: float | None = None  # if set, skip a short when dollar volume is below the cross-sectional median, the other names are up by more than this, and this coin is up by less. Skip a long on the mirror. The unfinished catch-up of a low-volume name.
     week_mom: float | None = None  # if set, skip a short when the return from 192 hours ago to 24 hours ago exceeds this, and a long when that return is below the negative of this. The prior week, ending yesterday.
     book_hour: float | None = None  # if set, skip a short when the other names' last hour is up by more than this, and a long when that hour is down by more than this. The book's last hour, not this coin's own hour.
+    abs_ac: float | None = None  # if set, skip a fade when the lag-1 autocorrelation of absolute hourly returns over the prior 48 hours exceeds this. Volatility clustering, not the sign of the returns.
 
 
 def _ny_cash_open(ts) -> bool:
@@ -212,8 +213,13 @@ def run_champ_slots(
     n_catch_skip = 0
     n_week_skip = 0
     n_lead_skip = 0
+    n_cluster_skip = 0
     week_ret = None
     book_lead = None
+    abs_ac48 = None
+    if cfg.abs_ac is not None:
+        abs_rets = pd.DataFrame(C).pct_change().abs()
+        abs_ac48 = abs_rets.rolling(48, min_periods=24).corr(abs_rets.shift(1)).to_numpy()
     if cfg.book_hour is not None:
         step_lead = np.full_like(C, np.nan)
         with np.errstate(all="ignore"):
@@ -987,6 +993,11 @@ def run_champ_slots(
                         if np.isfinite(lead) and ((s_on and lead > cfg.book_hour) or (l_on and lead < -cfg.book_hour)):
                             l_on = s_on = False
                             n_lead_skip += 1
+                    if l_on != s_on and cfg.abs_ac is not None:
+                        cl = float(abs_ac48[i, j])
+                        if np.isfinite(cl) and cl > cfg.abs_ac:
+                            l_on = s_on = False
+                            n_cluster_skip += 1
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))
@@ -1001,7 +1012,7 @@ def run_champ_slots(
         "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip, "carry_skips": n_carry_skip,
         "sign_skips": n_sign_skip, "early_vol_skips": n_early_vol_skip, "slope_skips": n_slope_skip,
         "coskew_skips": n_coskew_skip, "widen_skips": n_widen_skip, "catch_skips": n_catch_skip,
-        "week_skips": n_week_skip, "lead_skips": n_lead_skip,
+        "week_skips": n_week_skip, "lead_skips": n_lead_skip, "cluster_skips": n_cluster_skip,
         "oi_skips": n_oi_skip, "oi_drop_skips": n_oidrop_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip,
         "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
