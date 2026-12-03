@@ -1,5 +1,5 @@
 {
-  "count": 77,
+  "count": 78,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -464,6 +464,12 @@
       "round": 84,
       "rule": "oi_flip",
       "result": "No published change. Skipping a fade when open interest rose over the first 12 hours and fell over the second cleared live S55 on the fit window, +25.41 to +27.04, September +2.33 to +11.27, and October-December +51.84 to +68.53. Both C2 blends cleared the fit window and missed September. Taker September +10.38 to +10.75, short of one percentage point. Maker September +7.93 to +7.46. The public Binance candles have no open interest, so they cannot replay the rule or repair that miss. oi_flip stays unset."
+    },
+    {
+      "n": 78,
+      "round": 85,
+      "rule": "prior_flip",
+      "result": "No nominee. Skipping a fade when the prior day had the opposite sign missed the fit window on every book. Live S55 fit +25.41 to +1.20. September +2.33 to +2.87 is not a result, and the September drawdown widened from 5.78 to 7.59. C2 taker fit +39.32 to +6.16 and September +10.38 to -0.73. C2 maker fit +42.51 to +4.61 and September +7.93 to -6.59. The later window is not a result. Binance was not consulted. prior_flip stays off."
     }
   ]
 }
