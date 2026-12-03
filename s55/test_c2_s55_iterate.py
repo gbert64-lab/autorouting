@@ -63,6 +63,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.spread_widen is None
     assert cfg.catchup_min is None
     assert cfg.week_mom is None
+    assert cfg.book_hour is None
 
 
 def test_rounds_keep_frozen_books():
@@ -405,3 +406,14 @@ def test_rounds_keep_frozen_books():
     assert r49["results"]["C2_taker"]["week5"]["val"]["ret"] < 0
     assert r49["results"]["C2_maker"]["week5"]["val"]["ret"] < 0
     assert r49["activity"]["week5"]["S55_trades"] < r49["activity"]["base"]["S55_trades"]
+    r50 = json.loads((ROOT / "c2_s55_iterate50.json").read_text())
+    for book, verdict in r50["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+    assert r50["results"]["S55"]["lead50"]["fit"]["ret"] > r50["results"]["S55"]["base"]["fit"]["ret"]
+    assert r50["results"]["S55"]["lead50"]["val"]["ret"] < 0
+    assert r50["results"]["C2_taker"]["lead50"]["fit"]["ret"] < r50["results"]["C2_taker"]["base"]["fit"]["ret"]
+    assert r50["results"]["C2_maker"]["lead50"]["fit"]["ret"] < r50["results"]["C2_maker"]["base"]["fit"]["ret"]
+    assert r50["results"]["C2_taker"]["lead50"]["val"]["ret"] < 0
+    assert r50["results"]["C2_maker"]["lead50"]["val"]["ret"] < 0
+    assert r50["activity"]["lead50"]["S55_trades"] < r50["activity"]["base"]["S55_trades"]
