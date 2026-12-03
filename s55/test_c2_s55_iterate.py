@@ -55,6 +55,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.impact_mult is None
     assert cfg.skip_cash_open is False
     assert cfg.range_expand is None
+    assert cfg.carry_unwind_bp is None
 
 
 def test_rounds_keep_frozen_books():
@@ -324,3 +325,12 @@ def test_rounds_keep_frozen_books():
         assert r41["results"][book]["range4"]["fit"]["ret"] < r41["results"][book]["base"]["fit"]["ret"]
         assert r41["results"][book]["range4"]["val"]["ret"] < r41["results"][book]["base"]["val"]["ret"]
     assert r41["activity"]["range4"]["S55_trades"] < r41["activity"]["base"]["S55_trades"]
+    r42 = json.loads((ROOT / "c2_s55_iterate42.json").read_text())
+    for book, verdict in r42["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+    assert r42["results"]["S55"]["unwind2"]["fit"]["ret"] > r42["results"]["S55"]["base"]["fit"]["ret"]
+    assert r42["results"]["S55"]["unwind2"]["val"]["ret"] < r42["results"]["S55"]["base"]["val"]["ret"] + 1.0
+    assert r42["results"]["C2_taker"]["unwind2"]["fit"]["ret"] < r42["results"]["C2_taker"]["base"]["fit"]["ret"]
+    assert r42["results"]["C2_maker"]["unwind2"]["fit"]["ret"] < r42["results"]["C2_maker"]["base"]["fit"]["ret"]
+    assert r42["activity"]["unwind2"]["S55_trades"] < r42["activity"]["base"]["S55_trades"]

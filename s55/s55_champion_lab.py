@@ -103,6 +103,7 @@ class ChampConfig:
     impact_mult: float | None = None  # if set, skip a fade when this hour's |return|/sqrt(volume) exceeds this multiple of the prior-24h median, in the direction being faded
     skip_cash_open: bool = False  # if set, skip a fill in the America/New_York 9 o'clock hour, which contains the 9:30 equity open. Positions already open still exit.
     range_expand: float | None = None  # if set, skip a fade when the last 4-hour high-low range exceeds this multiple of the mean of the five preceding 4-hour ranges
+    carry_unwind_bp: float | None = None  # if set, skip a long when lagged 24h funding rose by more than this many bp over the prior day, and a short when it fell by more than this. Distinct from the funding-level veto.
 
 
 def _ny_cash_open(ts) -> bool:
@@ -153,7 +154,7 @@ def run_champ_slots(
     ret168 = panel["ret168"] if cfg.skip_trend_vs_stop else None
     vol24h = panel["vol24h_usd"] if cfg.min_vol24h_usd is not None else None
     ret24 = panel["ret24"] if (cfg.fade_relative or cfg.skip_short_bounce is not None or cfg.min_abs_ret24 is not None) else None
-    fr24 = panel["fr24"] if cfg.adverse_funding_bp is not None else None
+    fr24 = panel["fr24"] if (cfg.adverse_funding_bp is not None or cfg.carry_unwind_bp is not None) else None
     oi_chg24 = panel["oi_chg24"] if (cfg.oi_build_min is not None or cfg.oi_drop_min is not None) else None
     if (cfg.oi_build_min is not None or cfg.oi_drop_min is not None) and ret24 is None:
         ret24 = panel["ret24"]
@@ -191,6 +192,7 @@ def run_champ_slots(
     maker_fills = taker_fills = 0
     n_extended = 0
     n_funding_skip = 0
+    n_carry_skip = 0
     n_oi_skip = 0
     n_oidrop_skip = 0
     n_spread_skip = 0
@@ -797,6 +799,15 @@ def run_champ_slots(
                         if np.isfinite(fr) and ((l_on and fr > hurdle) or (s_on and fr < -hurdle)):
                             l_on = s_on = False
                             n_funding_skip += 1
+                    if l_on != s_on and cfg.carry_unwind_bp is not None and i >= 25:
+                        now_fr = float(fr24[i - 1, j])
+                        prev_fr = float(fr24[i - 25, j])
+                        if np.isfinite(now_fr) and np.isfinite(prev_fr):
+                            moved = now_fr - prev_fr
+                            hurdle = cfg.carry_unwind_bp * 1e-4
+                            if (l_on and moved > hurdle) or (s_on and moved < -hurdle):
+                                l_on = s_on = False
+                                n_carry_skip += 1
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))
@@ -808,7 +819,7 @@ def run_champ_slots(
     reasons = tr_df["reason"].value_counts().to_dict() if len(tr_df) else {}
     return tr_df, eq, {
         "trades": len(tr_df), "maker_fills": maker_fills, "taker_fills": taker_fills,
-        "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip,
+        "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip, "carry_skips": n_carry_skip,
         "oi_skips": n_oi_skip, "oi_drop_skips": n_oidrop_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip,
         "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
