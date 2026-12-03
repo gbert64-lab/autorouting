@@ -1,5 +1,5 @@
 {
-  "count": 42,
+  "count": 43,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -254,6 +254,12 @@
       "round": 49,
       "rule": "week_mom 0.05",
       "result": "No nominee. Skipping a fade that fought a prior week already past 5% raised the fit window on every book. Live S55 September rose from +2.33% to +2.84%, short of one percentage point, and the September drawdown widened from 5.78% to 7.46%. Both C2 Septembers went negative. week_mom stays unset."
+    },
+    {
+      "n": 43,
+      "round": 50,
+      "rule": "book_hour 0.005",
+      "result": "No nominee. Skipping a fade that fought the other names' last hour beyond 0.5% raised live S55 fit from +25.41% to +26.06% and sent September from +2.33% to -11.97%. Both C2 blends missed the fit window and finished September negative. book_hour stays unset."
     }
   ]
 }
