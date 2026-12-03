@@ -1,5 +1,5 @@
 {
-  "count": 28,
+  "count": 29,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -170,6 +170,12 @@
       "round": 35,
       "rule": "same_hour 0.005",
       "result": "No nominee. Skipping a fade when the same hour yesterday already moved 0.5% in the direction being faded missed the fit return on all three books and made September worse on all three. Live S55 fit fell from +25.4% to +22.8%. The later window rose and is not a result. same_hour stays unset."
+    },
+    {
+      "n": 29,
+      "round": 36,
+      "rule": "path_eff 0.5",
+      "result": "No nominee. Skipping a fade whose 24-hour move is more than half the distance traveled missed the fit return on all three books. Live S55 fit fell from +25.4% to +18.7%. September rose on live S55 and is not a result. path_eff stays unset."
     }
   ]
 }
