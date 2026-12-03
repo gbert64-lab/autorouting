@@ -110,6 +110,7 @@ class ChampConfig:
     coskew_max: float | None = None  # if set, skip a long when 72-hour coskewness with the other names exceeds this, and a short when it is below the negative of this. The co-moment, not the coin's own skewness.
     spread_widen: float | None = None  # if set, skip a fade when the hour's close spread exceeds this multiple of the same hour's open spread, and that open spread is at least 1 bp. The change during the hour, not the open versus its own median.
     catchup_min: float | None = None  # if set, skip a short when dollar volume is below the cross-sectional median, the other names are up by more than this, and this coin is up by less. Skip a long on the mirror. The unfinished catch-up of a low-volume name.
+    week_mom: float | None = None  # if set, skip a short when the return from 192 hours ago to 24 hours ago exceeds this, and a long when that return is below the negative of this. The prior week, ending yesterday.
 
 
 def _ny_cash_open(ts) -> bool:
@@ -208,6 +209,12 @@ def run_champ_slots(
     n_coskew_skip = 0
     n_widen_skip = 0
     n_catch_skip = 0
+    n_week_skip = 0
+    week_ret = None
+    if cfg.week_mom is not None:
+        week_ret = np.full_like(C, np.nan)
+        with np.errstate(all="ignore"):
+            week_ret[192:] = C[168:-24] / C[:-192] - 1.0
     catch_low = None
     catch_book = None
     if cfg.catchup_min is not None:
@@ -954,6 +961,11 @@ def run_champ_slots(
                         if slow:
                             l_on = s_on = False
                             n_catch_skip += 1
+                    if l_on != s_on and cfg.week_mom is not None and i >= 192:
+                        w = float(week_ret[i, j])
+                        if np.isfinite(w) and ((s_on and w > cfg.week_mom) or (l_on and w < -cfg.week_mom)):
+                            l_on = s_on = False
+                            n_week_skip += 1
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))
@@ -968,6 +980,7 @@ def run_champ_slots(
         "reasons": reasons, "extensions": n_extended, "funding_skips": n_funding_skip, "carry_skips": n_carry_skip,
         "sign_skips": n_sign_skip, "early_vol_skips": n_early_vol_skip, "slope_skips": n_slope_skip,
         "coskew_skips": n_coskew_skip, "widen_skips": n_widen_skip, "catch_skips": n_catch_skip,
+        "week_skips": n_week_skip,
         "oi_skips": n_oi_skip, "oi_drop_skips": n_oidrop_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip,
         "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
