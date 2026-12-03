@@ -1,5 +1,5 @@
 {
-  "count": 22,
+  "count": 23,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -134,6 +134,12 @@
       "round": 29,
       "rule": "round_trip 0.06",
       "result": "No nominee. Skipping a fade whose prior day swung at least 6% and then gave back at least half of that range missed the fit return on all three books. Live S55 fit fell from +25.4% to +24.1%. September was worse on every book, and live S55 September went from +2.3% to -3.5%. round_trip stays unset."
+    },
+    {
+      "n": 23,
+      "round": 30,
+      "rule": "oi_drop_min 0.05",
+      "result": "No nominee. Skipping a fade of a day whose open interest fell at least 5% in the direction of the move raised the fit return on all three books. Live S55 fit rose from +25.4% to +41.9%. September was worse on every book. C2 maker September went from +7.9% to -0.7%. oi_drop_min stays unset."
     }
   ]
 }
