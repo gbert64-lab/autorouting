@@ -1,5 +1,5 @@
 {
-  "count": 24,
+  "count": 25,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -146,6 +146,12 @@
       "round": 31,
       "rule": "max_book_resid 0.01",
       "result": "No nominee. Skipping a fade whose prior-day move sits within 1% of the other names missed the fit return on all three books. Live S55 fit fell from +25.4% to +24.9%. September rose on live S55 and is not a result. Both C2 Septembers were worse. max_book_resid stays unset."
+    },
+    {
+      "n": 25,
+      "round": 32,
+      "rule": "close_loc 1/3",
+      "result": "No nominee. Skipping a fade when the hour that just closed finished in the outer third of its range, in the direction being faded, missed the fit return on all three books. Live S55 fit fell from +25.4% to +18.5%. September rose on live S55 and is not a result. Both C2 Septembers were worse. close_loc stays unset."
     }
   ]
 }
