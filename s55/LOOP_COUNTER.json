@@ -1,5 +1,5 @@
 {
-  "count": 75,
+  "count": 76,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -452,6 +452,12 @@
       "round": 82,
       "rule": "hour_count",
       "result": "No nominee. Skipping a fade when at least 16 of the last 24 hourly returns went with the day cleared the fit window on every book and missed September. Live S55 fit +25.41 to +29.78 and September +2.33 to -7.13. C2 taker fit +39.32 to +43.41 and September +10.38 to +2.05. C2 maker fit +42.51 to +47.05 and September +7.93 to -3.51. The later window is not a result. Binance was not consulted. hour_count stays unset."
+    },
+    {
+      "n": 76,
+      "round": 83,
+      "rule": "slow_half",
+      "result": "No nominee. Skipping a fade when the second 12-hour half was strictly smaller than the first, and both halves went with the day, missed the fit window on every book. Live S55 fit +25.41 to +25.31 and September +2.33 to -2.41. C2 taker fit +39.32 to +34.74 and September +10.38 to -4.47. C2 maker fit +42.51 to +37.83 and September +7.93 to -7.67. The later window is not a result. Binance was not consulted. slow_half stays unset."
     }
   ]
 }
