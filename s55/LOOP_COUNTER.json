@@ -1,5 +1,5 @@
 {
-  "count": 16,
+  "count": 17,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -98,6 +98,12 @@
       "round": 23,
       "rule": "vol_spike 2",
       "result": "No nominee. Skipping a fade in an hour whose dollar volume is more than twice the coin's own prior-day median hour cut the fit return on all three books and made September negative on all three. Live S55 fit fell from +25.4% to -5.1%. vol_spike stays unset."
+    },
+    {
+      "n": 17,
+      "round": 24,
+      "rule": "near_extreme 0.01",
+      "result": "No nominee. Skipping a fade still within 1% of the coin's own 24-hour extreme cut the fit return on all three books. Live S55 fit fell from +25.4% to +14.9%. September rose on live S55 and is not a result. near_extreme stays unset."
     }
   ]
 }
