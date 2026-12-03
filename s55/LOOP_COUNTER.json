@@ -1,5 +1,5 @@
 {
-  "count": 31,
+  "count": 32,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -188,6 +188,12 @@
       "round": 38,
       "rule": "skew_max 1",
       "result": "No nominee. Skipping a long when 24-hour realized skewness exceeds +1, and a short when it is below -1, cut live S55 fit from +25.4% to +7.2%. September on live S55 rose from +2.3% to +3.5% and is not a result. Both C2 books missed the fit window, and their September gains were under one percentage point. skew_max stays unset."
+    },
+    {
+      "n": 32,
+      "round": 39,
+      "rule": "impact_mult 2",
+      "result": "No nominee. Skipping a fade when the last hour's return per square root of volume was more than twice the coin's own prior-day median, in the direction being faded, cut live S55 fit from +25.4% to +10.9% and September from +2.3% to -7.1%. Both C2 books missed the fit window and finished September worse. impact_mult stays unset."
     }
   ]
 }
