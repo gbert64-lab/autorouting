@@ -1,5 +1,5 @@
 {
-  "count": 67,
+  "count": 68,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -404,6 +404,12 @@
       "round": 74,
       "rule": "repeat_high",
       "result": "No nominee. Skipping a fade when at least 3 of the last 6 hours broke the prior 18-hour extreme missed the fit window on every book, and September went negative on every book. Live S55 fit +25.41 to +6.13 and September +2.33 to -3.36. C2 taker fit +39.32 to +16.85 and September +10.38 to -5.77. C2 maker fit +42.51 to +16.00 and September +7.93 to -8.61. The later window is not a result. Binance was not consulted. repeat_high stays unset."
+    },
+    {
+      "n": 68,
+      "round": 75,
+      "rule": "oi_corr",
+      "result": "No nominee. Skipping a fade when the correlation of the hourly return with the leave-one-out change in the other names' open interest was above 0.3 missed the fit window on every book. Live S55 fit +25.41 to +5.86 and September +2.33 to +2.61. C2 taker fit +39.32 to +12.95 and September +10.38 to +6.19. C2 maker fit +42.51 to +12.73 and September +7.93 to +4.73. September's rise on live S55 is not a result. The later window is not a result. Binance was not consulted. oi_corr stays unset."
     }
   ]
 }
