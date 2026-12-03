@@ -1,5 +1,5 @@
 {
-  "count": 50,
+  "count": 51,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -302,6 +302,12 @@
       "round": 57,
       "rule": "season_spread 2",
       "result": "No nominee. Skipping a fade when the open spread is more than twice the same hour yesterday raised live S55 fit from +25.41% to +32.54%. September fell from +2.33% to +2.18%, short of one percentage point. The C2 taker blend cleared the fit window and missed September. The C2 maker blend missed the fit window, +42.49% against +42.51%. season_spread stays unset."
+    },
+    {
+      "n": 51,
+      "round": 58,
+      "rule": "season_volume 2",
+      "result": "No nominee. Skipping a fade when volume is more than twice the same hour yesterday and the hour moved with the fade cut live S55 fit from +25.41% to +3.06% and sent September from +2.33% to -8.61%. Both C2 blends missed the fit window and finished September worse. season_volume stays unset."
     }
   ]
 }
