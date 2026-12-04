@@ -138,6 +138,8 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.both_wick is False
     assert cfg.oi_pace is False
     assert cfg.oi_vol is False
+    assert cfg.early_trail is False
+    assert cfg.stack_hedge is False
 
 
 def test_rounds_keep_frozen_books():
@@ -1809,3 +1811,21 @@ def test_rounds_keep_frozen_books():
     assert r124["activity"]["base"]["S55_trades"] == 107
     assert r124["activity"]["base"]["C2_taker_trades"] == 694
     assert r124["activity"]["base"]["C2_maker_trades"] == 685
+    untouched = json.loads((ROOT / "c2_s55_untouched.json").read_text())
+    assert untouched["early_trail"] == {"arm": 0.08, "giveback": 0.08}
+    assert untouched["stack_hedge"] == {"min_shorts": 3, "max_hours": 24}
+    assert untouched["hold96"] == {"hours": 96}
+    for book, alts in untouched["verdict"].items():
+        for name, verdict in alts.items():
+            assert verdict["nominee_from_fit_and_val"] is None, (book, name)
+            assert verdict["meaningful_oos_change"] is False, (book, name)
+    assert untouched["activity"]["base"]["S55"]["trades"] == 107
+    assert untouched["activity"]["base"]["C2_taker"]["trades"] == 694
+    assert untouched["activity"]["base"]["C2_maker"]["trades"] == 685
+    assert untouched["results"]["S55"]["trail"]["fit"]["ret"] > untouched["results"]["S55"]["base"]["fit"]["ret"]
+    assert untouched["results"]["S55"]["trail"]["val"]["ret"] < 0
+    assert untouched["results"]["S55"]["hedge"]["fit"]["ret"] < untouched["results"]["S55"]["base"]["fit"]["ret"]
+    assert untouched["results"]["S55"]["hold96"]["fit"]["ret"] < untouched["results"]["S55"]["base"]["fit"]["ret"]
+    bnc = json.loads((ROOT / "c2_s55_untouched_binance.json").read_text())
+    assert bnc["can_nominate"] is False
+    assert bnc["repairs_kalshi_miss"] is False

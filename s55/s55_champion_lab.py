@@ -186,6 +186,8 @@ class ChampConfig:
     both_wick: bool = False  # if set, skip a short when the hour's range is strictly positive, the upper wick is strictly longer than the body, the lower wick is strictly longer than the body, and the day is up. Skip a long on the same wick test when the day is down. The body is the absolute distance from open to close.
     oi_pace: bool = False  # if set, skip a short when the 24-hour open-interest return is strictly positive and strictly larger than the 24-hour price return, both open-interest prints and both closes are strictly positive, and the day is up. Skip a long when the open-interest return is strictly negative and strictly more negative than the price return, and the day is down.
     oi_vol: bool = False  # if set, skip a short when open interest is strictly above the prior hour, dollar volume is strictly below the prior hour, all four values are strictly positive, and the day is up. Skip a long when open interest is strictly below the prior hour, volume is below the prior hour, and the day is down.
+    early_trail: bool = False  # if set, once a position's peak close-to-close gain has reached 8%, the stop ratchets to that peak minus 8%. Armed at 8%, giveback 8%. Earlier than the 20% profit-lock trail, and not a volatility floor.
+    stack_hedge: bool = False  # if set, when three or more shorts are open and a slot is free, buy the flat name with the highest positive day return. One hedge, equal to one slot, closed when shorts fall below three or after 24 hours. The shorts stay on.
 
 
 def _ny_cash_open(ts) -> bool:
@@ -273,6 +275,8 @@ def run_champ_slots(
     stop_pct = np.full(n_c, cfg.hard_stop_pct, dtype=float)
     scale_done = np.zeros(n_c, dtype=bool)
     extended = np.zeros(n_c, dtype=bool)
+    is_hedge = np.zeros(n_c, dtype=bool)
+    hedge_pending: set[int] = set()
     last_mk = np.zeros(n_c, dtype=float)  # carry forward across weekend/closed bars!
 
     pend_close = [None] * n_c
@@ -1879,7 +1883,7 @@ def run_champ_slots(
         pos[j] = 0; qty[j] = 0.0; entry_px[j] = 0.0; peak_ret[j] = 0.0
         trade_fee[j] = 0.0; trade_fund[j] = 0.0; realized_gross[j] = 0.0
         entry_notional[j] = 0.0
-        scale_done[j] = False; extended[j] = False; stop_pct[j] = cfg.hard_stop_pct
+        scale_done[j] = False; extended[j] = False; is_hedge[j] = False; stop_pct[j] = cfg.hard_stop_pct
         if cfg.cool_after_stop is not None and reason == "stop":
             cool_n = cfg.cool_after_stop
             n_stop_cool += 1
@@ -2048,18 +2052,22 @@ def run_champ_slots(
                             frate = tkr_fees[j]; taker_fills += 1
                         q = quantize(j, notional, px)
                         if q <= 0:
+                            hedge_pending.discard(j)
                             continue
                         fe = q * px * frate
                         cash -= fe
                         pos[j] = sd; qty[j] = q; entry_px[j] = px; entry_i[j] = i; peak_ret[j] = 0.0
                         last_mk[j] = px; trade_fee[j] = fe; trade_fund[j] = 0.0
                         realized_gross[j] = 0.0; entry_notional[j] = q * px; scale_done[j] = False; extended[j] = False
+                        is_hedge[j] = j in hedge_pending and sd > 0
+                        hedge_pending.discard(j)
                         if cfg.vol_stop_k is not None and i > 0 and np.isfinite(vol72[i - 1, j]) and vol72[i - 1, j] > 0:
                             day_vol = float(vol72[i - 1, j] * math.sqrt(24.0))
                             stop_pct[j] = float(np.clip(cfg.vol_stop_k * day_vol, cfg.vol_stop_floor, 0.20))
                         else:
                             stop_pct[j] = cfg.hard_stop_pct
         pend_open = next_pend_open
+        hedge_pending.intersection_update(t[0] for t in pend_open)
 
         # 3. Funding + Hard Stop + Structural Profit-Lock Ratchet (conservatively checked BEFORE updating peak_ret!)
         for j in range(n_c):
@@ -2081,6 +2089,11 @@ def run_champ_slots(
                     elif peak_ret[j] >= cfg.be_trigger:
                         stop_ret_floor = max(stop_ret_floor, cfg.be_lock)
                         stop_reason = "profit_be"
+                if cfg.early_trail and peak_ret[j] >= 0.08:
+                    trail_floor = peak_ret[j] - 0.08
+                    if trail_floor > stop_ret_floor:
+                        stop_ret_floor = trail_floor
+                        stop_reason = "early_trail"
 
                 hit_stop = False
                 stop_px = np.nan
@@ -2125,6 +2138,9 @@ def run_champ_slots(
                 day_halted = True
         for j in range(n_c):
             if pos[j] != 0:
+                if cfg.stack_hedge and is_hedge[j] and (int(np.sum(pos < 0)) < 3 or (i - entry_i[j]) >= 24):
+                    pend_close[j] = "hedge_off"
+                    continue
                 loser_due = False
                 if cfg.loser_exit_bars is not None and entry_px[j] > 0 and (i - entry_i[j]) >= cfg.loser_exit_bars:
                     mark_ret = pos[j] * (last_mk[j] / entry_px[j] - 1.0)
@@ -2137,7 +2153,7 @@ def run_champ_slots(
                         n_extended += 1
                     else:
                         pend_close[j] = "maxhold"
-                elif (not cfg.ignore_genome_exit) and X_sig[i, j]:
+                elif (not cfg.ignore_genome_exit) and (not is_hedge[j]) and X_sig[i, j]:
                     pend_close[j] = "exit"
                 elif (
                     cfg.scale_out_ret is not None
@@ -2767,6 +2783,21 @@ def run_champ_slots(
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))
+            if cfg.stack_hedge and int(np.sum(pos < 0)) >= 3 and not bool(np.any(is_hedge)) and not hedge_pending:
+                held = {int(u) for u in np.flatnonzero(pos != 0)}
+                queued = {t[0] for t in pend_open}
+                best_j = None
+                best_r = 0.0
+                for hj in range(n_c):
+                    if hj in held or hj in queued or not VALID[i, hj]:
+                        continue
+                    rj = float(panel["ret24"][i, hj])
+                    if np.isfinite(rj) and rj > best_r:
+                        best_r = rj
+                        best_j = hj
+                if best_j is not None:
+                    pend_open.append((best_j, 1, -1.0, 0))
+                    hedge_pending.add(best_j)
 
         eq_ts.append(dt[i]); eq_vals.append(mark_eq(i))
 
