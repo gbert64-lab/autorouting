@@ -124,6 +124,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.oi_hour is False
     assert cfg.wide_book is False
     assert cfg.oi_quiet is False
+    assert cfg.quiet_6 is False
 
 
 def test_rounds_keep_frozen_books():
@@ -1537,3 +1538,30 @@ def test_rounds_keep_frozen_books():
     assert r110["activity"]["base"]["S55_trades"] == 107
     assert r110["activity"]["base"]["C2_taker_trades"] == 694
     assert r110["activity"]["base"]["C2_maker_trades"] == 685
+    r111 = json.loads((ROOT / "c2_s55_iterate111.json").read_text())
+    assert r111["quiet_6"] is True
+    assert r111["hours"] == 6
+    assert r111["verdict"]["S55"]["nominee_from_fit_and_val"] == "q6"
+    assert r111["verdict"]["S55"]["meaningful_oos_change"] is True
+    s111b = r111["results"]["S55"]["base"]
+    s111 = r111["results"]["S55"]["q6"]
+    assert s111["fit"]["ret"] > s111b["fit"]["ret"]
+    assert s111["val"]["ret"] >= s111b["val"]["ret"] + 1.0
+    assert s111["val"]["sh"] >= s111b["val"]["sh"]
+    assert s111["val"]["dd"] <= s111b["val"]["dd"] + 1.0
+    assert s111["oos"]["ret"] >= s111b["oos"]["ret"] + 1.0
+    assert s111["oos"]["sh"] >= s111b["oos"]["sh"]
+    assert s111["oos"]["dd"] <= s111b["oos"]["dd"] + 1.0
+    for book in ("C2_taker", "C2_maker"):
+        assert r111["verdict"][book]["nominee_from_fit_and_val"] is None
+        assert r111["verdict"][book]["meaningful_oos_change"] is False
+        assert r111["results"][book]["q6"]["fit"]["ret"] > r111["results"][book]["base"]["fit"]["ret"]
+        assert r111["results"][book]["q6"]["val"]["ret"] < r111["results"][book]["base"]["val"]["ret"] + 1.0
+    assert r111["results"]["C2_maker"]["q6"]["val"]["ret"] > r111["results"]["C2_maker"]["base"]["val"]["ret"]
+    assert r111["activity"]["q6"]["S55_skips"] > 0
+    assert r111["activity"]["q6"]["S55_trades"] > r111["activity"]["base"]["S55_trades"]
+    assert r111["activity"]["q6"]["C2_taker_trades"] > r111["activity"]["base"]["C2_taker_trades"]
+    assert r111["activity"]["q6"]["C2_maker_trades"] > r111["activity"]["base"]["C2_maker_trades"]
+    assert r111["activity"]["base"]["S55_trades"] == 107
+    assert r111["activity"]["base"]["C2_taker_trades"] == 694
+    assert r111["activity"]["base"]["C2_maker_trades"] == 685
