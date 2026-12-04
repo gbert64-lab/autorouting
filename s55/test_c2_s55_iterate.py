@@ -119,6 +119,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.week_flip is False
     assert cfg.candle_flip is False
     assert cfg.yday_quiet is False
+    assert cfg.half_wick is False
 
 
 def test_rounds_keep_frozen_books():
@@ -1454,3 +1455,18 @@ def test_rounds_keep_frozen_books():
     assert r105["activity"]["base"]["S55_trades"] == 107
     assert r105["activity"]["base"]["C2_taker_trades"] == 694
     assert r105["activity"]["base"]["C2_maker_trades"] == 685
+    r106 = json.loads((ROOT / "c2_s55_iterate106.json").read_text())
+    assert r106["half_wick"] is True
+    assert r106["fraction"] == 0.5
+    for book, verdict in r106["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+        assert r106["results"][book]["hw"]["fit"]["ret"] > r106["results"][book]["base"]["fit"]["ret"]
+        assert r106["results"][book]["hw"]["val"]["ret"] < r106["results"][book]["base"]["val"]["ret"] + 1.0
+    assert r106["activity"]["hw"]["S55_skips"] > 0
+    assert r106["activity"]["hw"]["S55_trades"] < r106["activity"]["base"]["S55_trades"]
+    assert r106["activity"]["hw"]["C2_taker_trades"] < r106["activity"]["base"]["C2_taker_trades"]
+    assert r106["activity"]["hw"]["C2_maker_trades"] < r106["activity"]["base"]["C2_maker_trades"]
+    assert r106["activity"]["base"]["S55_trades"] == 107
+    assert r106["activity"]["base"]["C2_taker_trades"] == 694
+    assert r106["activity"]["base"]["C2_maker_trades"] == 685
