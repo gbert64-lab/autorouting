@@ -1,5 +1,5 @@
 {
-  "count": 80,
+  "count": 81,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -482,6 +482,12 @@
       "round": 87,
       "rule": "book_share",
       "result": "No nominee. Skipping a fade when a name's share of the book's open interest moved with the day cleared the live S55 fit window, +25.41 to +27.91, and missed September, +2.33 to +2.91, with the drawdown widening from 5.78 to 8.47. Both C2 blends missed the fit window. Taker +39.32 to +37.94 and September +10.38 to +0.31. Maker +42.51 to +36.91 and September +7.93 to -7.14. The later window is not a result. Binance was not consulted. book_share stays off."
+    },
+    {
+      "n": 81,
+      "round": 88,
+      "rule": "extreme_gap 18",
+      "result": "No nominee. Skipping a fade when the unique high and the unique low were more than 18 hours apart missed the fit window on every book. Live S55 fit +25.41 to +5.14 and September +2.33 to -3.56. C2 taker fit +39.32 to +17.02 and September +10.38 to -7.32. C2 maker fit +42.51 to +17.23 and September +7.93 to -9.78. The later window is not a result. Binance was not consulted. extreme_gap stays unset."
     }
   ]
 }
