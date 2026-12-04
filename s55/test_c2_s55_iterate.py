@@ -134,6 +134,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.quiet_push is False
     assert cfg.wick_4 is False
     assert cfg.held_hour is False
+    assert cfg.open_at is False
 
 
 def test_rounds_keep_frozen_books():
@@ -1731,3 +1732,17 @@ def test_rounds_keep_frozen_books():
     assert r120["activity"]["base"]["S55_trades"] == 107
     assert r120["activity"]["base"]["C2_taker_trades"] == 694
     assert r120["activity"]["base"]["C2_maker_trades"] == 685
+    r121 = json.loads((ROOT / "c2_s55_iterate121.json").read_text())
+    assert r121["open_at"] is True
+    assert r121["range_positive"] is True
+    for book, verdict in r121["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+        assert r121["results"][book]["oa"]["fit"]["ret"] < r121["results"][book]["base"]["fit"]["ret"]
+    assert r121["activity"]["oa"]["S55_skips"] > 0
+    assert r121["activity"]["oa"]["S55_trades"] == r121["activity"]["base"]["S55_trades"]
+    assert r121["activity"]["oa"]["C2_taker_trades"] < r121["activity"]["base"]["C2_taker_trades"]
+    assert r121["activity"]["oa"]["C2_maker_trades"] < r121["activity"]["base"]["C2_maker_trades"]
+    assert r121["activity"]["base"]["S55_trades"] == 107
+    assert r121["activity"]["base"]["C2_taker_trades"] == 694
+    assert r121["activity"]["base"]["C2_maker_trades"] == 685
