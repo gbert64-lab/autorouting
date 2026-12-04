@@ -58,6 +58,7 @@ class ChampConfig:
     maker_first: bool = False
     maker_exit: bool = False  # if set, a scheduled close posts maker and fills only when the bar trades through. An unfilled close stays pending. Stops stay takers.
     maker_only: bool = False  # if set, a maker entry that does not trade through is cancelled. It is not retried as a taker.
+    batch100: int | None = None  # if set, one pre-registered skip from the 60-rule batch. None leaves entries unchanged.
     vol_scale: bool = False
     soft_bandit: bool = False  # 0.75x..1.25x rolling 45d closed coin PnL tilt (strictly causal!)
     # Research overlays. Defaults reproduce the frozen books exactly.
@@ -194,6 +195,30 @@ class ChampConfig:
     flat_stop: bool = False  # if set, once peak gain reaches 6%, the stop moves to the entry price and stays there. No extra lock above flat.
     short_scale: bool = False  # if set, when three or more shorts are open, each short is sized to two slot-units split across them. Names stay on. Size shrinks. It does not add a long.
     profit_keep: str | None = None  # if set, one pre-registered way to bank an open gain. None leaves the frozen exit unchanged.
+
+
+def _batch100_skip(code: int, i: int, j: int, dt, C) -> bool:
+    """Causal skips for the counted batch. Bar i is the fill. Prices used are already closed."""
+    if 1 <= code <= 24:
+        return int(dt[i].hour) == code - 1
+    if 25 <= code <= 30:
+        return int(dt[i].dayofweek) == code - 24
+    if i < 2 or not (np.isfinite(C[i - 1, j]) and np.isfinite(C[i - 2, j]) and C[i - 2, j] > 0):
+        return False
+    hour = float(C[i - 1, j] / C[i - 2, j] - 1.0)
+    if 31 <= code <= 40:
+        ks = (0.005, 0.01, 0.015, 0.025, 0.03, 0.04, 0.05, 0.06, 0.08, 0.10)
+        return abs(hour) > ks[code - 31]
+    if i < 25 or not (np.isfinite(C[i - 25, j]) and C[i - 25, j] > 0 and np.isfinite(C[i - 1, j])):
+        return False
+    day = float(C[i - 1, j] / C[i - 25, j] - 1.0)
+    if 41 <= code <= 50:
+        ks = (0.03, 0.04, 0.05, 0.08, 0.10, 0.12, 0.15, 0.20, 0.25, 0.30)
+        return abs(day) > ks[code - 41]
+    if 51 <= code <= 60:
+        ks = (0.005, 0.01, 0.015, 0.025, 0.03, 0.04, 0.05, 0.06, 0.08, 0.10)
+        return abs(day) < ks[code - 51]
+    return False
 
 
 def _ny_cash_open(ts) -> bool:
@@ -2031,6 +2056,8 @@ def run_champ_slots(
                         continue
                     if cfg.skip_tom_short and sd < 0 and _turn_of_month(dt[i]):
                         n_tom_skip += 1
+                        continue
+                    if cfg.batch100 is not None and _batch100_skip(cfg.batch100, i, j, dt, C):
                         continue
                     cands.append((sc, j, sd, retries))
                 cands.sort(key=lambda x: (-x[0], (x[1] + i) % n_c))

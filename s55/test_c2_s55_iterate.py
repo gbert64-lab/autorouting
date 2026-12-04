@@ -13,6 +13,8 @@ def test_overlay_defaults_match_frozen_books():
     cfg = CH.ChampConfig()
     assert cfg.maker_exit is False
     assert cfg.maker_only is False
+    assert cfg.batch100 is None
+    assert cfg.max_entry_spread_bp == 15.0
     assert cfg.ignore_genome_exit is False
     assert cfg.scale_out_ret is None
     assert cfg.vol_stop_k is None
@@ -1998,3 +2000,34 @@ def test_improve_counter_stops_when_maker_only_misses():
     assert doc["verdict"]["C2_maker"]["fit_ok"] is False
     assert doc["verdict"]["C2_maker"]["september_clears"] is False
     assert doc["results"]["S55"]["maker_only"]["fit"]["ret"] == doc["results"]["S55"]["base"]["fit"]["ret"]
+
+
+def test_improve100_adopts_nothing():
+    """One hundred further rounds. Four clear September on the maker blend. None is turned on."""
+    cfg = CH.ChampConfig()
+    assert cfg.batch100 is None
+    assert cfg.max_entry_spread_bp == 15.0
+    assert cfg.thin_oi is None
+    doc = json.loads((ROOT / "c2_s55_improve100.json").read_text())
+    counter = json.loads((ROOT / "IMPROVE_COUNTER.json").read_text())
+    assert len(doc["rows"]) == 100
+    assert counter["count"] == 102
+    assert counter["stopped"] is True
+    assert counter["adopted"] is None
+    kept = [r for r in doc["rows"] if r["maker_improves"]]
+    assert [r["rule"] for r in kept] == ["spread_25bp", "thin_75", "batch_07", "batch_23"]
+    wide = next(r for r in kept if r["rule"] == "spread_25bp")
+    assert wide["shared"] is True
+    for book in ("S55", "C2_taker", "C2_maker"):
+        m = wide["books"][book]
+        b = doc["base"][book]
+        assert m["fit"]["ret"] >= b["fit"]["ret"]
+        assert m["val"]["ret"] >= b["val"]["ret"] + 1.0
+        assert not (
+            m["oos"]["ret"] >= b["oos"]["ret"] + 1.0
+            and m["oos"]["sh"] >= b["oos"]["sh"]
+            and m["oos"]["dd"] <= b["oos"]["dd"] + 1.0
+        )
+    hour6 = next(r for r in kept if r["rule"] == "batch_07")
+    assert hour6["shared"] is True
+    assert hour6["books"]["C2_maker"]["oos"]["ret"] < doc["base"]["C2_maker"]["oos"]["ret"]
