@@ -1,5 +1,5 @@
 {
-  "count": 85,
+  "count": 86,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -512,6 +512,12 @@
       "round": 92,
       "rule": "quiet_range",
       "result": "No nominee. Skipping a fade when the last hour's range was below the median of the prior 23 hours missed the fit window on every book. Live S55 fit +25.41 to +23.39. September +2.33 to +2.45 is not a result. C2 taker fit +39.32 to +38.66. September +10.38 to +11.77 is not a result. C2 maker fit +42.51 to +41.36 and September +7.93 to +7.69. The later window is not a result. Binance was not consulted. quiet_range stays off."
+    },
+    {
+      "n": 86,
+      "round": 93,
+      "rule": "other_move 0.03",
+      "result": "No nominee. Skipping a fade when another name's day was beyond 3% the other way missed the fit window on every book. Live S55 fit +25.41 to +5.93. September +2.33 to +12.93 is not a result. C2 taker fit +39.32 to +11.49 and September +10.38 to +7.50. C2 maker fit +42.51 to +13.97 and September +7.93 to +6.87. The later window is not a result. Binance was not consulted. other_move stays unset."
     }
   ]
 }
