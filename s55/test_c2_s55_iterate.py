@@ -131,6 +131,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.oi_rise is False
     assert cfg.high_close is False
     assert cfg.under_open is False
+    assert cfg.quiet_push is False
 
 
 def test_rounds_keep_frozen_books():
@@ -1671,3 +1672,28 @@ def test_rounds_keep_frozen_books():
     assert r117["activity"]["base"]["S55_trades"] == 107
     assert r117["activity"]["base"]["C2_taker_trades"] == 694
     assert r117["activity"]["base"]["C2_maker_trades"] == 685
+    r118 = json.loads((ROOT / "c2_s55_iterate118.json").read_text())
+    assert r118["quiet_push"] is True
+    assert r118["quarter"] == 0.75
+    assert r118["verdict"]["S55"]["nominee_from_fit_and_val"] == "qp"
+    assert r118["verdict"]["S55"]["meaningful_oos_change"] is True
+    s118b = r118["results"]["S55"]["base"]
+    s118 = r118["results"]["S55"]["qp"]
+    assert s118["fit"]["ret"] > s118b["fit"]["ret"]
+    assert s118["val"]["ret"] >= s118b["val"]["ret"] + 1.0
+    assert s118["val"]["sh"] >= s118b["val"]["sh"]
+    assert s118["val"]["dd"] <= s118b["val"]["dd"] + 1.0
+    assert s118["oos"]["ret"] >= s118b["oos"]["ret"] + 1.0
+    assert s118["oos"]["sh"] >= s118b["oos"]["sh"]
+    assert s118["oos"]["dd"] <= s118b["oos"]["dd"] + 1.0
+    for book in ("C2_taker", "C2_maker"):
+        assert r118["verdict"][book]["nominee_from_fit_and_val"] is None
+        assert r118["verdict"][book]["meaningful_oos_change"] is False
+        assert r118["results"][book]["qp"]["fit"]["ret"] < r118["results"][book]["base"]["fit"]["ret"]
+    assert r118["activity"]["qp"]["S55_skips"] > 0
+    assert r118["activity"]["qp"]["S55_trades"] < r118["activity"]["base"]["S55_trades"]
+    assert r118["activity"]["qp"]["C2_taker_trades"] < r118["activity"]["base"]["C2_taker_trades"]
+    assert r118["activity"]["qp"]["C2_maker_trades"] > r118["activity"]["base"]["C2_maker_trades"]
+    assert r118["activity"]["base"]["S55_trades"] == 107
+    assert r118["activity"]["base"]["C2_taker_trades"] == 694
+    assert r118["activity"]["base"]["C2_maker_trades"] == 685
