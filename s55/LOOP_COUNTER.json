@@ -1,5 +1,5 @@
 {
-  "count": 104,
+  "count": 105,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -626,6 +626,12 @@
       "round": 111,
       "rule": "quiet_6",
       "result": "Live S55 is a nominee and the later window clears: fit +25.41 to +27.87, September +2.33 to +7.55, later window +51.84 to +61.32 with Sharpe 5.67 to 5.72 and drawdown 7.08 to 7.38. Both C2 blends clear the fit window and miss September. Taker September +10.38 to +10.16. Maker September +7.93 to +8.29, short of one point. One book does not publish. Binance was not consulted. quiet_6 stays off."
+    },
+    {
+      "n": 105,
+      "round": 112,
+      "rule": "path_4",
+      "result": "No nominee. Live S55 fit +25.41 to +26.54, September +2.33 to +2.54, short of one point. C2 taker fit +39.32 to +30.63. C2 maker fit +42.51 to +32.28. Their September changes are not a result. The later window is not a result. Binance was not consulted. path_4 stays off."
     }
   ]
 }
