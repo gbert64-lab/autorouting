@@ -1865,3 +1865,22 @@ def test_rounds_keep_frozen_books():
         for name in ("pk_lock", "half_hard"):
             assert keep["results"][book][name]["fit"]["ret"] > base_fit
             assert keep["results"][book][name]["val"]["ret"] < keep["results"][book]["base"]["val"]["ret"] + 1.0
+    keep2 = json.loads((ROOT / "c2_s55_keep40.json").read_text())
+    assert len(keep2["modes"]) == 20
+    assert keep2["activity"]["base"]["S55_trades"] == 107
+    assert keep2["activity"]["base"]["C2_taker_trades"] == 694
+    assert keep2["activity"]["base"]["C2_maker_trades"] == 685
+    assert keep2["verdict"]["S55"]["funding_against"]["nominee_from_fit_and_val"] == "funding_against"
+    assert keep2["verdict"]["S55"]["funding_against"]["meaningful_oos_change"] is False
+    sbase = keep2["results"]["S55"]["base"]
+    sfund = keep2["results"]["S55"]["funding_against"]
+    assert sfund["fit"]["ret"] > sbase["fit"]["ret"]
+    assert sfund["val"]["ret"] >= sbase["val"]["ret"] + 1.0
+    assert sfund["val"]["sh"] >= sbase["val"]["sh"]
+    assert sfund["val"]["dd"] <= sbase["val"]["dd"] + 1.0
+    assert sfund["oos"]["sh"] < sbase["oos"]["sh"]
+    for book, alts in keep2["verdict"].items():
+        for name, verdict in alts.items():
+            if not (book == "S55" and name == "funding_against"):
+                assert verdict["nominee_from_fit_and_val"] is None, (book, name)
+            assert verdict["meaningful_oos_change"] is False, (book, name)
