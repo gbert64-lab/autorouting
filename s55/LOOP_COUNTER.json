@@ -1,5 +1,5 @@
 {
-  "count": 113,
+  "count": 114,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -680,6 +680,12 @@
       "round": 120,
       "rule": "held_hour",
       "result": "All three books miss the fit window: S55 +25.41 to +22.59, taker +39.32 to +37.84, maker +42.51 to +41.07. No nominee. September is not a result. Binance was not consulted. held_hour stays off."
+    },
+    {
+      "n": 114,
+      "round": 121,
+      "rule": "open_at",
+      "result": "All three books miss the fit window: S55 +25.41 to +25.38, taker +39.32 to +39.26, maker +42.51 to +42.46. No nominee. September is not a result. Binance was not consulted. open_at stays off."
     }
   ]
 }
