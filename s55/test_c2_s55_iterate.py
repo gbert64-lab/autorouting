@@ -143,6 +143,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.half_trail is False
     assert cfg.flat_stop is False
     assert cfg.short_scale is False
+    assert cfg.profit_keep is None
 
 
 def test_rounds_keep_frozen_books():
@@ -1850,3 +1851,17 @@ def test_rounds_keep_frozen_books():
     bnc = json.loads((ROOT / "c2_s55_untouched_binance.json").read_text())
     assert bnc["can_nominate"] is False
     assert bnc["repairs_kalshi_miss"] is False
+    keep = json.loads((ROOT / "c2_s55_keep20.json").read_text())
+    assert len(keep["modes"]) == 20
+    assert keep["activity"]["base"]["S55_trades"] == 107
+    assert keep["activity"]["base"]["C2_taker_trades"] == 694
+    assert keep["activity"]["base"]["C2_maker_trades"] == 685
+    for book, alts in keep["verdict"].items():
+        for name, verdict in alts.items():
+            assert verdict["nominee_from_fit_and_val"] is None, (book, name)
+            assert verdict["meaningful_oos_change"] is False, (book, name)
+    for book in ("S55", "C2_taker", "C2_maker"):
+        base_fit = keep["results"][book]["base"]["fit"]["ret"]
+        for name in ("pk_lock", "half_hard"):
+            assert keep["results"][book][name]["fit"]["ret"] > base_fit
+            assert keep["results"][book][name]["val"]["ret"] < keep["results"][book]["base"]["val"]["ret"] + 1.0

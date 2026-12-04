@@ -191,6 +191,7 @@ class ChampConfig:
     half_trail: bool = False  # if set, once peak gain reaches 10%, the stop sits at half that peak. A fraction of the open profit, not a fixed 8% giveback.
     flat_stop: bool = False  # if set, once peak gain reaches 6%, the stop moves to the entry price and stays there. No extra lock above flat.
     short_scale: bool = False  # if set, when three or more shorts are open, each short is sized to two slot-units split across them. Names stay on. Size shrinks. It does not add a long.
+    profit_keep: str | None = None  # if set, one pre-registered way to bank an open gain. None leaves the frozen exit unchanged.
 
 
 def _ny_cash_open(ts) -> bool:
@@ -258,6 +259,8 @@ def run_champ_slots(
     oi_chg24 = panel["oi_chg24"] if (cfg.oi_build_min is not None or cfg.oi_drop_min is not None) else None
     if (cfg.oi_build_min is not None or cfg.oi_drop_min is not None) and ret24 is None:
         ret24 = panel["ret24"]
+    if cfg.profit_keep == "day_flip" and ret24 is None:
+        ret24 = panel["ret24"]
     tickers = panel["tickers"]
     n_c = len(tickers)
 
@@ -280,6 +283,11 @@ def run_champ_slots(
     extended = np.zeros(n_c, dtype=bool)
     is_hedge = np.zeros(n_c, dtype=bool)
     hedge_pending: set[int] = set()
+    keep_floor = np.full(n_c, -1.0)
+    peak_i = np.zeros(n_c, dtype=int)
+    prev_sign = np.zeros(n_c, dtype=int)
+    sign_flips = np.zeros(n_c, dtype=int)
+    scaled_steps = np.zeros(n_c, dtype=int)
     last_mk = np.zeros(n_c, dtype=float)  # carry forward across weekend/closed bars!
 
     pend_close = [None] * n_c
@@ -1888,6 +1896,7 @@ def run_champ_slots(
         trade_fee[j] = 0.0; trade_fund[j] = 0.0; realized_gross[j] = 0.0
         entry_notional[j] = 0.0
         scale_done[j] = False; extended[j] = False; is_hedge[j] = False; stop_pct[j] = cfg.hard_stop_pct
+        keep_floor[j] = -1.0; peak_i[j] = 0; prev_sign[j] = 0; sign_flips[j] = 0; scaled_steps[j] = 0
         if cfg.cool_after_stop is not None and reason == "stop":
             cool_n = cfg.cool_after_stop
             n_stop_cool += 1
@@ -2095,6 +2104,11 @@ def run_champ_slots(
                         realized_gross[j] = 0.0; entry_notional[j] = q * px; scale_done[j] = False; extended[j] = False
                         is_hedge[j] = j in hedge_pending and sd > 0
                         hedge_pending.discard(j)
+                        peak_i[j] = i
+                        keep_floor[j] = -1.0
+                        prev_sign[j] = 0
+                        sign_flips[j] = 0
+                        scaled_steps[j] = 0
                         if cfg.vol_stop_k is not None and i > 0 and np.isfinite(vol72[i - 1, j]) and vol72[i - 1, j] > 0:
                             day_vol = float(vol72[i - 1, j] * math.sqrt(24.0))
                             stop_pct[j] = float(np.clip(cfg.vol_stop_k * day_vol, cfg.vol_stop_floor, 0.20))
@@ -2116,7 +2130,7 @@ def run_champ_slots(
                 # Determine current active stop return floor based ONLY on peak_ret achieved BEFORE bar i!
                 stop_ret_floor = -float(stop_pct[j])
                 stop_reason = "stop"
-                if cfg.profit_lock:
+                if cfg.profit_lock or cfg.profit_keep == "pk_lock":
                     if peak_ret[j] >= cfg.trail_trigger:
                         stop_ret_floor = max(stop_ret_floor, peak_ret[j] - cfg.trail_giveback)
                         stop_reason = "profit_trail"
@@ -2136,6 +2150,30 @@ def run_champ_slots(
                 if cfg.flat_stop and peak_ret[j] >= 0.06 and stop_ret_floor < 0.0:
                     stop_ret_floor = 0.0
                     stop_reason = "flat_stop"
+                if cfg.profit_keep in ("range_trail", "atr3") and i >= 24 and peak_ret[j] > 0:
+                    hh = float(np.nanmax(H[i - 24:i, j]))
+                    ll = float(np.nanmin(L[i - 24:i, j]))
+                    px_ref = float(C[i - 1, j])
+                    if np.isfinite(hh) and np.isfinite(ll) and np.isfinite(px_ref) and px_ref > 0 and hh > ll:
+                        span = H[i - 24:i, j] - L[i - 24:i, j]
+                        atr = float(np.nanmean(span)) / px_ref
+                        if cfg.profit_keep == "range_trail":
+                            arm = width = (hh - ll) / px_ref
+                        else:
+                            arm, width = atr, 3.0 * atr
+                        if np.isfinite(arm) and arm > 0 and peak_ret[j] >= arm:
+                            trail_floor = peak_ret[j] - width
+                            if trail_floor > stop_ret_floor:
+                                stop_ret_floor = trail_floor
+                                stop_reason = "keep"
+                if cfg.profit_keep == "half_hard" and peak_ret[j] > 0:
+                    trail_floor = -0.5 * float(stop_pct[j])
+                    if trail_floor > stop_ret_floor:
+                        stop_ret_floor = trail_floor
+                        stop_reason = "keep"
+                if cfg.profit_keep and keep_floor[j] > stop_ret_floor:
+                    stop_ret_floor = float(keep_floor[j])
+                    stop_reason = "keep"
 
                 hit_stop = False
                 stop_px = np.nan
@@ -2160,6 +2198,7 @@ def run_champ_slots(
                 cur_ret = pos[j] * (mk_c / entry_px[j] - 1.0)
                 if cur_ret > peak_ret[j]:
                     peak_ret[j] = cur_ret
+                    peak_i[j] = i
 
         if i == i1:
             for j in range(n_c):
@@ -2183,6 +2222,98 @@ def run_champ_slots(
                 if cfg.stack_hedge and is_hedge[j] and (int(np.sum(pos < 0)) < 3 or (i - entry_i[j]) >= 24):
                     pend_close[j] = "hedge_off"
                     continue
+                if cfg.profit_keep and entry_px[j] > 0 and last_mk[j] > 0:
+                    cur = pos[j] * (last_mk[j] / entry_px[j] - 1.0)
+                    mode = cfg.profit_keep
+                    bank = False
+                    if cur > 0 and mode == "day_flip" and ret24 is not None:
+                        day = float(ret24[i, j])
+                        bank = np.isfinite(day) and day * pos[j] < 0
+                    elif cur > 0 and mode == "three_against" and i >= 3:
+                        bank = True
+                        for k in range(3):
+                            c0, c1 = float(C[i - k - 1, j]), float(C[i - k, j])
+                            if not (c0 > 0 and np.isfinite(c1)) or (c1 / c0 - 1.0) * pos[j] >= 0:
+                                bank = False
+                                break
+                    elif cur > 0 and mode == "fee_bank":
+                        bank = cur >= 40.0 * float(tkr_fees[j])
+                    elif mode == "green_day" and (i - entry_i[j]) >= 24 and cur > 0:
+                        keep_floor[j] = max(keep_floor[j], 0.0)
+                    elif cur > 0 and mode == "stall" and (i - entry_i[j]) >= 48 and i >= 24:
+                        c_old = float(C[i - 24, j])
+                        if c_old > 0:
+                            old = pos[j] * (c_old / entry_px[j] - 1.0)
+                            bank = old > 0 and cur < old
+                    elif mode == "half_at_cost" and (not scale_done[j]) and cur >= 20.0 * float(tkr_fees[j]) and qty[j] >= 2:
+                        pend_scale[j] = True
+                    elif mode == "two_step" and i >= 24 and qty[j] >= 2:
+                        hh = float(np.nanmax(H[i - 24:i, j]))
+                        ll = float(np.nanmin(L[i - 24:i, j]))
+                        px_ref = float(C[i - 1, j])
+                        if np.isfinite(hh) and np.isfinite(ll) and px_ref > 0 and hh > ll:
+                            rng = (hh - ll) / px_ref
+                            if scaled_steps[j] == 0 and cur >= 2.0 * rng:
+                                pend_cut[j] = max(pend_cut[j], 1.0 / 3.0)
+                                scaled_steps[j] = 1
+                            elif scaled_steps[j] == 1 and cur >= 4.0 * rng:
+                                pend_cut[j] = max(pend_cut[j], 0.5)
+                                scaled_steps[j] = 2
+                    elif cur > 0 and mode == "adverse_hour" and i >= 26:
+                        c0, c1 = float(C[i - 1, j]), float(C[i, j])
+                        if c0 > 0 and np.isfinite(c1):
+                            hour = c1 / c0 - 1.0
+                            hist = []
+                            for k in range(1, 25):
+                                a0, a1 = float(C[i - k - 1, j]), float(C[i - k, j])
+                                if a0 > 0 and np.isfinite(a1):
+                                    hist.append(abs(a1 / a0 - 1.0))
+                            if len(hist) >= 12 and hour * pos[j] < 0 and abs(hour) > float(np.median(hist)):
+                                bank = True
+                    elif mode == "lock_12" and peak_ret[j] > 0 and (i - entry_i[j]) >= 12 and i >= 12:
+                        c_old = float(C[i - 12, j])
+                        if c_old > 0:
+                            locked = pos[j] * (c_old / entry_px[j] - 1.0)
+                            if locked > 0:
+                                keep_floor[j] = max(keep_floor[j], locked)
+                    elif cur > 0 and mode == "funding_bank":
+                        open_pnl = pos[j] * qty[j] * (last_mk[j] - entry_px[j])
+                        paid = -min(float(trade_fund[j]), 0.0)
+                        bank = open_pnl > 0 and paid > 0.25 * open_pnl
+                    elif cur > 0 and mode == "peak_age" and peak_ret[j] > 0 and peak_i[j] > 0 and (i - peak_i[j]) >= 18 and cur < peak_ret[j]:
+                        bank = True
+                    elif mode == "book_profit" and (not scale_done[j]) and qty[j] >= 2:
+                        open_pnl = pos[j] * qty[j] * (last_mk[j] - entry_px[j])
+                        eq_now = mark_eq(i)
+                        if eq_now > 0 and open_pnl >= 0.02 * eq_now:
+                            pend_scale[j] = True
+                    elif mode == "whipsaw":
+                        sgn = 1 if cur > 0 else (-1 if cur < 0 else 0)
+                        if sgn != 0 and prev_sign[j] != 0 and sgn != prev_sign[j]:
+                            sign_flips[j] += 1
+                        if sgn != 0:
+                            prev_sign[j] = sgn
+                        bank = cur > 0 and sign_flips[j] >= 3
+                    elif mode == "session_bank" and i > i0 and dt[i].date() != dt[i - 1].date():
+                        c_old = float(C[i - 1, j])
+                        if c_old > 0:
+                            locked = pos[j] * (c_old / entry_px[j] - 1.0)
+                            if locked > 0:
+                                keep_floor[j] = max(keep_floor[j], locked)
+                    elif cur > 0 and mode == "mom6" and i >= 6:
+                        c_old = float(C[i - 6, j])
+                        if c_old > 0 and (float(C[i, j]) / c_old - 1.0) * pos[j] < 0:
+                            bank = True
+                    elif cur > 0 and mode == "four_of_six" and i >= 6:
+                        against = 0
+                        for k in range(6):
+                            a0, a1 = float(C[i - k - 1, j]), float(C[i - k, j])
+                            if a0 > 0 and np.isfinite(a1) and (a1 / a0 - 1.0) * pos[j] < 0:
+                                against += 1
+                        bank = against >= 4
+                    if bank:
+                        pend_close[j] = "keep"
+                        continue
                 loser_due = False
                 if cfg.loser_exit_bars is not None and entry_px[j] > 0 and (i - entry_i[j]) >= cfg.loser_exit_bars:
                     mark_ret = pos[j] * (last_mk[j] / entry_px[j] - 1.0)
