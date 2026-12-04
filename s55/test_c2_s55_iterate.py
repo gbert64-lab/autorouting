@@ -100,6 +100,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.oi_flip is None
     assert cfg.prior_flip is False
     assert cfg.oi_peak_sign is False
+    assert cfg.book_share is False
 
 
 def test_rounds_keep_frozen_books():
@@ -1065,3 +1066,23 @@ def test_rounds_keep_frozen_books():
     assert r86["activity"]["base"]["S55_trades"] == 107
     assert r86["activity"]["base"]["C2_taker_trades"] == 694
     assert r86["activity"]["base"]["C2_maker_trades"] == 685
+    r87 = json.loads((ROOT / "c2_s55_iterate87.json").read_text())
+    assert r87["book_share"] is True
+    assert r87["min_names"] == 6
+    for book, verdict in r87["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+    assert r87["results"]["S55"]["bs"]["fit"]["ret"] > r87["results"]["S55"]["base"]["fit"]["ret"]
+    assert r87["results"]["S55"]["bs"]["val"]["ret"] < r87["results"]["S55"]["base"]["val"]["ret"] + 1.0
+    assert r87["results"]["S55"]["bs"]["val"]["dd"] > r87["results"]["S55"]["base"]["val"]["dd"] + 1.0
+    assert r87["results"]["C2_taker"]["bs"]["fit"]["ret"] < r87["results"]["C2_taker"]["base"]["fit"]["ret"]
+    assert r87["results"]["C2_taker"]["bs"]["val"]["ret"] < r87["results"]["C2_taker"]["base"]["val"]["ret"]
+    assert r87["results"]["C2_maker"]["bs"]["fit"]["ret"] < r87["results"]["C2_maker"]["base"]["fit"]["ret"]
+    assert r87["results"]["C2_maker"]["bs"]["val"]["ret"] < 0
+    assert r87["activity"]["bs"]["S55_skips"] > 0
+    assert r87["activity"]["bs"]["S55_trades"] < r87["activity"]["base"]["S55_trades"]
+    assert r87["activity"]["bs"]["C2_taker_trades"] < r87["activity"]["base"]["C2_taker_trades"]
+    assert r87["activity"]["bs"]["C2_maker_trades"] < r87["activity"]["base"]["C2_maker_trades"]
+    assert r87["activity"]["base"]["S55_trades"] == 107
+    assert r87["activity"]["base"]["C2_taker_trades"] == 694
+    assert r87["activity"]["base"]["C2_maker_trades"] == 685
