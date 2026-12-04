@@ -1,0 +1,1710 @@
+{
+  "modes": [
+    "scratch",
+    "one_r",
+    "entry_bar",
+    "own_vol",
+    "day_cycle",
+    "signal_flip",
+    "better_slot",
+    "weaker_green",
+    "weekend_flat",
+    "spread_worse",
+    "oi_against",
+    "mae_range",
+    "red_after_green_day",
+    "earned_stop",
+    "all_green_day",
+    "quiet_after",
+    "mid_hold",
+    "funding_against",
+    "book_turn",
+    "failed_push"
+  ],
+  "activity": {
+    "base": {
+      "S55_trades": 107,
+      "S55_keep": 0,
+      "C2_taker_trades": 694,
+      "C2_taker_keep": 0,
+      "C2_maker_trades": 685,
+      "C2_maker_keep": 0
+    },
+    "scratch": {
+      "S55_trades": 244,
+      "S55_keep": 183,
+      "C2_taker_trades": 1517,
+      "C2_taker_keep": 1117,
+      "C2_maker_trades": 1550,
+      "C2_maker_keep": 1147
+    },
+    "one_r": {
+      "S55_trades": 113,
+      "S55_keep": 11,
+      "C2_taker_trades": 793,
+      "C2_taker_keep": 227,
+      "C2_maker_trades": 797,
+      "C2_maker_keep": 211
+    },
+    "entry_bar": {
+      "S55_trades": 260,
+      "S55_keep": 206,
+      "C2_taker_trades": 1706,
+      "C2_taker_keep": 1317,
+      "C2_maker_trades": 1626,
+      "C2_maker_keep": 1251
+    },
+    "own_vol": {
+      "S55_trades": 144,
+      "S55_keep": 70,
+      "C2_taker_trades": 926,
+      "C2_taker_keep": 428,
+      "C2_maker_trades": 904,
+      "C2_maker_keep": 419
+    },
+    "day_cycle": {
+      "S55_trades": 207,
+      "S55_keep": 152,
+      "C2_taker_trades": 1342,
+      "C2_taker_keep": 978,
+      "C2_maker_trades": 1306,
+      "C2_maker_keep": 944
+    },
+    "signal_flip": {
+      "S55_trades": 123,
+      "S55_keep": 30,
+      "C2_taker_trades": 804,
+      "C2_taker_keep": 177,
+      "C2_maker_trades": 804,
+      "C2_maker_keep": 179
+    },
+    "better_slot": {
+      "S55_trades": 239,
+      "S55_keep": 183,
+      "C2_taker_trades": 1614,
+      "C2_taker_keep": 1227,
+      "C2_maker_trades": 1615,
+      "C2_maker_keep": 1231
+    },
+    "weaker_green": {
+      "S55_trades": 316,
+      "S55_keep": 259,
+      "C2_taker_trades": 2012,
+      "C2_taker_keep": 1632,
+      "C2_maker_trades": 1945,
+      "C2_maker_keep": 1577
+    },
+    "weekend_flat": {
+      "S55_trades": 122,
+      "S55_keep": 49,
+      "C2_taker_trades": 786,
+      "C2_taker_keep": 320,
+      "C2_maker_trades": 777,
+      "C2_maker_keep": 327
+    },
+    "spread_worse": {
+      "S55_trades": 344,
+      "S55_keep": 304,
+      "C2_taker_trades": 2095,
+      "C2_taker_keep": 1807,
+      "C2_maker_trades": 2039,
+      "C2_maker_keep": 1750
+    },
+    "oi_against": {
+      "S55_trades": 274,
+      "S55_keep": 225,
+      "C2_taker_trades": 1725,
+      "C2_taker_keep": 1377,
+      "C2_maker_trades": 1712,
+      "C2_maker_keep": 1394
+    },
+    "mae_range": {
+      "S55_trades": 122,
+      "S55_keep": 32,
+      "C2_taker_trades": 785,
+      "C2_taker_keep": 187,
+      "C2_maker_trades": 781,
+      "C2_maker_keep": 169
+    },
+    "red_after_green_day": {
+      "S55_trades": 107,
+      "S55_keep": 0,
+      "C2_taker_trades": 694,
+      "C2_taker_keep": 0,
+      "C2_maker_trades": 685,
+      "C2_maker_keep": 0
+    },
+    "earned_stop": {
+      "S55_trades": 107,
+      "S55_keep": 0,
+      "C2_taker_trades": 694,
+      "C2_taker_keep": 0,
+      "C2_maker_trades": 685,
+      "C2_maker_keep": 0
+    },
+    "all_green_day": {
+      "S55_trades": 166,
+      "S55_keep": 101,
+      "C2_taker_trades": 1137,
+      "C2_taker_keep": 710,
+      "C2_maker_trades": 1098,
+      "C2_maker_keep": 686
+    },
+    "quiet_after": {
+      "S55_trades": 171,
+      "S55_keep": 104,
+      "C2_taker_trades": 1088,
+      "C2_taker_keep": 612,
+      "C2_maker_trades": 1064,
+      "C2_maker_keep": 577
+    },
+    "mid_hold": {
+      "S55_trades": 107,
+      "S55_keep": 0,
+      "C2_taker_trades": 694,
+      "C2_taker_keep": 0,
+      "C2_maker_trades": 685,
+      "C2_maker_keep": 0
+    },
+    "funding_against": {
+      "S55_trades": 124,
+      "S55_keep": 33,
+      "C2_taker_trades": 804,
+      "C2_taker_keep": 212,
+      "C2_maker_trades": 774,
+      "C2_maker_keep": 203
+    },
+    "book_turn": {
+      "S55_trades": 359,
+      "S55_keep": 321,
+      "C2_taker_trades": 2198,
+      "C2_taker_keep": 1924,
+      "C2_maker_trades": 2153,
+      "C2_maker_keep": 1874
+    },
+    "failed_push": {
+      "S55_trades": 342,
+      "S55_keep": 310,
+      "C2_taker_trades": 2190,
+      "C2_taker_keep": 1939,
+      "C2_maker_trades": 2156,
+      "C2_maker_keep": 1919
+    }
+  },
+  "results": {
+    "S55": {
+      "base": {
+        "fit": {
+          "ret": 25.41,
+          "dd": 12.38,
+          "sh": 2.64,
+          "days": 85
+        },
+        "val": {
+          "ret": 2.33,
+          "dd": 5.78,
+          "sh": 0.9,
+          "days": 30
+        },
+        "oos": {
+          "ret": 51.84,
+          "dd": 7.08,
+          "sh": 5.67,
+          "days": 63
+        }
+      },
+      "scratch": {
+        "fit": {
+          "ret": 5.12,
+          "dd": 13.77,
+          "sh": 0.82,
+          "days": 85
+        },
+        "val": {
+          "ret": -7.66,
+          "dd": 19.91,
+          "sh": -1.67,
+          "days": 30
+        },
+        "oos": {
+          "ret": 42.22,
+          "dd": 5.05,
+          "sh": 4.73,
+          "days": 63
+        }
+      },
+      "one_r": {
+        "fit": {
+          "ret": 11.73,
+          "dd": 14.85,
+          "sh": 1.58,
+          "days": 85
+        },
+        "val": {
+          "ret": 3.62,
+          "dd": 6.62,
+          "sh": 1.22,
+          "days": 30
+        },
+        "oos": {
+          "ret": 82.39,
+          "dd": 7.1,
+          "sh": 6.92,
+          "days": 63
+        }
+      },
+      "entry_bar": {
+        "fit": {
+          "ret": 4.98,
+          "dd": 8.95,
+          "sh": 0.94,
+          "days": 85
+        },
+        "val": {
+          "ret": -16.24,
+          "dd": 16.24,
+          "sh": -4.03,
+          "days": 30
+        },
+        "oos": {
+          "ret": 58.98,
+          "dd": 5.98,
+          "sh": 7.12,
+          "days": 63
+        }
+      },
+      "own_vol": {
+        "fit": {
+          "ret": 12.43,
+          "dd": 11.2,
+          "sh": 1.55,
+          "days": 85
+        },
+        "val": {
+          "ret": 1.64,
+          "dd": 7.55,
+          "sh": 0.72,
+          "days": 30
+        },
+        "oos": {
+          "ret": 75.0,
+          "dd": 7.15,
+          "sh": 5.99,
+          "days": 63
+        }
+      },
+      "day_cycle": {
+        "fit": {
+          "ret": -1.75,
+          "dd": 14.41,
+          "sh": -0.1,
+          "days": 85
+        },
+        "val": {
+          "ret": -10.34,
+          "dd": 10.42,
+          "sh": -3.43,
+          "days": 30
+        },
+        "oos": {
+          "ret": 52.4,
+          "dd": 5.53,
+          "sh": 5.81,
+          "days": 63
+        }
+      },
+      "signal_flip": {
+        "fit": {
+          "ret": 25.56,
+          "dd": 9.3,
+          "sh": 3.11,
+          "days": 85
+        },
+        "val": {
+          "ret": -1.77,
+          "dd": 8.72,
+          "sh": -0.3,
+          "days": 30
+        },
+        "oos": {
+          "ret": 62.95,
+          "dd": 6.5,
+          "sh": 5.66,
+          "days": 63
+        }
+      },
+      "better_slot": {
+        "fit": {
+          "ret": 15.83,
+          "dd": 9.05,
+          "sh": 2.63,
+          "days": 85
+        },
+        "val": {
+          "ret": -11.68,
+          "dd": 11.85,
+          "sh": -4.7,
+          "days": 30
+        },
+        "oos": {
+          "ret": 87.38,
+          "dd": 4.01,
+          "sh": 8.42,
+          "days": 63
+        }
+      },
+      "weaker_green": {
+        "fit": {
+          "ret": 5.89,
+          "dd": 6.34,
+          "sh": 1.17,
+          "days": 85
+        },
+        "val": {
+          "ret": -7.59,
+          "dd": 15.26,
+          "sh": -1.65,
+          "days": 30
+        },
+        "oos": {
+          "ret": -7.46,
+          "dd": 8.53,
+          "sh": -1.32,
+          "days": 63
+        }
+      },
+      "weekend_flat": {
+        "fit": {
+          "ret": 27.81,
+          "dd": 11.29,
+          "sh": 3.55,
+          "days": 85
+        },
+        "val": {
+          "ret": -19.59,
+          "dd": 24.47,
+          "sh": -6.05,
+          "days": 30
+        },
+        "oos": {
+          "ret": 44.49,
+          "dd": 5.96,
+          "sh": 5.07,
+          "days": 63
+        }
+      },
+      "spread_worse": {
+        "fit": {
+          "ret": -0.65,
+          "dd": 8.44,
+          "sh": -0.03,
+          "days": 85
+        },
+        "val": {
+          "ret": -17.74,
+          "dd": 17.74,
+          "sh": -6.65,
+          "days": 30
+        },
+        "oos": {
+          "ret": 18.98,
+          "dd": 4.92,
+          "sh": 3.27,
+          "days": 63
+        }
+      },
+      "oi_against": {
+        "fit": {
+          "ret": -7.8,
+          "dd": 10.97,
+          "sh": -1.5,
+          "days": 85
+        },
+        "val": {
+          "ret": -18.73,
+          "dd": 18.73,
+          "sh": -6.1,
+          "days": 30
+        },
+        "oos": {
+          "ret": 50.07,
+          "dd": 6.56,
+          "sh": 5.44,
+          "days": 63
+        }
+      },
+      "mae_range": {
+        "fit": {
+          "ret": 16.96,
+          "dd": 12.39,
+          "sh": 1.83,
+          "days": 85
+        },
+        "val": {
+          "ret": 0.72,
+          "dd": 5.85,
+          "sh": 0.42,
+          "days": 30
+        },
+        "oos": {
+          "ret": 49.82,
+          "dd": 5.04,
+          "sh": 5.52,
+          "days": 63
+        }
+      },
+      "red_after_green_day": {
+        "fit": {
+          "ret": 14.87,
+          "dd": 9.3,
+          "sh": 2.16,
+          "days": 85
+        },
+        "val": {
+          "ret": 0.8,
+          "dd": 4.22,
+          "sh": 0.51,
+          "days": 30
+        },
+        "oos": {
+          "ret": 36.51,
+          "dd": 3.81,
+          "sh": 5.72,
+          "days": 63
+        }
+      },
+      "earned_stop": {
+        "fit": {
+          "ret": 26.95,
+          "dd": 9.27,
+          "sh": 3.09,
+          "days": 85
+        },
+        "val": {
+          "ret": -0.15,
+          "dd": 6.14,
+          "sh": 0.15,
+          "days": 30
+        },
+        "oos": {
+          "ret": 53.43,
+          "dd": 7.08,
+          "sh": 5.87,
+          "days": 63
+        }
+      },
+      "all_green_day": {
+        "fit": {
+          "ret": 16.52,
+          "dd": 10.38,
+          "sh": 2.54,
+          "days": 85
+        },
+        "val": {
+          "ret": -9.3,
+          "dd": 13.29,
+          "sh": -2.58,
+          "days": 30
+        },
+        "oos": {
+          "ret": 66.53,
+          "dd": 6.86,
+          "sh": 6.09,
+          "days": 63
+        }
+      },
+      "quiet_after": {
+        "fit": {
+          "ret": 6.0,
+          "dd": 17.51,
+          "sh": 0.84,
+          "days": 85
+        },
+        "val": {
+          "ret": -6.17,
+          "dd": 13.14,
+          "sh": -1.57,
+          "days": 30
+        },
+        "oos": {
+          "ret": 70.25,
+          "dd": 5.29,
+          "sh": 6.56,
+          "days": 63
+        }
+      },
+      "mid_hold": {
+        "fit": {
+          "ret": 20.86,
+          "dd": 12.67,
+          "sh": 2.32,
+          "days": 85
+        },
+        "val": {
+          "ret": -0.18,
+          "dd": 5.98,
+          "sh": 0.12,
+          "days": 30
+        },
+        "oos": {
+          "ret": 46.92,
+          "dd": 4.7,
+          "sh": 5.91,
+          "days": 63
+        }
+      },
+      "funding_against": {
+        "fit": {
+          "ret": 27.09,
+          "dd": 6.76,
+          "sh": 4.56,
+          "days": 85
+        },
+        "val": {
+          "ret": 7.51,
+          "dd": 5.16,
+          "sh": 2.65,
+          "days": 30
+        },
+        "oos": {
+          "ret": 58.35,
+          "dd": 7.27,
+          "sh": 5.48,
+          "days": 63
+        }
+      },
+      "book_turn": {
+        "fit": {
+          "ret": -15.82,
+          "dd": 20.3,
+          "sh": -3.03,
+          "days": 85
+        },
+        "val": {
+          "ret": -12.09,
+          "dd": 14.88,
+          "sh": -3.74,
+          "days": 30
+        },
+        "oos": {
+          "ret": 14.57,
+          "dd": 5.74,
+          "sh": 2.63,
+          "days": 63
+        }
+      },
+      "failed_push": {
+        "fit": {
+          "ret": -0.25,
+          "dd": 7.2,
+          "sh": 0.03,
+          "days": 85
+        },
+        "val": {
+          "ret": -10.42,
+          "dd": 12.83,
+          "sh": -4.18,
+          "days": 30
+        },
+        "oos": {
+          "ret": 16.85,
+          "dd": 5.52,
+          "sh": 2.68,
+          "days": 63
+        }
+      }
+    },
+    "C2_taker": {
+      "base": {
+        "fit": {
+          "ret": 39.32,
+          "dd": 7.63,
+          "sh": 4.61,
+          "days": 85
+        },
+        "val": {
+          "ret": 10.38,
+          "dd": 3.81,
+          "sh": 4.61,
+          "days": 30
+        },
+        "oos": {
+          "ret": 56.3,
+          "dd": 3.84,
+          "sh": 6.7,
+          "days": 63
+        }
+      },
+      "scratch": {
+        "fit": {
+          "ret": 8.39,
+          "dd": 5.59,
+          "sh": 1.64,
+          "days": 85
+        },
+        "val": {
+          "ret": -4.05,
+          "dd": 10.83,
+          "sh": -1.8,
+          "days": 30
+        },
+        "oos": {
+          "ret": 39.18,
+          "dd": 4.08,
+          "sh": 5.04,
+          "days": 63
+        }
+      },
+      "one_r": {
+        "fit": {
+          "ret": 30.96,
+          "dd": 6.76,
+          "sh": 4.23,
+          "days": 85
+        },
+        "val": {
+          "ret": -1.4,
+          "dd": 7.78,
+          "sh": -0.35,
+          "days": 30
+        },
+        "oos": {
+          "ret": 62.49,
+          "dd": 3.67,
+          "sh": 6.92,
+          "days": 63
+        }
+      },
+      "entry_bar": {
+        "fit": {
+          "ret": 13.93,
+          "dd": 6.16,
+          "sh": 2.34,
+          "days": 85
+        },
+        "val": {
+          "ret": -16.95,
+          "dd": 16.95,
+          "sh": -6.48,
+          "days": 30
+        },
+        "oos": {
+          "ret": 45.78,
+          "dd": 3.55,
+          "sh": 6.94,
+          "days": 63
+        }
+      },
+      "own_vol": {
+        "fit": {
+          "ret": 24.36,
+          "dd": 10.28,
+          "sh": 2.98,
+          "days": 85
+        },
+        "val": {
+          "ret": -3.16,
+          "dd": 8.07,
+          "sh": -1.26,
+          "days": 30
+        },
+        "oos": {
+          "ret": 60.91,
+          "dd": 4.57,
+          "sh": 6.31,
+          "days": 63
+        }
+      },
+      "day_cycle": {
+        "fit": {
+          "ret": 6.07,
+          "dd": 9.66,
+          "sh": 1.16,
+          "days": 85
+        },
+        "val": {
+          "ret": 0.41,
+          "dd": 5.16,
+          "sh": 0.32,
+          "days": 30
+        },
+        "oos": {
+          "ret": 45.13,
+          "dd": 5.49,
+          "sh": 5.55,
+          "days": 63
+        }
+      },
+      "signal_flip": {
+        "fit": {
+          "ret": 41.56,
+          "dd": 5.24,
+          "sh": 4.91,
+          "days": 85
+        },
+        "val": {
+          "ret": 7.47,
+          "dd": 4.11,
+          "sh": 3.69,
+          "days": 30
+        },
+        "oos": {
+          "ret": 52.15,
+          "dd": 3.81,
+          "sh": 6.3,
+          "days": 63
+        }
+      },
+      "better_slot": {
+        "fit": {
+          "ret": 15.94,
+          "dd": 8.97,
+          "sh": 2.61,
+          "days": 85
+        },
+        "val": {
+          "ret": -11.0,
+          "dd": 12.75,
+          "sh": -5.01,
+          "days": 30
+        },
+        "oos": {
+          "ret": 62.48,
+          "dd": 4.81,
+          "sh": 7.04,
+          "days": 63
+        }
+      },
+      "weaker_green": {
+        "fit": {
+          "ret": 11.71,
+          "dd": 5.25,
+          "sh": 2.86,
+          "days": 85
+        },
+        "val": {
+          "ret": -0.87,
+          "dd": 6.26,
+          "sh": -0.23,
+          "days": 30
+        },
+        "oos": {
+          "ret": 16.17,
+          "dd": 3.68,
+          "sh": 3.59,
+          "days": 63
+        }
+      },
+      "weekend_flat": {
+        "fit": {
+          "ret": 35.99,
+          "dd": 9.25,
+          "sh": 4.31,
+          "days": 85
+        },
+        "val": {
+          "ret": -10.7,
+          "dd": 13.73,
+          "sh": -4.93,
+          "days": 30
+        },
+        "oos": {
+          "ret": 51.24,
+          "dd": 3.76,
+          "sh": 6.34,
+          "days": 63
+        }
+      },
+      "spread_worse": {
+        "fit": {
+          "ret": -0.59,
+          "dd": 7.02,
+          "sh": -0.07,
+          "days": 85
+        },
+        "val": {
+          "ret": -9.08,
+          "dd": 10.47,
+          "sh": -4.93,
+          "days": 30
+        },
+        "oos": {
+          "ret": 17.76,
+          "dd": 4.23,
+          "sh": 3.31,
+          "days": 63
+        }
+      },
+      "oi_against": {
+        "fit": {
+          "ret": -1.22,
+          "dd": 7.04,
+          "sh": -0.23,
+          "days": 85
+        },
+        "val": {
+          "ret": -12.79,
+          "dd": 12.79,
+          "sh": -6.65,
+          "days": 30
+        },
+        "oos": {
+          "ret": 32.25,
+          "dd": 5.79,
+          "sh": 4.82,
+          "days": 63
+        }
+      },
+      "mae_range": {
+        "fit": {
+          "ret": 35.69,
+          "dd": 8.39,
+          "sh": 4.16,
+          "days": 85
+        },
+        "val": {
+          "ret": -1.25,
+          "dd": 6.58,
+          "sh": -0.58,
+          "days": 30
+        },
+        "oos": {
+          "ret": 54.35,
+          "dd": 4.19,
+          "sh": 6.4,
+          "days": 63
+        }
+      },
+      "red_after_green_day": {
+        "fit": {
+          "ret": 20.47,
+          "dd": 6.44,
+          "sh": 3.45,
+          "days": 85
+        },
+        "val": {
+          "ret": 5.83,
+          "dd": 3.63,
+          "sh": 3.05,
+          "days": 30
+        },
+        "oos": {
+          "ret": 46.19,
+          "dd": 2.67,
+          "sh": 7.16,
+          "days": 63
+        }
+      },
+      "earned_stop": {
+        "fit": {
+          "ret": 33.02,
+          "dd": 7.71,
+          "sh": 4.3,
+          "days": 85
+        },
+        "val": {
+          "ret": 7.32,
+          "dd": 3.95,
+          "sh": 3.19,
+          "days": 30
+        },
+        "oos": {
+          "ret": 59.59,
+          "dd": 4.24,
+          "sh": 7.18,
+          "days": 63
+        }
+      },
+      "all_green_day": {
+        "fit": {
+          "ret": 25.48,
+          "dd": 7.25,
+          "sh": 3.74,
+          "days": 85
+        },
+        "val": {
+          "ret": -1.92,
+          "dd": 7.82,
+          "sh": -0.53,
+          "days": 30
+        },
+        "oos": {
+          "ret": 58.74,
+          "dd": 5.18,
+          "sh": 6.48,
+          "days": 63
+        }
+      },
+      "quiet_after": {
+        "fit": {
+          "ret": 17.83,
+          "dd": 9.01,
+          "sh": 2.5,
+          "days": 85
+        },
+        "val": {
+          "ret": -9.56,
+          "dd": 12.59,
+          "sh": -3.23,
+          "days": 30
+        },
+        "oos": {
+          "ret": 61.05,
+          "dd": 5.01,
+          "sh": 6.38,
+          "days": 63
+        }
+      },
+      "mid_hold": {
+        "fit": {
+          "ret": 32.27,
+          "dd": 8.43,
+          "sh": 4.15,
+          "days": 85
+        },
+        "val": {
+          "ret": 7.53,
+          "dd": 4.35,
+          "sh": 3.41,
+          "days": 30
+        },
+        "oos": {
+          "ret": 51.87,
+          "dd": 3.77,
+          "sh": 6.69,
+          "days": 63
+        }
+      },
+      "funding_against": {
+        "fit": {
+          "ret": 34.24,
+          "dd": 4.01,
+          "sh": 6.19,
+          "days": 85
+        },
+        "val": {
+          "ret": 14.57,
+          "dd": 3.01,
+          "sh": 6.38,
+          "days": 30
+        },
+        "oos": {
+          "ret": 54.26,
+          "dd": 5.09,
+          "sh": 6.03,
+          "days": 63
+        }
+      },
+      "book_turn": {
+        "fit": {
+          "ret": -10.72,
+          "dd": 14.31,
+          "sh": -2.64,
+          "days": 85
+        },
+        "val": {
+          "ret": -11.95,
+          "dd": 12.0,
+          "sh": -6.21,
+          "days": 30
+        },
+        "oos": {
+          "ret": 20.6,
+          "dd": 4.43,
+          "sh": 3.92,
+          "days": 63
+        }
+      },
+      "failed_push": {
+        "fit": {
+          "ret": -1.95,
+          "dd": 6.73,
+          "sh": -0.49,
+          "days": 85
+        },
+        "val": {
+          "ret": -10.77,
+          "dd": 12.0,
+          "sh": -6.31,
+          "days": 30
+        },
+        "oos": {
+          "ret": 18.49,
+          "dd": 4.2,
+          "sh": 3.29,
+          "days": 63
+        }
+      }
+    },
+    "C2_maker": {
+      "base": {
+        "fit": {
+          "ret": 42.51,
+          "dd": 6.71,
+          "sh": 4.95,
+          "days": 85
+        },
+        "val": {
+          "ret": 7.93,
+          "dd": 3.99,
+          "sh": 3.44,
+          "days": 30
+        },
+        "oos": {
+          "ret": 59.46,
+          "dd": 4.48,
+          "sh": 6.43,
+          "days": 63
+        }
+      },
+      "scratch": {
+        "fit": {
+          "ret": 11.84,
+          "dd": 5.52,
+          "sh": 2.38,
+          "days": 85
+        },
+        "val": {
+          "ret": -5.91,
+          "dd": 10.25,
+          "sh": -2.9,
+          "days": 30
+        },
+        "oos": {
+          "ret": 37.76,
+          "dd": 5.78,
+          "sh": 5.11,
+          "days": 63
+        }
+      },
+      "one_r": {
+        "fit": {
+          "ret": 32.02,
+          "dd": 6.61,
+          "sh": 4.46,
+          "days": 85
+        },
+        "val": {
+          "ret": -4.95,
+          "dd": 10.64,
+          "sh": -1.65,
+          "days": 30
+        },
+        "oos": {
+          "ret": 66.21,
+          "dd": 4.72,
+          "sh": 7.11,
+          "days": 63
+        }
+      },
+      "entry_bar": {
+        "fit": {
+          "ret": 11.24,
+          "dd": 6.24,
+          "sh": 1.97,
+          "days": 85
+        },
+        "val": {
+          "ret": -16.29,
+          "dd": 16.66,
+          "sh": -6.11,
+          "days": 30
+        },
+        "oos": {
+          "ret": 55.81,
+          "dd": 3.21,
+          "sh": 8.42,
+          "days": 63
+        }
+      },
+      "own_vol": {
+        "fit": {
+          "ret": 26.0,
+          "dd": 8.35,
+          "sh": 3.32,
+          "days": 85
+        },
+        "val": {
+          "ret": -1.4,
+          "dd": 6.22,
+          "sh": -0.45,
+          "days": 30
+        },
+        "oos": {
+          "ret": 64.73,
+          "dd": 4.22,
+          "sh": 6.37,
+          "days": 63
+        }
+      },
+      "day_cycle": {
+        "fit": {
+          "ret": 7.03,
+          "dd": 9.36,
+          "sh": 1.35,
+          "days": 85
+        },
+        "val": {
+          "ret": -0.29,
+          "dd": 6.64,
+          "sh": 0.02,
+          "days": 30
+        },
+        "oos": {
+          "ret": 57.56,
+          "dd": 5.26,
+          "sh": 6.29,
+          "days": 63
+        }
+      },
+      "signal_flip": {
+        "fit": {
+          "ret": 44.7,
+          "dd": 4.71,
+          "sh": 5.38,
+          "days": 85
+        },
+        "val": {
+          "ret": 6.0,
+          "dd": 4.29,
+          "sh": 2.86,
+          "days": 30
+        },
+        "oos": {
+          "ret": 53.05,
+          "dd": 3.76,
+          "sh": 5.89,
+          "days": 63
+        }
+      },
+      "better_slot": {
+        "fit": {
+          "ret": 16.02,
+          "dd": 8.85,
+          "sh": 2.67,
+          "days": 85
+        },
+        "val": {
+          "ret": -11.75,
+          "dd": 13.63,
+          "sh": -5.17,
+          "days": 30
+        },
+        "oos": {
+          "ret": 66.45,
+          "dd": 4.94,
+          "sh": 7.38,
+          "days": 63
+        }
+      },
+      "weaker_green": {
+        "fit": {
+          "ret": 13.33,
+          "dd": 4.26,
+          "sh": 3.01,
+          "days": 85
+        },
+        "val": {
+          "ret": -7.12,
+          "dd": 7.32,
+          "sh": -3.49,
+          "days": 30
+        },
+        "oos": {
+          "ret": 17.62,
+          "dd": 3.64,
+          "sh": 3.7,
+          "days": 63
+        }
+      },
+      "weekend_flat": {
+        "fit": {
+          "ret": 36.26,
+          "dd": 9.14,
+          "sh": 4.38,
+          "days": 85
+        },
+        "val": {
+          "ret": -11.93,
+          "dd": 14.91,
+          "sh": -4.89,
+          "days": 30
+        },
+        "oos": {
+          "ret": 51.83,
+          "dd": 3.72,
+          "sh": 6.44,
+          "days": 63
+        }
+      },
+      "spread_worse": {
+        "fit": {
+          "ret": 0.01,
+          "dd": 5.26,
+          "sh": 0.07,
+          "days": 85
+        },
+        "val": {
+          "ret": -9.76,
+          "dd": 11.51,
+          "sh": -5.2,
+          "days": 30
+        },
+        "oos": {
+          "ret": 28.26,
+          "dd": 4.68,
+          "sh": 4.47,
+          "days": 63
+        }
+      },
+      "oi_against": {
+        "fit": {
+          "ret": 2.48,
+          "dd": 5.39,
+          "sh": 0.8,
+          "days": 85
+        },
+        "val": {
+          "ret": -11.24,
+          "dd": 12.95,
+          "sh": -6.37,
+          "days": 30
+        },
+        "oos": {
+          "ret": 32.49,
+          "dd": 5.44,
+          "sh": 4.72,
+          "days": 63
+        }
+      },
+      "mae_range": {
+        "fit": {
+          "ret": 39.05,
+          "dd": 7.39,
+          "sh": 4.52,
+          "days": 85
+        },
+        "val": {
+          "ret": -1.83,
+          "dd": 6.34,
+          "sh": -0.78,
+          "days": 30
+        },
+        "oos": {
+          "ret": 49.93,
+          "dd": 4.39,
+          "sh": 5.94,
+          "days": 63
+        }
+      },
+      "red_after_green_day": {
+        "fit": {
+          "ret": 22.66,
+          "dd": 4.45,
+          "sh": 3.87,
+          "days": 85
+        },
+        "val": {
+          "ret": 2.86,
+          "dd": 4.8,
+          "sh": 1.54,
+          "days": 30
+        },
+        "oos": {
+          "ret": 49.52,
+          "dd": 3.05,
+          "sh": 6.71,
+          "days": 63
+        }
+      },
+      "earned_stop": {
+        "fit": {
+          "ret": 36.45,
+          "dd": 6.65,
+          "sh": 4.72,
+          "days": 85
+        },
+        "val": {
+          "ret": 3.78,
+          "dd": 5.29,
+          "sh": 1.58,
+          "days": 30
+        },
+        "oos": {
+          "ret": 63.43,
+          "dd": 3.96,
+          "sh": 6.95,
+          "days": 63
+        }
+      },
+      "all_green_day": {
+        "fit": {
+          "ret": 26.04,
+          "dd": 7.12,
+          "sh": 3.93,
+          "days": 85
+        },
+        "val": {
+          "ret": -3.89,
+          "dd": 9.8,
+          "sh": -1.18,
+          "days": 30
+        },
+        "oos": {
+          "ret": 55.24,
+          "dd": 4.35,
+          "sh": 6.51,
+          "days": 63
+        }
+      },
+      "quiet_after": {
+        "fit": {
+          "ret": 15.56,
+          "dd": 9.1,
+          "sh": 2.37,
+          "days": 85
+        },
+        "val": {
+          "ret": -10.64,
+          "dd": 13.91,
+          "sh": -3.47,
+          "days": 30
+        },
+        "oos": {
+          "ret": 63.35,
+          "dd": 4.96,
+          "sh": 6.4,
+          "days": 63
+        }
+      },
+      "mid_hold": {
+        "fit": {
+          "ret": 35.09,
+          "dd": 7.46,
+          "sh": 4.51,
+          "days": 85
+        },
+        "val": {
+          "ret": 2.9,
+          "dd": 4.92,
+          "sh": 1.32,
+          "days": 30
+        },
+        "oos": {
+          "ret": 54.71,
+          "dd": 4.25,
+          "sh": 6.4,
+          "days": 63
+        }
+      },
+      "funding_against": {
+        "fit": {
+          "ret": 36.62,
+          "dd": 3.9,
+          "sh": 6.22,
+          "days": 85
+        },
+        "val": {
+          "ret": 9.65,
+          "dd": 3.44,
+          "sh": 4.31,
+          "days": 30
+        },
+        "oos": {
+          "ret": 50.03,
+          "dd": 4.19,
+          "sh": 5.79,
+          "days": 63
+        }
+      },
+      "book_turn": {
+        "fit": {
+          "ret": -8.54,
+          "dd": 12.39,
+          "sh": -2.15,
+          "days": 85
+        },
+        "val": {
+          "ret": -11.47,
+          "dd": 11.56,
+          "sh": -5.56,
+          "days": 30
+        },
+        "oos": {
+          "ret": 23.54,
+          "dd": 4.21,
+          "sh": 4.64,
+          "days": 63
+        }
+      },
+      "failed_push": {
+        "fit": {
+          "ret": -2.02,
+          "dd": 7.54,
+          "sh": -0.58,
+          "days": 85
+        },
+        "val": {
+          "ret": -10.27,
+          "dd": 12.09,
+          "sh": -5.41,
+          "days": 30
+        },
+        "oos": {
+          "ret": 22.99,
+          "dd": 4.07,
+          "sh": 3.91,
+          "days": 63
+        }
+      }
+    }
+  },
+  "verdict": {
+    "S55": {
+      "scratch": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "one_r": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "entry_bar": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "own_vol": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "day_cycle": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "signal_flip": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "better_slot": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "weaker_green": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "weekend_flat": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "spread_worse": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "oi_against": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "mae_range": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "red_after_green_day": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "earned_stop": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "all_green_day": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "quiet_after": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "mid_hold": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "funding_against": {
+        "nominee_from_fit_and_val": "funding_against",
+        "meaningful_oos_change": false
+      },
+      "book_turn": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "failed_push": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      }
+    },
+    "C2_taker": {
+      "scratch": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "one_r": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "entry_bar": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "own_vol": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "day_cycle": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "signal_flip": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "better_slot": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "weaker_green": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "weekend_flat": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "spread_worse": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "oi_against": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "mae_range": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "red_after_green_day": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "earned_stop": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "all_green_day": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "quiet_after": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "mid_hold": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "funding_against": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "book_turn": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "failed_push": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      }
+    },
+    "C2_maker": {
+      "scratch": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "one_r": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "entry_bar": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "own_vol": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "day_cycle": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "signal_flip": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "better_slot": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "weaker_green": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "weekend_flat": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "spread_worse": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "oi_against": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "mae_range": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "red_after_green_day": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "earned_stop": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "all_green_day": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "quiet_after": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "mid_hold": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "funding_against": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "book_turn": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      },
+      "failed_push": {
+        "nominee_from_fit_and_val": null,
+        "meaningful_oos_change": false
+      }
+    }
+  }
+}

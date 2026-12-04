@@ -1,0 +1,627 @@
+{
+  "count": 102,
+  "stopped": true,
+  "stop_rule": "One hundred further pre-registered rounds. None is adopted unless the maker blend clears June\u2013August and September. The later window cannot choose.",
+  "log": [
+    {
+      "n": 1,
+      "rule": "maker_exit",
+      "improved": false,
+      "result": "Scheduled closes post maker. The frozen maker blend does not clear. The search stops."
+    },
+    {
+      "n": 2,
+      "rule": "maker_only",
+      "improved": false,
+      "result": "Unfilled maker entries are cancelled. The frozen maker blend does not clear. The search stops."
+    },
+    {
+      "n": 3,
+      "rule": "cool_12",
+      "improved": false,
+      "result": "cool_12 fit 34.16 val 4.38. No improvement."
+    },
+    {
+      "n": 4,
+      "rule": "cool_36",
+      "improved": false,
+      "result": "cool_36 fit 42.91 val 6.28. No improvement."
+    },
+    {
+      "n": 5,
+      "rule": "cool_48",
+      "improved": false,
+      "result": "cool_48 fit 42.98 val 4.78. No improvement."
+    },
+    {
+      "n": 6,
+      "rule": "maxhold_72",
+      "improved": false,
+      "result": "maxhold_72 fit 17.71 val -8.59. No improvement."
+    },
+    {
+      "n": 7,
+      "rule": "maxhold_120",
+      "improved": false,
+      "result": "maxhold_120 fit 20.21 val -3.16. No improvement."
+    },
+    {
+      "n": 8,
+      "rule": "maxhold_144",
+      "improved": false,
+      "result": "maxhold_144 fit 30.11 val -0.76. No improvement."
+    },
+    {
+      "n": 9,
+      "rule": "slots_3",
+      "improved": false,
+      "result": "slots_3 fit 49.88 val 4.06. No improvement."
+    },
+    {
+      "n": 10,
+      "rule": "slots_5",
+      "improved": false,
+      "result": "slots_5 fit 33.21 val 8.55. No improvement."
+    },
+    {
+      "n": 11,
+      "rule": "gross_075",
+      "improved": false,
+      "result": "gross_075 fit 30.90 val 5.99. No improvement."
+    },
+    {
+      "n": 12,
+      "rule": "gross_125",
+      "improved": false,
+      "result": "gross_125 fit 54.79 val 9.82. No improvement."
+    },
+    {
+      "n": 13,
+      "rule": "spread_8bp",
+      "improved": false,
+      "result": "spread_8bp fit 47.81 val -11.96. No improvement."
+    },
+    {
+      "n": 14,
+      "rule": "spread_25bp",
+      "improved": true,
+      "result": "spread_25bp clears the maker blend."
+    },
+    {
+      "n": 15,
+      "rule": "day_halt_5",
+      "improved": false,
+      "result": "day_halt_5 fit 42.47 val 7.93. No improvement."
+    },
+    {
+      "n": 16,
+      "rule": "day_halt_8",
+      "improved": false,
+      "result": "day_halt_8 fit 42.51 val 7.93. No improvement."
+    },
+    {
+      "n": 17,
+      "rule": "loser_48",
+      "improved": false,
+      "result": "loser_48 fit 20.79 val -0.80. No improvement."
+    },
+    {
+      "n": 18,
+      "rule": "loser_96",
+      "improved": false,
+      "result": "loser_96 fit 27.08 val 2.96. No improvement."
+    },
+    {
+      "n": 19,
+      "rule": "extend_12",
+      "improved": false,
+      "result": "extend_12 fit 38.05 val 6.87. No improvement."
+    },
+    {
+      "n": 20,
+      "rule": "extend_48",
+      "improved": false,
+      "result": "extend_48 fit 36.15 val 5.90. No improvement."
+    },
+    {
+      "n": 21,
+      "rule": "vol_500k",
+      "improved": false,
+      "result": "vol_500k fit 42.51 val 7.93. No improvement."
+    },
+    {
+      "n": 22,
+      "rule": "vol_2m",
+      "improved": false,
+      "result": "vol_2m fit 42.54 val -2.23. No improvement."
+    },
+    {
+      "n": 23,
+      "rule": "fund_2bp",
+      "improved": false,
+      "result": "fund_2bp fit 37.49 val 10.99. No improvement."
+    },
+    {
+      "n": 24,
+      "rule": "fund_5bp",
+      "improved": false,
+      "result": "fund_5bp fit 45.47 val 8.82. No improvement."
+    },
+    {
+      "n": 25,
+      "rule": "oi_build_2",
+      "improved": false,
+      "result": "oi_build_2 fit 12.23 val 4.84. No improvement."
+    },
+    {
+      "n": 26,
+      "rule": "oi_build_10",
+      "improved": false,
+      "result": "oi_build_10 fit 13.00 val 6.46. No improvement."
+    },
+    {
+      "n": 27,
+      "rule": "oi_drop_2",
+      "improved": false,
+      "result": "oi_drop_2 fit 48.31 val -0.74. No improvement."
+    },
+    {
+      "n": 28,
+      "rule": "oi_drop_10",
+      "improved": false,
+      "result": "oi_drop_10 fit 52.42 val -1.21. No improvement."
+    },
+    {
+      "n": 29,
+      "rule": "shock_15",
+      "improved": false,
+      "result": "shock_15 fit 26.06 val 5.10. No improvement."
+    },
+    {
+      "n": 30,
+      "rule": "shock_3",
+      "improved": false,
+      "result": "shock_3 fit 42.51 val 5.45. No improvement."
+    },
+    {
+      "n": 31,
+      "rule": "jump_1",
+      "improved": false,
+      "result": "jump_1 fit 5.86 val -11.41. No improvement."
+    },
+    {
+      "n": 32,
+      "rule": "jump_4",
+      "improved": false,
+      "result": "jump_4 fit 42.12 val 5.21. No improvement."
+    },
+    {
+      "n": 33,
+      "rule": "vspike_15",
+      "improved": false,
+      "result": "vspike_15 fit 1.63 val -9.22. No improvement."
+    },
+    {
+      "n": 34,
+      "rule": "vspike_3",
+      "improved": false,
+      "result": "vspike_3 fit 8.78 val -9.58. No improvement."
+    },
+    {
+      "n": 35,
+      "rule": "streak_2",
+      "improved": false,
+      "result": "streak_2 fit 13.12 val 0.61. No improvement."
+    },
+    {
+      "n": 36,
+      "rule": "streak_4",
+      "improved": false,
+      "result": "streak_4 fit 39.07 val 7.98. No improvement."
+    },
+    {
+      "n": 37,
+      "rule": "signs_12",
+      "improved": false,
+      "result": "signs_12 fit 23.04 val -9.85. No improvement."
+    },
+    {
+      "n": 38,
+      "rule": "signs_18",
+      "improved": false,
+      "result": "signs_18 fit 52.10 val 4.22. No improvement."
+    },
+    {
+      "n": 39,
+      "rule": "vol_level_25",
+      "improved": false,
+      "result": "vol_level_25 fit 36.45 val 6.18. No improvement."
+    },
+    {
+      "n": 40,
+      "rule": "vol_level_4",
+      "improved": false,
+      "result": "vol_level_4 fit 38.81 val 8.08. No improvement."
+    },
+    {
+      "n": 41,
+      "rule": "thin_25",
+      "improved": false,
+      "result": "thin_25 fit 42.16 val 7.93. No improvement."
+    },
+    {
+      "n": 42,
+      "rule": "thin_75",
+      "improved": true,
+      "result": "thin_75 clears the maker blend."
+    },
+    {
+      "n": 43,
+      "rule": "batch_01",
+      "improved": false,
+      "result": "batch_01 fit 41.67 val 7.03. No improvement."
+    },
+    {
+      "n": 44,
+      "rule": "batch_02",
+      "improved": false,
+      "result": "batch_02 fit 42.51 val 8.02. No improvement."
+    },
+    {
+      "n": 45,
+      "rule": "batch_03",
+      "improved": false,
+      "result": "batch_03 fit 42.51 val 7.90. No improvement."
+    },
+    {
+      "n": 46,
+      "rule": "batch_04",
+      "improved": false,
+      "result": "batch_04 fit 19.58 val 7.35. No improvement."
+    },
+    {
+      "n": 47,
+      "rule": "batch_05",
+      "improved": false,
+      "result": "batch_05 fit 42.51 val 7.93. No improvement."
+    },
+    {
+      "n": 48,
+      "rule": "batch_06",
+      "improved": false,
+      "result": "batch_06 fit 43.66 val 3.30. No improvement."
+    },
+    {
+      "n": 49,
+      "rule": "batch_07",
+      "improved": true,
+      "result": "batch_07 clears the maker blend."
+    },
+    {
+      "n": 50,
+      "rule": "batch_08",
+      "improved": false,
+      "result": "batch_08 fit 42.72 val 8.03. No improvement."
+    },
+    {
+      "n": 51,
+      "rule": "batch_09",
+      "improved": false,
+      "result": "batch_09 fit 42.30 val 7.42. No improvement."
+    },
+    {
+      "n": 52,
+      "rule": "batch_10",
+      "improved": false,
+      "result": "batch_10 fit 38.56 val 7.58. No improvement."
+    },
+    {
+      "n": 53,
+      "rule": "batch_11",
+      "improved": false,
+      "result": "batch_11 fit 38.56 val 7.55. No improvement."
+    },
+    {
+      "n": 54,
+      "rule": "batch_12",
+      "improved": false,
+      "result": "batch_12 fit 42.46 val 7.83. No improvement."
+    },
+    {
+      "n": 55,
+      "rule": "batch_13",
+      "improved": false,
+      "result": "batch_13 fit 42.52 val 8.35. No improvement."
+    },
+    {
+      "n": 56,
+      "rule": "batch_14",
+      "improved": false,
+      "result": "batch_14 fit 41.13 val 2.25. No improvement."
+    },
+    {
+      "n": 57,
+      "rule": "batch_15",
+      "improved": false,
+      "result": "batch_15 fit 34.88 val 7.93. No improvement."
+    },
+    {
+      "n": 58,
+      "rule": "batch_16",
+      "improved": false,
+      "result": "batch_16 fit 33.82 val 7.06. No improvement."
+    },
+    {
+      "n": 59,
+      "rule": "batch_17",
+      "improved": false,
+      "result": "batch_17 fit 41.67 val 7.76. No improvement."
+    },
+    {
+      "n": 60,
+      "rule": "batch_18",
+      "improved": false,
+      "result": "batch_18 fit 42.65 val 5.42. No improvement."
+    },
+    {
+      "n": 61,
+      "rule": "batch_19",
+      "improved": false,
+      "result": "batch_19 fit 42.51 val 7.93. No improvement."
+    },
+    {
+      "n": 62,
+      "rule": "batch_20",
+      "improved": false,
+      "result": "batch_20 fit 48.70 val -7.29. No improvement."
+    },
+    {
+      "n": 63,
+      "rule": "batch_21",
+      "improved": false,
+      "result": "batch_21 fit 42.51 val 5.45. No improvement."
+    },
+    {
+      "n": 64,
+      "rule": "batch_22",
+      "improved": false,
+      "result": "batch_22 fit 42.50 val 7.99. No improvement."
+    },
+    {
+      "n": 65,
+      "rule": "batch_23",
+      "improved": true,
+      "result": "batch_23 clears the maker blend."
+    },
+    {
+      "n": 66,
+      "rule": "batch_24",
+      "improved": false,
+      "result": "batch_24 fit 42.51 val 7.88. No improvement."
+    },
+    {
+      "n": 67,
+      "rule": "batch_25",
+      "improved": false,
+      "result": "batch_25 fit 8.16 val -5.27. No improvement."
+    },
+    {
+      "n": 68,
+      "rule": "batch_26",
+      "improved": false,
+      "result": "batch_26 fit 35.90 val 5.20. No improvement."
+    },
+    {
+      "n": 69,
+      "rule": "batch_27",
+      "improved": false,
+      "result": "batch_27 fit 46.63 val 7.01. No improvement."
+    },
+    {
+      "n": 70,
+      "rule": "batch_28",
+      "improved": false,
+      "result": "batch_28 fit 36.75 val 1.55. No improvement."
+    },
+    {
+      "n": 71,
+      "rule": "batch_29",
+      "improved": false,
+      "result": "batch_29 fit 42.86 val 2.98. No improvement."
+    },
+    {
+      "n": 72,
+      "rule": "batch_30",
+      "improved": false,
+      "result": "batch_30 fit 37.69 val 7.75. No improvement."
+    },
+    {
+      "n": 73,
+      "rule": "batch_31",
+      "improved": false,
+      "result": "batch_31 fit 9.89 val -10.75. No improvement."
+    },
+    {
+      "n": 74,
+      "rule": "batch_32",
+      "improved": false,
+      "result": "batch_32 fit 5.86 val -11.41. No improvement."
+    },
+    {
+      "n": 75,
+      "rule": "batch_33",
+      "improved": false,
+      "result": "batch_33 fit 8.16 val -12.19. No improvement."
+    },
+    {
+      "n": 76,
+      "rule": "batch_34",
+      "improved": false,
+      "result": "batch_34 fit 8.51 val -6.43. No improvement."
+    },
+    {
+      "n": 77,
+      "rule": "batch_35",
+      "improved": false,
+      "result": "batch_35 fit 10.83 val -3.76. No improvement."
+    },
+    {
+      "n": 78,
+      "rule": "batch_36",
+      "improved": false,
+      "result": "batch_36 fit 42.12 val 5.21. No improvement."
+    },
+    {
+      "n": 79,
+      "rule": "batch_37",
+      "improved": false,
+      "result": "batch_37 fit 44.31 val 3.30. No improvement."
+    },
+    {
+      "n": 80,
+      "rule": "batch_38",
+      "improved": false,
+      "result": "batch_38 fit 49.55 val 4.80. No improvement."
+    },
+    {
+      "n": 81,
+      "rule": "batch_39",
+      "improved": false,
+      "result": "batch_39 fit 42.51 val 7.93. No improvement."
+    },
+    {
+      "n": 82,
+      "rule": "batch_40",
+      "improved": false,
+      "result": "batch_40 fit 42.51 val 7.93. No improvement."
+    },
+    {
+      "n": 83,
+      "rule": "batch_41",
+      "improved": false,
+      "result": "batch_41 fit 8.45 val -2.33. No improvement."
+    },
+    {
+      "n": 84,
+      "rule": "batch_42",
+      "improved": false,
+      "result": "batch_42 fit 13.25 val -2.68. No improvement."
+    },
+    {
+      "n": 85,
+      "rule": "batch_43",
+      "improved": false,
+      "result": "batch_43 fit 29.47 val -5.52. No improvement."
+    },
+    {
+      "n": 86,
+      "rule": "batch_44",
+      "improved": false,
+      "result": "batch_44 fit 32.55 val 10.94. No improvement."
+    },
+    {
+      "n": 87,
+      "rule": "batch_45",
+      "improved": false,
+      "result": "batch_45 fit 38.51 val 5.79. No improvement."
+    },
+    {
+      "n": 88,
+      "rule": "batch_46",
+      "improved": false,
+      "result": "batch_46 fit 39.00 val 7.29. No improvement."
+    },
+    {
+      "n": 89,
+      "rule": "batch_47",
+      "improved": false,
+      "result": "batch_47 fit 39.35 val 8.39. No improvement."
+    },
+    {
+      "n": 90,
+      "rule": "batch_48",
+      "improved": false,
+      "result": "batch_48 fit 45.95 val 4.95. No improvement."
+    },
+    {
+      "n": 91,
+      "rule": "batch_49",
+      "improved": false,
+      "result": "batch_49 fit 42.27 val 7.90. No improvement."
+    },
+    {
+      "n": 92,
+      "rule": "batch_50",
+      "improved": false,
+      "result": "batch_50 fit 42.51 val 7.91. No improvement."
+    },
+    {
+      "n": 93,
+      "rule": "batch_51",
+      "improved": false,
+      "result": "batch_51 fit 36.73 val 5.28. No improvement."
+    },
+    {
+      "n": 94,
+      "rule": "batch_52",
+      "improved": false,
+      "result": "batch_52 fit 31.05 val 3.58. No improvement."
+    },
+    {
+      "n": 95,
+      "rule": "batch_53",
+      "improved": false,
+      "result": "batch_53 fit 28.50 val 6.29. No improvement."
+    },
+    {
+      "n": 96,
+      "rule": "batch_54",
+      "improved": false,
+      "result": "batch_54 fit 24.38 val 1.74. No improvement."
+    },
+    {
+      "n": 97,
+      "rule": "batch_55",
+      "improved": false,
+      "result": "batch_55 fit 21.58 val 0.31. No improvement."
+    },
+    {
+      "n": 98,
+      "rule": "batch_56",
+      "improved": false,
+      "result": "batch_56 fit 16.34 val 3.87. No improvement."
+    },
+    {
+      "n": 99,
+      "rule": "batch_57",
+      "improved": false,
+      "result": "batch_57 fit 1.02 val 1.50. No improvement."
+    },
+    {
+      "n": 100,
+      "rule": "batch_58",
+      "improved": false,
+      "result": "batch_58 fit 9.95 val 0.95. No improvement."
+    },
+    {
+      "n": 101,
+      "rule": "batch_59",
+      "improved": false,
+      "result": "batch_59 fit 6.37 val -7.32. No improvement."
+    },
+    {
+      "n": 102,
+      "rule": "batch_60",
+      "improved": false,
+      "result": "batch_60 fit 6.93 val -10.21. No improvement."
+    }
+  ],
+  "adopted": null,
+  "maker_september_clears": [
+    "spread_25bp",
+    "thin_75",
+    "batch_07",
+    "batch_23"
+  ],
+  "note": "Four rounds clear the maker blend through September. None is adopted. spread_25bp and batch_07 also clear the other books through September, then miss October-December. thin_75 and batch_23 do not clear the other books."
+}

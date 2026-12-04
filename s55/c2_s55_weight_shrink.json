@@ -1,0 +1,785 @@
+{
+  "protocol": {
+    "fit": [
+      "2026-06-08",
+      "2026-08-31"
+    ],
+    "val": [
+      "2026-09-01",
+      "2026-09-30"
+    ],
+    "oos": [
+      "2026-10-01",
+      "2026-12-02"
+    ],
+    "selection": "highest FIT Sharpe among rules that beat equal weight on FIT return and FIT Sharpe and stay within 1pp FIT drawdown",
+    "promote_if": "September ret>=equal+1pp, Sharpe>=equal, dd<=equal+1pp; then the same tests on October-December",
+    "weights": "causal through the prior day, held seven days, shrunk toward equal weight",
+    "menu": [
+      "equal",
+      "sharpe30",
+      "sharpe30_s50",
+      "sharpe30_s75",
+      "sharpe60_s75",
+      "sharpe60_s90",
+      "invvol60_s75",
+      "cap60_s50"
+    ],
+    "papers": [
+      "DeMiguel, Garlappi, Uppal RFS 2009 \u2014 equal weight beats optimized weights on short samples",
+      "Tu and Zhou JFQA 2011 \u2014 shrink optimized weights toward equal weight",
+      "Harvey and Liu JPM 2015 \u2014 Bonferroni haircut, N=8 menu"
+    ],
+    "fourteen_universe": "ranked on the full sample, so it is not an ex-ante set",
+    "frozen3_universe": "Live S55, C2 taker, C2 maker",
+    "mix_fee": "none; changing the mix is free, which favors the tilts"
+  },
+  "reference_books": {
+    "Live S55": {
+      "fit": {
+        "ret": 25.41,
+        "dd": 12.38,
+        "sh": 2.64,
+        "days": 85
+      },
+      "val": {
+        "ret": 2.33,
+        "dd": 5.78,
+        "sh": 0.9,
+        "days": 30
+      },
+      "oos": {
+        "ret": 51.84,
+        "dd": 7.08,
+        "sh": 5.67,
+        "days": 63
+      },
+      "full": {
+        "end": 19480.24,
+        "sharpe": 3.48,
+        "dd": 12.38
+      }
+    },
+    "C2 taker": {
+      "fit": {
+        "ret": 39.32,
+        "dd": 7.63,
+        "sh": 4.61,
+        "days": 85
+      },
+      "val": {
+        "ret": 10.38,
+        "dd": 3.81,
+        "sh": 4.61,
+        "days": 30
+      },
+      "oos": {
+        "ret": 56.3,
+        "dd": 3.84,
+        "sh": 6.7,
+        "days": 63
+      },
+      "full": {
+        "end": 23927.12,
+        "sharpe": 5.37,
+        "dd": 7.63
+      }
+    },
+    "C2 maker": {
+      "fit": {
+        "ret": 42.51,
+        "dd": 6.71,
+        "sh": 4.95,
+        "days": 85
+      },
+      "val": {
+        "ret": 7.93,
+        "dd": 3.99,
+        "sh": 3.44,
+        "days": 30
+      },
+      "oos": {
+        "ret": 59.46,
+        "dd": 4.48,
+        "sh": 6.43,
+        "days": 63
+      },
+      "full": {
+        "end": 24705.94,
+        "sharpe": 5.32,
+        "dd": 6.71
+      }
+    },
+    "Maker quiet vol": {
+      "fit": {
+        "ret": 46.2,
+        "dd": 6.71,
+        "sh": 4.99,
+        "days": 85
+      },
+      "val": {
+        "ret": 11.83,
+        "dd": 3.39,
+        "sh": 4.82,
+        "days": 30
+      },
+      "oos": {
+        "ret": 61.35,
+        "dd": 4.54,
+        "sh": 6.49,
+        "days": 63
+      },
+      "full": {
+        "end": 26616.64,
+        "sharpe": 5.56,
+        "dd": 6.71
+      }
+    }
+  },
+  "frozen3": {
+    "books": [
+      "Live S55",
+      "C2 taker",
+      "C2 maker"
+    ],
+    "selected_on_fit": "sharpe30",
+    "september_clears": false,
+    "nominee": null,
+    "meaningful_oos_change": false,
+    "equal_weight_stands": true,
+    "fit_haircut_n8": {
+      "days": 84,
+      "sharpe": 4.19,
+      "haircut_sharpe": 1.92,
+      "trials": 8,
+      "p": 0.0445,
+      "p_adj": 0.356
+    },
+    "schemes": {
+      "equal": {
+        "fit": {
+          "ret": 35.77,
+          "dd": 7.21,
+          "sh": 4.16,
+          "days": 85
+        },
+        "val": {
+          "ret": 6.91,
+          "dd": 4.39,
+          "sh": 2.94,
+          "days": 30
+        },
+        "oos": {
+          "ret": 55.93,
+          "dd": 5.11,
+          "sh": 6.36,
+          "days": 63
+        },
+        "full": {
+          "end": 22651.97,
+          "sharpe": 4.84,
+          "dd": 7.21
+        }
+      },
+      "sharpe30": {
+        "fit": {
+          "ret": 35.79,
+          "dd": 7.21,
+          "sh": 4.19,
+          "days": 85
+        },
+        "val": {
+          "ret": 6.82,
+          "dd": 4.09,
+          "sh": 3.03,
+          "days": 30
+        },
+        "oos": {
+          "ret": 55.17,
+          "dd": 5.17,
+          "sh": 6.32,
+          "days": 63
+        },
+        "full": {
+          "end": 22529.17,
+          "sharpe": 4.86,
+          "dd": 7.21
+        }
+      },
+      "sharpe30_s50": {
+        "fit": {
+          "ret": 35.78,
+          "dd": 7.21,
+          "sh": 4.18,
+          "days": 85
+        },
+        "val": {
+          "ret": 6.87,
+          "dd": 4.24,
+          "sh": 3.01,
+          "days": 30
+        },
+        "oos": {
+          "ret": 55.55,
+          "dd": 5.14,
+          "sh": 6.34,
+          "days": 63
+        },
+        "full": {
+          "end": 22592.04,
+          "sharpe": 4.85,
+          "dd": 7.21
+        }
+      },
+      "sharpe30_s75": {
+        "fit": {
+          "ret": 35.78,
+          "dd": 7.21,
+          "sh": 4.17,
+          "days": 85
+        },
+        "val": {
+          "ret": 6.89,
+          "dd": 4.32,
+          "sh": 2.98,
+          "days": 30
+        },
+        "oos": {
+          "ret": 55.74,
+          "dd": 5.12,
+          "sh": 6.35,
+          "days": 63
+        },
+        "full": {
+          "end": 22622.38,
+          "sharpe": 4.85,
+          "dd": 7.21
+        }
+      },
+      "sharpe60_s75": {
+        "fit": {
+          "ret": 35.76,
+          "dd": 7.21,
+          "sh": 4.16,
+          "days": 85
+        },
+        "val": {
+          "ret": 7.08,
+          "dd": 4.34,
+          "sh": 3.04,
+          "days": 30
+        },
+        "oos": {
+          "ret": 55.85,
+          "dd": 5.0,
+          "sh": 6.38,
+          "days": 63
+        },
+        "full": {
+          "end": 22675.48,
+          "sharpe": 4.86,
+          "dd": 7.21
+        }
+      },
+      "sharpe60_s90": {
+        "fit": {
+          "ret": 35.76,
+          "dd": 7.21,
+          "sh": 4.16,
+          "days": 85
+        },
+        "val": {
+          "ret": 6.98,
+          "dd": 4.37,
+          "sh": 2.98,
+          "days": 30
+        },
+        "oos": {
+          "ret": 55.9,
+          "dd": 5.06,
+          "sh": 6.37,
+          "days": 63
+        },
+        "full": {
+          "end": 22661.42,
+          "sharpe": 4.85,
+          "dd": 7.21
+        }
+      },
+      "invvol60_s75": {
+        "fit": {
+          "ret": 35.73,
+          "dd": 7.21,
+          "sh": 4.16,
+          "days": 85
+        },
+        "val": {
+          "ret": 7.03,
+          "dd": 4.37,
+          "sh": 3.0,
+          "days": 30
+        },
+        "oos": {
+          "ret": 55.99,
+          "dd": 5.04,
+          "sh": 6.38,
+          "days": 63
+        },
+        "full": {
+          "end": 22679.16,
+          "sharpe": 4.85,
+          "dd": 7.21
+        }
+      },
+      "cap60_s50": {
+        "fit": {
+          "ret": 35.74,
+          "dd": 7.21,
+          "sh": 4.16,
+          "days": 85
+        },
+        "val": {
+          "ret": 7.24,
+          "dd": 4.3,
+          "sh": 3.14,
+          "days": 30
+        },
+        "oos": {
+          "ret": 55.78,
+          "dd": 4.9,
+          "sh": 6.39,
+          "days": 63
+        },
+        "full": {
+          "end": 22698.61,
+          "sharpe": 4.89,
+          "dd": 7.21
+        }
+      }
+    }
+  },
+  "fourteen": {
+    "books": [
+      "Live S55",
+      "C2 taker",
+      "C2 maker",
+      "S55 +2% bounce",
+      "S55 6h cooldown",
+      "S55 quiet push",
+      "S55 inventory flip",
+      "S55 book vol",
+      "S55 oi and volume",
+      "S55 week flip",
+      "S55 six quiet",
+      "Maker quiet vol",
+      "Maker 72h stop",
+      "Maker vol rank"
+    ],
+    "selected_on_fit": "equal",
+    "september_clears": null,
+    "nominee": null,
+    "meaningful_oos_change": false,
+    "equal_weight_stands": true,
+    "fit_haircut_n8": {
+      "days": 84,
+      "sharpe": 4.03,
+      "haircut_sharpe": 1.66,
+      "trials": 8,
+      "p": 0.0534,
+      "p_adj": 0.4269
+    },
+    "schemes": {
+      "equal": {
+        "fit": {
+          "ret": 34.89,
+          "dd": 6.96,
+          "sh": 4.03,
+          "days": 85
+        },
+        "val": {
+          "ret": 8.41,
+          "dd": 4.21,
+          "sh": 3.48,
+          "days": 30
+        },
+        "oos": {
+          "ret": 64.03,
+          "dd": 5.07,
+          "sh": 6.62,
+          "days": 63
+        },
+        "full": {
+          "end": 24049.29,
+          "sharpe": 4.98,
+          "dd": 6.96
+        }
+      },
+      "sharpe30": {
+        "fit": {
+          "ret": 32.99,
+          "dd": 6.62,
+          "sh": 3.98,
+          "days": 85
+        },
+        "val": {
+          "ret": 6.02,
+          "dd": 3.99,
+          "sh": 2.65,
+          "days": 30
+        },
+        "oos": {
+          "ret": 63.13,
+          "dd": 5.06,
+          "sh": 6.58,
+          "days": 63
+        },
+        "full": {
+          "end": 23069.74,
+          "sharpe": 4.84,
+          "dd": 6.62
+        }
+      },
+      "sharpe30_s50": {
+        "fit": {
+          "ret": 33.94,
+          "dd": 6.79,
+          "sh": 4.0,
+          "days": 85
+        },
+        "val": {
+          "ret": 7.22,
+          "dd": 4.1,
+          "sh": 3.1,
+          "days": 30
+        },
+        "oos": {
+          "ret": 63.58,
+          "dd": 5.06,
+          "sh": 6.6,
+          "days": 63
+        },
+        "full": {
+          "end": 23556.21,
+          "sharpe": 4.92,
+          "dd": 6.79
+        }
+      },
+      "sharpe30_s75": {
+        "fit": {
+          "ret": 34.41,
+          "dd": 6.87,
+          "sh": 4.02,
+          "days": 85
+        },
+        "val": {
+          "ret": 7.82,
+          "dd": 4.15,
+          "sh": 3.3,
+          "days": 30
+        },
+        "oos": {
+          "ret": 63.81,
+          "dd": 5.07,
+          "sh": 6.61,
+          "days": 63
+        },
+        "full": {
+          "end": 23801.92,
+          "sharpe": 4.95,
+          "dd": 6.87
+        }
+      },
+      "sharpe60_s75": {
+        "fit": {
+          "ret": 34.84,
+          "dd": 6.98,
+          "sh": 4.02,
+          "days": 85
+        },
+        "val": {
+          "ret": 8.28,
+          "dd": 4.18,
+          "sh": 3.45,
+          "days": 30
+        },
+        "oos": {
+          "ret": 63.86,
+          "dd": 5.03,
+          "sh": 6.62,
+          "days": 63
+        },
+        "full": {
+          "end": 23986.95,
+          "sharpe": 4.97,
+          "dd": 6.98
+        }
+      },
+      "sharpe60_s90": {
+        "fit": {
+          "ret": 34.87,
+          "dd": 6.97,
+          "sh": 4.02,
+          "days": 85
+        },
+        "val": {
+          "ret": 8.36,
+          "dd": 4.2,
+          "sh": 3.47,
+          "days": 30
+        },
+        "oos": {
+          "ret": 63.96,
+          "dd": 5.05,
+          "sh": 6.62,
+          "days": 63
+        },
+        "full": {
+          "end": 24024.36,
+          "sharpe": 4.98,
+          "dd": 6.97
+        }
+      },
+      "invvol60_s75": {
+        "fit": {
+          "ret": 34.84,
+          "dd": 7.01,
+          "sh": 4.01,
+          "days": 85
+        },
+        "val": {
+          "ret": 8.45,
+          "dd": 4.19,
+          "sh": 3.5,
+          "days": 30
+        },
+        "oos": {
+          "ret": 64.04,
+          "dd": 5.05,
+          "sh": 6.62,
+          "days": 63
+        },
+        "full": {
+          "end": 24046.18,
+          "sharpe": 4.98,
+          "dd": 7.01
+        }
+      },
+      "cap60_s50": {
+        "fit": {
+          "ret": 34.79,
+          "dd": 7.0,
+          "sh": 4.01,
+          "days": 85
+        },
+        "val": {
+          "ret": 8.14,
+          "dd": 4.15,
+          "sh": 3.43,
+          "days": 30
+        },
+        "oos": {
+          "ret": 63.69,
+          "dd": 5.0,
+          "sh": 6.62,
+          "days": 63
+        },
+        "full": {
+          "end": 23924.57,
+          "sharpe": 4.97,
+          "dd": 7.0
+        }
+      }
+    }
+  },
+  "weekly_equity": [
+    {
+      "date": "2026-06-08",
+      "live_s55": 10000,
+      "c2_maker": 10000,
+      "equal14": 10000,
+      "sharpe30": 10000
+    },
+    {
+      "date": "2026-06-15",
+      "live_s55": 9415,
+      "c2_maker": 9597,
+      "equal14": 9473,
+      "sharpe30": 9473
+    },
+    {
+      "date": "2026-06-22",
+      "live_s55": 10134,
+      "c2_maker": 10217,
+      "equal14": 10135,
+      "sharpe30": 10135
+    },
+    {
+      "date": "2026-06-29",
+      "live_s55": 10684,
+      "c2_maker": 10735,
+      "equal14": 10701,
+      "sharpe30": 10701
+    },
+    {
+      "date": "2026-07-06",
+      "live_s55": 10004,
+      "c2_maker": 10169,
+      "equal14": 10132,
+      "sharpe30": 10132
+    },
+    {
+      "date": "2026-07-13",
+      "live_s55": 10479,
+      "c2_maker": 10598,
+      "equal14": 10619,
+      "sharpe30": 10619
+    },
+    {
+      "date": "2026-07-20",
+      "live_s55": 10544,
+      "c2_maker": 10586,
+      "equal14": 10649,
+      "sharpe30": 10640
+    },
+    {
+      "date": "2026-07-27",
+      "live_s55": 11502,
+      "c2_maker": 11751,
+      "equal14": 11623,
+      "sharpe30": 11465
+    },
+    {
+      "date": "2026-08-03",
+      "live_s55": 11588,
+      "c2_maker": 11934,
+      "equal14": 11749,
+      "sharpe30": 11578
+    },
+    {
+      "date": "2026-08-10",
+      "live_s55": 11953,
+      "c2_maker": 12438,
+      "equal14": 12145,
+      "sharpe30": 11969
+    },
+    {
+      "date": "2026-08-17",
+      "live_s55": 12075,
+      "c2_maker": 12624,
+      "equal14": 12283,
+      "sharpe30": 12108
+    },
+    {
+      "date": "2026-08-24",
+      "live_s55": 12000,
+      "c2_maker": 13942,
+      "equal14": 13078,
+      "sharpe30": 12936
+    },
+    {
+      "date": "2026-08-31",
+      "live_s55": 12541,
+      "c2_maker": 14251,
+      "equal14": 13489,
+      "sharpe30": 13299
+    },
+    {
+      "date": "2026-09-07",
+      "live_s55": 12317,
+      "c2_maker": 14710,
+      "equal14": 13644,
+      "sharpe30": 13496
+    },
+    {
+      "date": "2026-09-14",
+      "live_s55": 12167,
+      "c2_maker": 14834,
+      "equal14": 13657,
+      "sharpe30": 13560
+    },
+    {
+      "date": "2026-09-21",
+      "live_s55": 12617,
+      "c2_maker": 15319,
+      "equal14": 14499,
+      "sharpe30": 14152
+    },
+    {
+      "date": "2026-09-28",
+      "live_s55": 13249,
+      "c2_maker": 15621,
+      "equal14": 14957,
+      "sharpe30": 14405
+    },
+    {
+      "date": "2026-10-05",
+      "live_s55": 12630,
+      "c2_maker": 15369,
+      "equal14": 14482,
+      "sharpe30": 13974
+    },
+    {
+      "date": "2026-10-12",
+      "live_s55": 14754,
+      "c2_maker": 17256,
+      "equal14": 16533,
+      "sharpe30": 15877
+    },
+    {
+      "date": "2026-10-19",
+      "live_s55": 15462,
+      "c2_maker": 17967,
+      "equal14": 17193,
+      "sharpe30": 16514
+    },
+    {
+      "date": "2026-10-26",
+      "live_s55": 15264,
+      "c2_maker": 18408,
+      "equal14": 17540,
+      "sharpe30": 16838
+    },
+    {
+      "date": "2026-11-02",
+      "live_s55": 15789,
+      "c2_maker": 19225,
+      "equal14": 18255,
+      "sharpe30": 17527
+    },
+    {
+      "date": "2026-11-09",
+      "live_s55": 16305,
+      "c2_maker": 20284,
+      "equal14": 19108,
+      "sharpe30": 18348
+    },
+    {
+      "date": "2026-11-16",
+      "live_s55": 18889,
+      "c2_maker": 23911,
+      "equal14": 22833,
+      "sharpe30": 21917
+    },
+    {
+      "date": "2026-11-23",
+      "live_s55": 19987,
+      "c2_maker": 25317,
+      "equal14": 24671,
+      "sharpe30": 23678
+    },
+    {
+      "date": "2026-11-30",
+      "live_s55": 19318,
+      "c2_maker": 24562,
+      "equal14": 23888,
+      "sharpe30": 22914
+    },
+    {
+      "date": "2026-12-02",
+      "live_s55": 19480,
+      "c2_maker": 24706,
+      "equal14": 24049,
+      "sharpe30": 23070
+    }
+  ]
+}

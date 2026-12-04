@@ -1,0 +1,749 @@
+{
+  "protocol": {
+    "fit": [
+      "2026-06-08",
+      "2026-08-31"
+    ],
+    "val": [
+      "2026-09-01",
+      "2026-09-30"
+    ],
+    "oos": [
+      "2026-10-01",
+      "2026-12-02"
+    ],
+    "n": "non-baseline runs on that book",
+    "replace_frozen_if": "haircut fit Sharpe > frozen fit Sharpe, fit return >= frozen, fit drawdown <= frozen + 1pp; then September ret >= frozen + 1pp, Sharpe >= frozen, drawdown <= frozen + 1pp; then the same tests on October\u2013December",
+    "rho86": "reported, cannot nominate",
+    "paper": "Harvey and Liu, Journal of Portfolio Management, 2015",
+    "defaults_unchanged": true
+  },
+  "books": {
+    "S55": {
+      "book": "S55",
+      "n_trials": 190,
+      "n_effective_report_only": 27,
+      "baseline_fit_sharpe": 2.64,
+      "baseline": {
+        "fit": {
+          "ret": 25.41,
+          "dd": 12.38,
+          "sh": 2.64,
+          "days": 85
+        },
+        "val": {
+          "ret": 2.33,
+          "dd": 5.78,
+          "sh": 0.9,
+          "days": 30
+        },
+        "oos": {
+          "ret": 51.84,
+          "dd": 7.08,
+          "sh": 5.67,
+          "days": 63
+        }
+      },
+      "selected_on_fit": null,
+      "september_clears": null,
+      "nominee": null,
+      "meaningful_oos_change": false,
+      "frozen_book_stands": true,
+      "highest_fit_sharpe": "c2_s55_iterate14:pay_1bp",
+      "top_fit_sharpe": [
+        {
+          "file": "c2_s55_iterate14.json",
+          "alt": "pay_1bp",
+          "name": "c2_s55_iterate14:pay_1bp",
+          "fit": {
+            "ret": 39.15,
+            "dd": 3.65,
+            "sh": 6.28,
+            "days": 85
+          },
+          "val": {
+            "ret": 1.18,
+            "dd": 7.09,
+            "sh": 0.56,
+            "days": 30
+          },
+          "oos": {
+            "ret": 50.4,
+            "dd": 7.07,
+            "sh": 5.55,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 1.43,
+          "haircut_fit_sharpe_rho86": 3.78,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_iterate45.json",
+          "alt": "slope1",
+          "name": "c2_s55_iterate45:slope1",
+          "fit": {
+            "ret": 30.58,
+            "dd": 3.65,
+            "sh": 5.33,
+            "days": 85
+          },
+          "val": {
+            "ret": 1.61,
+            "dd": 5.84,
+            "sh": 0.69,
+            "days": 30
+          },
+          "oos": {
+            "ret": 59.81,
+            "dd": 3.83,
+            "sh": 5.88,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 0.0,
+          "haircut_fit_sharpe_rho86": 2.23,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_untouched2.json",
+          "alt": "half",
+          "name": "c2_s55_untouched2:half",
+          "fit": {
+            "ret": 43.38,
+            "dd": 6.53,
+            "sh": 4.92,
+            "days": 85
+          },
+          "val": {
+            "ret": 11.74,
+            "dd": 5.73,
+            "sh": 3.68,
+            "days": 30
+          },
+          "oos": {
+            "ret": 65.57,
+            "dd": 6.42,
+            "sh": 6.31,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 0.0,
+          "haircut_fit_sharpe_rho86": 1.43,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_keep40.json",
+          "alt": "funding_against",
+          "name": "c2_s55_keep40:funding_against",
+          "fit": {
+            "ret": 27.09,
+            "dd": 6.76,
+            "sh": 4.56,
+            "days": 85
+          },
+          "val": {
+            "ret": 7.51,
+            "dd": 5.16,
+            "sh": 2.65,
+            "days": 30
+          },
+          "oos": {
+            "ret": 58.35,
+            "dd": 7.27,
+            "sh": 5.48,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 0.0,
+          "haircut_fit_sharpe_rho86": 0.6,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_keep20.json",
+          "alt": "pk_lock",
+          "name": "c2_s55_keep20:pk_lock",
+          "fit": {
+            "ret": 34.49,
+            "dd": 7.51,
+            "sh": 4.46,
+            "days": 85
+          },
+          "val": {
+            "ret": -7.54,
+            "dd": 9.95,
+            "sh": -2.14,
+            "days": 30
+          },
+          "oos": {
+            "ret": 54.42,
+            "dd": 9.49,
+            "sh": 5.33,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 0.0,
+          "haircut_fit_sharpe_rho86": 0.33,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_iterate65.json",
+          "alt": "c30",
+          "name": "c2_s55_iterate65:c30",
+          "fit": {
+            "ret": 41.26,
+            "dd": 9.17,
+            "sh": 4.39,
+            "days": 85
+          },
+          "val": {
+            "ret": 4.47,
+            "dd": 6.86,
+            "sh": 1.36,
+            "days": 30
+          },
+          "oos": {
+            "ret": 46.21,
+            "dd": 6.1,
+            "sh": 4.97,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 0.0,
+          "haircut_fit_sharpe_rho86": 0.13,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_iterate30.json",
+          "alt": "oi_drop",
+          "name": "c2_s55_iterate30:oi_drop",
+          "fit": {
+            "ret": 41.85,
+            "dd": 9.17,
+            "sh": 4.37,
+            "days": 85
+          },
+          "val": {
+            "ret": 1.4,
+            "dd": 5.78,
+            "sh": 0.61,
+            "days": 30
+          },
+          "oos": {
+            "ret": 58.55,
+            "dd": 7.59,
+            "sh": 5.37,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 0.0,
+          "haircut_fit_sharpe_rho86": 0.07,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_untouched.json",
+          "alt": "trail",
+          "name": "c2_s55_untouched:trail",
+          "fit": {
+            "ret": 33.39,
+            "dd": 7.68,
+            "sh": 4.35,
+            "days": 85
+          },
+          "val": {
+            "ret": -4.63,
+            "dd": 8.89,
+            "sh": -1.33,
+            "days": 30
+          },
+          "oos": {
+            "ret": 53.22,
+            "dd": 6.53,
+            "sh": 5.78,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 0.0,
+          "haircut_fit_sharpe_rho86": 0.01,
+          "fit_gate": false
+        }
+      ]
+    },
+    "C2_taker": {
+      "book": "C2_taker",
+      "n_trials": 190,
+      "n_effective_report_only": 27,
+      "baseline_fit_sharpe": 4.61,
+      "baseline": {
+        "fit": {
+          "ret": 39.32,
+          "dd": 7.63,
+          "sh": 4.61,
+          "days": 85
+        },
+        "val": {
+          "ret": 10.38,
+          "dd": 3.81,
+          "sh": 4.61,
+          "days": 30
+        },
+        "oos": {
+          "ret": 56.3,
+          "dd": 3.84,
+          "sh": 6.7,
+          "days": 63
+        }
+      },
+      "selected_on_fit": null,
+      "september_clears": null,
+      "nominee": null,
+      "meaningful_oos_change": false,
+      "frozen_book_stands": true,
+      "highest_fit_sharpe": "c2_s55_keep40:funding_against",
+      "top_fit_sharpe": [
+        {
+          "file": "c2_s55_keep40.json",
+          "alt": "funding_against",
+          "name": "c2_s55_keep40:funding_against",
+          "fit": {
+            "ret": 34.24,
+            "dd": 4.01,
+            "sh": 6.19,
+            "days": 85
+          },
+          "val": {
+            "ret": 14.57,
+            "dd": 3.01,
+            "sh": 6.38,
+            "days": 30
+          },
+          "oos": {
+            "ret": 54.26,
+            "dd": 5.09,
+            "sh": 6.03,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 1.19,
+          "haircut_fit_sharpe_rho86": 3.64,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_untouched2.json",
+          "alt": "half",
+          "name": "c2_s55_untouched2:half",
+          "fit": {
+            "ret": 54.2,
+            "dd": 4.37,
+            "sh": 6.17,
+            "days": 85
+          },
+          "val": {
+            "ret": 5.3,
+            "dd": 4.54,
+            "sh": 2.16,
+            "days": 30
+          },
+          "oos": {
+            "ret": 64.8,
+            "dd": 4.0,
+            "sh": 6.94,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 1.14,
+          "haircut_fit_sharpe_rho86": 3.61,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_iterate115.json",
+          "alt": "or",
+          "name": "c2_s55_iterate115:or",
+          "fit": {
+            "ret": 55.35,
+            "dd": 4.92,
+            "sh": 6.06,
+            "days": 85
+          },
+          "val": {
+            "ret": -5.5,
+            "dd": 12.17,
+            "sh": -1.96,
+            "days": 30
+          },
+          "oos": {
+            "ret": 51.08,
+            "dd": 4.43,
+            "sh": 5.96,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 0.82,
+          "haircut_fit_sharpe_rho86": 3.44,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_iterate30.json",
+          "alt": "oi_drop",
+          "name": "c2_s55_iterate30:oi_drop",
+          "fit": {
+            "ret": 52.26,
+            "dd": 4.7,
+            "sh": 5.6,
+            "days": 85
+          },
+          "val": {
+            "ret": 4.92,
+            "dd": 5.37,
+            "sh": 1.93,
+            "days": 30
+          },
+          "oos": {
+            "ret": 48.97,
+            "dd": 5.93,
+            "sh": 5.29,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 0.0,
+          "haircut_fit_sharpe_rho86": 2.7,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_iterate78.json",
+          "alt": "o6",
+          "name": "c2_s55_iterate78:o6",
+          "fit": {
+            "ret": 46.39,
+            "dd": 4.45,
+            "sh": 5.57,
+            "days": 85
+          },
+          "val": {
+            "ret": 0.52,
+            "dd": 8.09,
+            "sh": 0.36,
+            "days": 30
+          },
+          "oos": {
+            "ret": 50.04,
+            "dd": 4.41,
+            "sh": 5.97,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 0.0,
+          "haircut_fit_sharpe_rho86": 2.65,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_iterate65.json",
+          "alt": "c30",
+          "name": "c2_s55_iterate65:c30",
+          "fit": {
+            "ret": 48.47,
+            "dd": 4.55,
+            "sh": 5.43,
+            "days": 85
+          },
+          "val": {
+            "ret": 6.09,
+            "dd": 5.56,
+            "sh": 2.24,
+            "days": 30
+          },
+          "oos": {
+            "ret": 43.46,
+            "dd": 5.46,
+            "sh": 5.19,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 0.0,
+          "haircut_fit_sharpe_rho86": 2.41,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_iterate28.json",
+          "alt": "no_monday",
+          "name": "c2_s55_iterate28:no_monday",
+          "fit": {
+            "ret": 46.31,
+            "dd": 4.45,
+            "sh": 5.39,
+            "days": 85
+          },
+          "val": {
+            "ret": 9.95,
+            "dd": 5.42,
+            "sh": 3.69,
+            "days": 30
+          },
+          "oos": {
+            "ret": 52.02,
+            "dd": 4.23,
+            "sh": 6.16,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 0.0,
+          "haircut_fit_sharpe_rho86": 2.34,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_iterate47.json",
+          "alt": "widen2",
+          "name": "c2_s55_iterate47:widen2",
+          "fit": {
+            "ret": 45.62,
+            "dd": 4.76,
+            "sh": 5.39,
+            "days": 85
+          },
+          "val": {
+            "ret": 10.28,
+            "dd": 3.81,
+            "sh": 4.61,
+            "days": 30
+          },
+          "oos": {
+            "ret": 61.17,
+            "dd": 3.89,
+            "sh": 7.06,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 0.0,
+          "haircut_fit_sharpe_rho86": 2.34,
+          "fit_gate": false
+        }
+      ]
+    },
+    "C2_maker": {
+      "book": "C2_maker",
+      "n_trials": 190,
+      "n_effective_report_only": 27,
+      "baseline_fit_sharpe": 4.95,
+      "baseline": {
+        "fit": {
+          "ret": 42.51,
+          "dd": 6.71,
+          "sh": 4.95,
+          "days": 85
+        },
+        "val": {
+          "ret": 7.93,
+          "dd": 3.99,
+          "sh": 3.44,
+          "days": 30
+        },
+        "oos": {
+          "ret": 59.46,
+          "dd": 4.48,
+          "sh": 6.43,
+          "days": 63
+        }
+      },
+      "selected_on_fit": null,
+      "september_clears": null,
+      "nominee": null,
+      "meaningful_oos_change": false,
+      "frozen_book_stands": true,
+      "highest_fit_sharpe": "c2_s55_untouched2:half",
+      "top_fit_sharpe": [
+        {
+          "file": "c2_s55_untouched2.json",
+          "alt": "half",
+          "name": "c2_s55_untouched2:half",
+          "fit": {
+            "ret": 55.42,
+            "dd": 4.25,
+            "sh": 6.34,
+            "days": 85
+          },
+          "val": {
+            "ret": 8.49,
+            "dd": 4.41,
+            "sh": 3.22,
+            "days": 30
+          },
+          "oos": {
+            "ret": 63.16,
+            "dd": 4.62,
+            "sh": 6.7,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 1.58,
+          "haircut_fit_sharpe_rho86": 3.87,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_keep40.json",
+          "alt": "funding_against",
+          "name": "c2_s55_keep40:funding_against",
+          "fit": {
+            "ret": 36.62,
+            "dd": 3.9,
+            "sh": 6.22,
+            "days": 85
+          },
+          "val": {
+            "ret": 9.65,
+            "dd": 3.44,
+            "sh": 4.31,
+            "days": 30
+          },
+          "oos": {
+            "ret": 50.03,
+            "dd": 4.19,
+            "sh": 5.79,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 1.28,
+          "haircut_fit_sharpe_rho86": 3.69,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_iterate115.json",
+          "alt": "or",
+          "name": "c2_s55_iterate115:or",
+          "fit": {
+            "ret": 54.31,
+            "dd": 4.89,
+            "sh": 5.99,
+            "days": 85
+          },
+          "val": {
+            "ret": -8.68,
+            "dd": 14.05,
+            "sh": -3.16,
+            "days": 30
+          },
+          "oos": {
+            "ret": 58.45,
+            "dd": 4.19,
+            "sh": 6.58,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 0.61,
+          "haircut_fit_sharpe_rho86": 3.34,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_iterate47.json",
+          "alt": "widen2",
+          "name": "c2_s55_iterate47:widen2",
+          "fit": {
+            "ret": 48.58,
+            "dd": 4.24,
+            "sh": 5.7,
+            "days": 85
+          },
+          "val": {
+            "ret": 4.11,
+            "dd": 3.99,
+            "sh": 1.88,
+            "days": 30
+          },
+          "oos": {
+            "ret": 57.59,
+            "dd": 4.8,
+            "sh": 6.31,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 0.0,
+          "haircut_fit_sharpe_rho86": 2.87,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_iterate9.json",
+          "alt": "vol_floor_1m",
+          "name": "c2_s55_iterate9:vol_floor_1m",
+          "fit": {
+            "ret": 47.11,
+            "dd": 4.26,
+            "sh": 5.7,
+            "days": 85
+          },
+          "val": {
+            "ret": 8.28,
+            "dd": 3.99,
+            "sh": 3.96,
+            "days": 30
+          },
+          "oos": {
+            "ret": 52.92,
+            "dd": 3.72,
+            "sh": 6.31,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 0.0,
+          "haircut_fit_sharpe_rho86": 2.87,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_iterate30.json",
+          "alt": "oi_drop",
+          "name": "c2_s55_iterate30:oi_drop",
+          "fit": {
+            "ret": 51.97,
+            "dd": 4.61,
+            "sh": 5.58,
+            "days": 85
+          },
+          "val": {
+            "ret": -0.72,
+            "dd": 10.02,
+            "sh": -0.1,
+            "days": 30
+          },
+          "oos": {
+            "ret": 59.27,
+            "dd": 4.06,
+            "sh": 6.53,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 0.0,
+          "haircut_fit_sharpe_rho86": 2.67,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_iterate28.json",
+          "alt": "no_monday",
+          "name": "c2_s55_iterate28:no_monday",
+          "fit": {
+            "ret": 46.99,
+            "dd": 4.36,
+            "sh": 5.57,
+            "days": 85
+          },
+          "val": {
+            "ret": 6.32,
+            "dd": 5.75,
+            "sh": 2.35,
+            "days": 30
+          },
+          "oos": {
+            "ret": 60.81,
+            "dd": 4.38,
+            "sh": 6.38,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 0.0,
+          "haircut_fit_sharpe_rho86": 2.65,
+          "fit_gate": false
+        },
+        {
+          "file": "c2_s55_iterate65.json",
+          "alt": "c30",
+          "name": "c2_s55_iterate65:c30",
+          "fit": {
+            "ret": 46.75,
+            "dd": 5.48,
+            "sh": 5.4,
+            "days": 85
+          },
+          "val": {
+            "ret": 7.47,
+            "dd": 4.92,
+            "sh": 2.6,
+            "days": 30
+          },
+          "oos": {
+            "ret": 47.68,
+            "dd": 6.14,
+            "sh": 5.59,
+            "days": 63
+          },
+          "haircut_fit_sharpe": 0.0,
+          "haircut_fit_sharpe_rho86": 2.35,
+          "fit_gate": false
+        }
+      ]
+    }
+  }
+}

@@ -11,6 +11,10 @@ ROOT = Path(__file__).resolve().parent
 
 def test_overlay_defaults_match_frozen_books():
     cfg = CH.ChampConfig()
+    assert cfg.maker_exit is False
+    assert cfg.maker_only is False
+    assert cfg.batch100 is None
+    assert cfg.max_entry_spread_bp == 15.0
     assert cfg.ignore_genome_exit is False
     assert cfg.scale_out_ret is None
     assert cfg.vol_stop_k is None
@@ -143,6 +147,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.half_trail is False
     assert cfg.flat_stop is False
     assert cfg.short_scale is False
+    assert cfg.profit_keep is None
 
 
 def test_rounds_keep_frozen_books():
@@ -1850,3 +1855,179 @@ def test_rounds_keep_frozen_books():
     bnc = json.loads((ROOT / "c2_s55_untouched_binance.json").read_text())
     assert bnc["can_nominate"] is False
     assert bnc["repairs_kalshi_miss"] is False
+    keep = json.loads((ROOT / "c2_s55_keep20.json").read_text())
+    assert len(keep["modes"]) == 20
+    assert keep["activity"]["base"]["S55_trades"] == 107
+    assert keep["activity"]["base"]["C2_taker_trades"] == 694
+    assert keep["activity"]["base"]["C2_maker_trades"] == 685
+    for book, alts in keep["verdict"].items():
+        for name, verdict in alts.items():
+            assert verdict["nominee_from_fit_and_val"] is None, (book, name)
+            assert verdict["meaningful_oos_change"] is False, (book, name)
+    for book in ("S55", "C2_taker", "C2_maker"):
+        base_fit = keep["results"][book]["base"]["fit"]["ret"]
+        for name in ("pk_lock", "half_hard"):
+            assert keep["results"][book][name]["fit"]["ret"] > base_fit
+            assert keep["results"][book][name]["val"]["ret"] < keep["results"][book]["base"]["val"]["ret"] + 1.0
+    keep2 = json.loads((ROOT / "c2_s55_keep40.json").read_text())
+    assert len(keep2["modes"]) == 20
+    assert keep2["activity"]["base"]["S55_trades"] == 107
+    assert keep2["activity"]["base"]["C2_taker_trades"] == 694
+    assert keep2["activity"]["base"]["C2_maker_trades"] == 685
+    assert keep2["verdict"]["S55"]["funding_against"]["nominee_from_fit_and_val"] == "funding_against"
+    assert keep2["verdict"]["S55"]["funding_against"]["meaningful_oos_change"] is False
+    sbase = keep2["results"]["S55"]["base"]
+    sfund = keep2["results"]["S55"]["funding_against"]
+    assert sfund["fit"]["ret"] > sbase["fit"]["ret"]
+    assert sfund["val"]["ret"] >= sbase["val"]["ret"] + 1.0
+    assert sfund["val"]["sh"] >= sbase["val"]["sh"]
+    assert sfund["val"]["dd"] <= sbase["val"]["dd"] + 1.0
+    assert sfund["oos"]["sh"] < sbase["oos"]["sh"]
+    for book, alts in keep2["verdict"].items():
+        for name, verdict in alts.items():
+            if not (book == "S55" and name == "funding_against"):
+                assert verdict["nominee_from_fit_and_val"] is None, (book, name)
+            assert verdict["meaningful_oos_change"] is False, (book, name)
+
+
+def test_weight_shrink_selects_on_fit_only():
+    """The weight rule is chosen from FIT fields. A later-window win cannot select it."""
+    import c2_s55_weight_shrink as W
+
+    tie = {
+        "equal": {"ret": 10.0, "sh": 2.0, "dd": 5.0, "oos_ret": 1.0},
+        "chase": {"ret": 9.0, "sh": 3.5, "dd": 4.0, "oos_ret": 80.0},
+    }
+    assert W.choose(tie) == "equal"
+    tilt = dict(tie)
+    tilt["tilt"] = {"ret": 11.0, "sh": 2.2, "dd": 5.5, "oos_ret": 0.0}
+    assert W.choose(tilt) == "tilt"
+    tilt["tilt"] = {"ret": 11.0, "sh": 2.2, "dd": 6.2, "oos_ret": 90.0}
+    assert W.choose(tilt) == "equal"
+
+    doc = json.loads((ROOT / "c2_s55_weight_shrink.json").read_text())
+    assert doc["protocol"]["menu"] == [row[0] for row in W.SCHEMES]
+    for key in ("frozen3", "fourteen"):
+        block = doc[key]
+        fit_rows = {name: row["fit"] for name, row in block["schemes"].items()}
+        assert block["selected_on_fit"] == W.choose(fit_rows)
+        assert block["meaningful_oos_change"] is False
+        assert block["equal_weight_stands"] is True
+        assert block["nominee"] is None
+    assert doc["fourteen"]["selected_on_fit"] == "equal"
+    assert doc["fourteen"]["september_clears"] is None
+    fourteen = doc["fourteen"]["schemes"]
+    for name, row in fourteen.items():
+        if name == "equal":
+            continue
+        assert row["fit"]["sh"] < fourteen["equal"]["fit"]["sh"]
+        assert row["fit"]["ret"] < fourteen["equal"]["fit"]["ret"]
+    assert doc["frozen3"]["selected_on_fit"] == "sharpe30"
+    assert doc["frozen3"]["september_clears"] is False
+    frozen = doc["frozen3"]["schemes"]
+    assert frozen["sharpe30"]["fit"]["ret"] >= frozen["equal"]["fit"]["ret"]
+    assert frozen["sharpe30"]["val"]["ret"] < frozen["equal"]["val"]["ret"] + 1.0
+    refs = doc["reference_books"]
+    assert refs["Live S55"]["full"]["end"] == 19480.24
+    assert refs["C2 taker"]["full"]["end"] == 23927.12
+    assert refs["C2 maker"]["full"]["end"] == 24705.94
+    cfg = CH.ChampConfig()
+    assert cfg.profit_keep is None
+    assert cfg.half_trail is False
+    assert cfg.early_trail is False
+    assert cfg.stack_hedge is False
+
+
+def test_strategy_haircut_keeps_frozen_books():
+    """A searched rule replaces a frozen book only if the fit-window haircut beats it."""
+    import c2_s55_strategy_haircut as H
+
+    base = {"fit": {"ret": 10.0, "sh": 2.0, "dd": 5.0, "days": 85}}
+    lucky = {"name": "lucky", "fit": {"ret": 40.0, "sh": 2.1, "dd": 5.0, "days": 85}, "val": {"ret": 90}, "oos": {"ret": 90}}
+    assert H.choose([lucky], base, 190) is None
+    real = {"name": "real", "fit": {"ret": 20.0, "sh": 12.0, "dd": 5.0, "days": 85}}
+    assert H.choose([real, lucky], base, 190) == "real"
+    wide = {"name": "wide", "fit": {"ret": 20.0, "sh": 12.0, "dd": 6.1, "days": 85}}
+    assert H.choose([wide], base, 190) is None
+
+    loaded = H.load_books()
+    for book in H.BOOKS:
+        block = H.summarize(book, loaded[book])
+        assert block["n_trials"] == 190, book
+        assert block["selected_on_fit"] is None, book
+        assert block["nominee"] is None, book
+        assert block["meaningful_oos_change"] is False, book
+        assert block["frozen_book_stands"] is True, book
+        assert block["trials"][0]["haircut_fit_sharpe"] < block["baseline_fit_sharpe"]
+    assert H.summarize("S55", loaded["S55"])["trials"][0]["alt"] == "pay_1bp"
+    assert H.summarize("C2_maker", loaded["C2_maker"])["trials"][0]["alt"] == "half"
+    assert H.summarize("C2_taker", loaded["C2_taker"])["baseline_fit_sharpe"] == 4.61
+    cfg = CH.ChampConfig()
+    assert cfg.profit_keep is None
+    assert cfg.half_trail is False
+
+
+def test_improve_counter_stops_when_maker_exit_misses():
+    """Round 1 posts maker on scheduled closes. September misses."""
+    cfg = CH.ChampConfig()
+    assert cfg.maker_exit is False
+    doc = json.loads((ROOT / "c2_s55_improve.json").read_text())
+    assert doc["improved"] is False
+    for book in ("S55", "C2_taker", "C2_maker"):
+        base = doc["results"][book]["base"]
+        alt = doc["results"][book]["maker_exit"]
+        assert alt["fit"]["ret"] > base["fit"]["ret"]
+        assert alt["val"]["ret"] < base["val"]["ret"] + 1.0
+        assert doc["verdict"][book]["september_clears"] is False
+        assert doc["verdict"][book]["meaningful_oos_change"] is False
+    assert doc["results"]["C2_maker"]["base"]["fit"]["ret"] == 42.51
+    assert doc["results"]["S55"]["base"]["fit"]["ret"] == 25.41
+
+
+def test_improve_counter_stops_when_maker_only_misses():
+    """Round 2 cancels unfilled maker entries. The fit window falls, so the counter stops."""
+    cfg = CH.ChampConfig()
+    assert cfg.maker_only is False
+    doc = json.loads((ROOT / "c2_s55_improve2.json").read_text())
+    counter = json.loads((ROOT / "IMPROVE_COUNTER.json").read_text())
+    assert doc["improved"] is False
+    assert counter["count"] == 2
+    assert counter["stopped"] is True
+    assert [row["improved"] for row in counter["log"]] == [False, False]
+    maker = doc["results"]["C2_maker"]
+    assert maker["maker_only"]["fit"]["ret"] < maker["base"]["fit"]["ret"]
+    assert maker["maker_only"]["val"]["ret"] < maker["base"]["val"]["ret"] + 1.0
+    assert doc["verdict"]["C2_maker"]["fit_ok"] is False
+    assert doc["verdict"]["C2_maker"]["september_clears"] is False
+    assert doc["results"]["S55"]["maker_only"]["fit"]["ret"] == doc["results"]["S55"]["base"]["fit"]["ret"]
+
+
+def test_improve100_adopts_nothing():
+    """One hundred further rounds. Four clear September on the maker blend. None is turned on."""
+    cfg = CH.ChampConfig()
+    assert cfg.batch100 is None
+    assert cfg.max_entry_spread_bp == 15.0
+    assert cfg.thin_oi is None
+    doc = json.loads((ROOT / "c2_s55_improve100.json").read_text())
+    counter = json.loads((ROOT / "IMPROVE_COUNTER.json").read_text())
+    assert len(doc["rows"]) == 100
+    assert counter["count"] == 102
+    assert counter["stopped"] is True
+    assert counter["adopted"] is None
+    kept = [r for r in doc["rows"] if r["maker_improves"]]
+    assert [r["rule"] for r in kept] == ["spread_25bp", "thin_75", "batch_07", "batch_23"]
+    wide = next(r for r in kept if r["rule"] == "spread_25bp")
+    assert wide["shared"] is True
+    for book in ("S55", "C2_taker", "C2_maker"):
+        m = wide["books"][book]
+        b = doc["base"][book]
+        assert m["fit"]["ret"] >= b["fit"]["ret"]
+        assert m["val"]["ret"] >= b["val"]["ret"] + 1.0
+        assert not (
+            m["oos"]["ret"] >= b["oos"]["ret"] + 1.0
+            and m["oos"]["sh"] >= b["oos"]["sh"]
+            and m["oos"]["dd"] <= b["oos"]["dd"] + 1.0
+        )
+    hour6 = next(r for r in kept if r["rule"] == "batch_07")
+    assert hour6["shared"] is True
+    assert hour6["books"]["C2_maker"]["oos"]["ret"] < doc["base"]["C2_maker"]["oos"]["ret"]
