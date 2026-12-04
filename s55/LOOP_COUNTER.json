@@ -1,5 +1,5 @@
 {
-  "count": 93,
+  "count": 94,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -560,6 +560,12 @@
       "round": 100,
       "rule": "oi_give",
       "result": "No nominee. Skipping a fade when a two-day inventory build was given back over the last day cleared the live S55 fit window, +25.41 to +32.81, and missed September, +2.33 to -1.71. The C2 taker blend cleared the fit window, +39.32 to +39.53, and missed September, +10.38 to +2.96. The C2 maker blend missed the fit window, +42.51 to +38.72, and September went from +7.93 to -3.43. The later window is not a result. Binance was not consulted. oi_give stays off."
+    },
+    {
+      "n": 94,
+      "round": 101,
+      "rule": "book_dip",
+      "result": "No nominee. Skipping a fade when a name's six-hour return went against a book median that went the other way missed the fit window on every book. Live S55 fit +25.41 to +25.38. C2 taker fit +39.32 to +39.13. C2 maker fit +42.51 to +38.56. September changes are not a result. The later window is not a result. Binance was not consulted. book_dip stays off."
     }
   ]
 }
