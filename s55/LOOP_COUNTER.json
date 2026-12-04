@@ -1,5 +1,5 @@
 {
-  "count": 108,
+  "count": 109,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -650,6 +650,12 @@
       "round": 115,
       "rule": "oi_rise",
       "result": "No nominee. All three books clear the fit window and miss September. Live S55 fit +25.41 to +37.36, September +2.33 to -2.54. C2 taker fit +39.32 to +55.35, September +10.38 to -5.50. C2 maker fit +42.51 to +54.31, September +7.93 to -8.68. The later window is not a result. Binance was not consulted. oi_rise stays off."
+    },
+    {
+      "n": 109,
+      "round": 116,
+      "rule": "high_close",
+      "result": "All three books miss the fit window. Live S55 fit +25.41 to +13.83. C2 taker +39.32 to +32.41. C2 maker +42.51 to +32.91. September is not a result. Binance was not consulted. high_close stays off."
     }
   ]
 }
