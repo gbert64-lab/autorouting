@@ -101,6 +101,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.prior_flip is False
     assert cfg.oi_peak_sign is False
     assert cfg.book_share is False
+    assert cfg.extreme_gap is None
 
 
 def test_rounds_keep_frozen_books():
@@ -1086,3 +1087,22 @@ def test_rounds_keep_frozen_books():
     assert r87["activity"]["base"]["S55_trades"] == 107
     assert r87["activity"]["base"]["C2_taker_trades"] == 694
     assert r87["activity"]["base"]["C2_maker_trades"] == 685
+    r88 = json.loads((ROOT / "c2_s55_iterate88.json").read_text())
+    assert r88["extreme_gap"] == 18
+    assert r88["min_hours"] == 12
+    for book, verdict in r88["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+    assert r88["results"]["S55"]["eg"]["fit"]["ret"] < r88["results"]["S55"]["base"]["fit"]["ret"]
+    assert r88["results"]["C2_taker"]["eg"]["fit"]["ret"] < r88["results"]["C2_taker"]["base"]["fit"]["ret"]
+    assert r88["results"]["C2_maker"]["eg"]["fit"]["ret"] < r88["results"]["C2_maker"]["base"]["fit"]["ret"]
+    assert r88["results"]["S55"]["eg"]["val"]["ret"] < 0
+    assert r88["results"]["C2_taker"]["eg"]["val"]["ret"] < 0
+    assert r88["results"]["C2_maker"]["eg"]["val"]["ret"] < 0
+    assert r88["activity"]["eg"]["S55_skips"] > 0
+    assert r88["activity"]["eg"]["S55_trades"] < r88["activity"]["base"]["S55_trades"]
+    assert r88["activity"]["eg"]["C2_taker_trades"] < r88["activity"]["base"]["C2_taker_trades"]
+    assert r88["activity"]["eg"]["C2_maker_trades"] < r88["activity"]["base"]["C2_maker_trades"]
+    assert r88["activity"]["base"]["S55_trades"] == 107
+    assert r88["activity"]["base"]["C2_taker_trades"] == 694
+    assert r88["activity"]["base"]["C2_maker_trades"] == 685
