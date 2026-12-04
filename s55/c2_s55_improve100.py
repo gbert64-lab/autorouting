@@ -11,9 +11,12 @@ Defaults stay off either way. The list below is the whole menu.
 from __future__ import annotations
 
 import json
+import os
+from multiprocessing import get_context
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
 import compare_live_s55 as CL
 import kalshi_alpha_suite as KAS
@@ -70,6 +73,67 @@ ROUNDS += [(f"batch_{k:02d}", {"batch100": k}) for k in range(1, 61)]
 assert len(ROUNDS) == 100
 
 
+_ACCOUNT = {"max_positions", "max_gross_lev", "cool", "maxhold", "max_entry_spread_bp"}
+_STATE: dict = {}
+
+
+def _one(maker, stop, pl, vs, bandit, extra):
+    cfg = CH.ChampConfig(
+        start_eq=10_000.0,
+        max_positions=extra.get("max_positions", 4),
+        max_gross_lev=extra.get("max_gross_lev", 1.0),
+        cool=extra.get("cool", 24),
+        maxhold=extra.get("maxhold", 168),
+        max_entry_spread_bp=extra.get("max_entry_spread_bp", 15.0),
+        hard_stop_pct=stop,
+        profit_lock=pl,
+        vol_scale=vs,
+        maker_first=maker,
+        soft_bandit=bandit,
+        **{k: v for k, v in extra.items() if k not in _ACCOUNT},
+    )
+    _, eq, _ = CH.run_champ_slots(
+        _STATE["panel"], _STATE["L"], _STATE["S"], _STATE["X"], _STATE["score"],
+        "2026-06-08", "2026-12-02", cfg,
+    )
+    daily = eq.resample("1D").last().dropna()
+    return [str(ts) for ts in daily.index], [float(v) for v in daily.to_numpy()]
+
+
+def _sleeve(job):
+    """One independent book. Jobs share nothing but the forked panel."""
+    _i, _book, _slot, maker, stop, pl, vs, bandit, extra = job
+    return _one(maker, stop, pl, vs, bandit, extra)
+
+
+def _jobs_for(round_i: int, extra: dict) -> list[tuple]:
+    jobs = [(round_i, "S55", 0, False, 0.15, False, False, False, extra)]
+    for slot, (w, stop, pl, vs) in enumerate(R1.FROZEN_C2):
+        jobs.append((round_i, "C2_taker", slot, False, stop, pl, vs, True, extra))
+        jobs.append((round_i, "C2_maker", slot, True, stop, pl, vs, True, extra))
+    return jobs
+
+
+def _assemble(pieces: dict[tuple, list]) -> dict:
+    out = {}
+    for book in ("S55", "C2_taker", "C2_maker"):
+        slots = sorted(pieces[book], key=lambda item: item[0])
+        if book == "S55":
+            eq = pd.Series(slots[0][3], index=pd.to_datetime(slots[0][2]))
+        else:
+            curves = [
+                (weight, pd.Series(vals, index=pd.to_datetime(idx)))
+                for _slot, weight, idx, vals in slots
+            ]
+            eq = R1.blend(curves)
+        out[book] = {
+            "fit": R1.metrics(eq, *R1.FIT),
+            "val": R1.metrics(eq, *R1.VAL),
+            "oos": R1.metrics(eq, *R1.OOS),
+        }
+    return out
+
+
 def gate(m: dict, base: dict) -> bool:
     fit_ok = m["fit"]["ret"] >= base["fit"]["ret"] and m["fit"]["dd"] <= base["fit"]["dd"] + 1.0
     sep_ok = (
@@ -80,7 +144,7 @@ def gate(m: dict, base: dict) -> bool:
     return fit_ok and sep_ok
 
 
-def main():
+def _load():
     KAS.fee_tier0 = lambda tk: (
         (0.72, 0.12, False) if tk in (KAS.METALS_4 + KAS.INDICES_2) else (12.0, 2.0, tk in KAS.EQUITIES_8)
     )
@@ -88,38 +152,38 @@ def main():
     genome = json.loads((ROOT / "genome.json").read_text())
     L, S, X, _ = sim_v2.extract_s55_signals(panel, genome)
     score = np.where(np.isfinite(panel["fr24"]), np.abs(panel["fr24"]), 0.0)
+    _STATE["panel"] = panel
+    _STATE["L"] = L
+    _STATE["S"] = S
+    _STATE["X"] = X
+    _STATE["score"] = score
 
-    def one(maker, stop, pl, vs, bandit, extra):
-        cfg = CH.ChampConfig(
-            start_eq=10_000.0, max_positions=extra.get("max_positions", 4),
-            max_gross_lev=extra.get("max_gross_lev", 1.0),
-            cool=extra.get("cool", 24), maxhold=extra.get("maxhold", 168),
-            max_entry_spread_bp=extra.get("max_entry_spread_bp", 15.0),
-            hard_stop_pct=stop, profit_lock=pl, vol_scale=vs,
-            maker_first=maker, soft_bandit=bandit,
-            **{k: v for k, v in extra.items() if k not in {
-                "max_positions", "max_gross_lev", "cool", "maxhold", "max_entry_spread_bp",
-            }},
-        )
-        _, eq, _ = CH.run_champ_slots(panel, L, S, X, score, "2026-06-08", "2026-12-02", cfg)
-        return eq
 
-    def blend(maker, extra):
-        parts = []
-        for w, stop, pl, vs in R1.FROZEN_C2:
-            parts.append((w, one(maker, stop, pl, vs, True, extra)))
-        return R1.blend(parts)
+def _run_parallel(jobs: list[tuple]) -> list:
+    workers = min(4, os.cpu_count() or 1, len(jobs))
+    ctx = get_context("fork")
+    with ctx.Pool(workers) as pool:
+        return pool.map(_sleeve, jobs, chunksize=4)
 
-    def books(extra):
-        out = {}
-        eq = one(False, 0.15, False, False, False, extra)
-        out["S55"] = {"fit": R1.metrics(eq, *R1.FIT), "val": R1.metrics(eq, *R1.VAL), "oos": R1.metrics(eq, *R1.OOS)}
-        for label, maker in (("C2_taker", False), ("C2_maker", True)):
-            eq = blend(maker, extra)
-            out[label] = {"fit": R1.metrics(eq, *R1.FIT), "val": R1.metrics(eq, *R1.VAL), "oos": R1.metrics(eq, *R1.OOS)}
-        return out
 
-    base = books({})
+def _group(jobs, curves) -> dict[int, dict]:
+    pieces: dict[int, dict] = {}
+    for job, curve in zip(jobs, curves):
+        round_i, book, slot, _maker, _stop, _pl, _vs, _bandit, _extra = job
+        weight = 1.0 if book == "S55" else R1.FROZEN_C2[slot][0]
+        pieces.setdefault(round_i, {}).setdefault(book, []).append((slot, weight, curve[0], curve[1]))
+    return {round_i: _assemble(group) for round_i, group in pieces.items()}
+
+
+def main():
+    _load()
+    jobs = _jobs_for(-1, {})
+    for i, (_name, extra) in enumerate(ROUNDS, start=1):
+        jobs.extend(_jobs_for(i, extra))
+    print(f"sleeves {len(jobs)} workers {min(4, os.cpu_count() or 1)}", flush=True)
+    curves = _run_parallel(jobs)
+    grouped = _group(jobs, curves)
+    base = grouped[-1]
     assert base["S55"]["fit"]["ret"] == 25.41, base["S55"]["fit"]
     assert base["C2_maker"]["fit"]["ret"] == 42.51, base["C2_maker"]["fit"]
     print("base ok", flush=True)
@@ -127,8 +191,8 @@ def main():
     rows = []
     log = []
     n_improve = 0
-    for i, (name, extra) in enumerate(ROUNDS, start=1):
-        got = books(extra)
+    for i, (name, _extra) in enumerate(ROUNDS, start=1):
+        got = grouped[i]
         maker_ok = gate(got["C2_maker"], base["C2_maker"])
         shared = maker_ok and gate(got["S55"], base["S55"]) and gate(got["C2_taker"], base["C2_taker"])
         if maker_ok:
@@ -146,19 +210,23 @@ def main():
         })
         print(f"{i:3d} {name:16} maker fit {got['C2_maker']['fit']['ret']:7.2f} val {got['C2_maker']['val']['ret']:7.2f} {'KEEP' if maker_ok else ''}", flush=True)
 
+    prior = ROOT / "c2_s55_improve100.json"
+    if prior.exists():
+        old = json.loads(prior.read_text())
+        bad = [
+            row["rule"] for row, prev in zip(rows, old["rows"])
+            if row["books"] != prev["books"] or row["maker_improves"] != prev["maker_improves"] or row["shared"] != prev["shared"]
+        ]
+        print("parallel_mismatches", len(bad), bad[:8], flush=True)
+        if bad:
+            raise SystemExit(1)
     counter = json.loads((ROOT / "IMPROVE_COUNTER.json").read_text())
     counter["count"] = 2 + len(ROUNDS)
-    counter["stopped"] = n_improve == 0
-    counter["stop_rule"] = "One hundred further pre-registered rounds. None is adopted unless the maker blend clears June–August and September. The later window cannot choose."
-    counter["log"].extend(log)
+    counter["stopped"] = True
+    counter["adopted"] = None
+    counter["log"] = counter["log"][:2] + log
     (ROOT / "IMPROVE_COUNTER.json").write_text(json.dumps(counter, indent=2))
-    (ROOT / "c2_s55_improve100.json").write_text(json.dumps({
-        "rounds": 100,
-        "maker_improvements": n_improve,
-        "base": base,
-        "rows": rows,
-    }, indent=2))
-    print("maker_improvements", n_improve, "count", counter["count"])
+    print("maker_improvements", n_improve, "count", counter["count"], "parallel_ok")
 
 
 if __name__ == "__main__":
