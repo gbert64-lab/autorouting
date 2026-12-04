@@ -1884,3 +1884,51 @@ def test_rounds_keep_frozen_books():
             if not (book == "S55" and name == "funding_against"):
                 assert verdict["nominee_from_fit_and_val"] is None, (book, name)
             assert verdict["meaningful_oos_change"] is False, (book, name)
+
+
+def test_weight_shrink_selects_on_fit_only():
+    """The weight rule is chosen from FIT fields. A later-window win cannot select it."""
+    import c2_s55_weight_shrink as W
+
+    tie = {
+        "equal": {"ret": 10.0, "sh": 2.0, "dd": 5.0, "oos_ret": 1.0},
+        "chase": {"ret": 9.0, "sh": 3.5, "dd": 4.0, "oos_ret": 80.0},
+    }
+    assert W.choose(tie) == "equal"
+    tilt = dict(tie)
+    tilt["tilt"] = {"ret": 11.0, "sh": 2.2, "dd": 5.5, "oos_ret": 0.0}
+    assert W.choose(tilt) == "tilt"
+    tilt["tilt"] = {"ret": 11.0, "sh": 2.2, "dd": 6.2, "oos_ret": 90.0}
+    assert W.choose(tilt) == "equal"
+
+    doc = json.loads((ROOT / "c2_s55_weight_shrink.json").read_text())
+    assert doc["protocol"]["menu"] == [row[0] for row in W.SCHEMES]
+    for key in ("frozen3", "fourteen"):
+        block = doc[key]
+        fit_rows = {name: row["fit"] for name, row in block["schemes"].items()}
+        assert block["selected_on_fit"] == W.choose(fit_rows)
+        assert block["meaningful_oos_change"] is False
+        assert block["equal_weight_stands"] is True
+        assert block["nominee"] is None
+    assert doc["fourteen"]["selected_on_fit"] == "equal"
+    assert doc["fourteen"]["september_clears"] is None
+    fourteen = doc["fourteen"]["schemes"]
+    for name, row in fourteen.items():
+        if name == "equal":
+            continue
+        assert row["fit"]["sh"] < fourteen["equal"]["fit"]["sh"]
+        assert row["fit"]["ret"] < fourteen["equal"]["fit"]["ret"]
+    assert doc["frozen3"]["selected_on_fit"] == "sharpe30"
+    assert doc["frozen3"]["september_clears"] is False
+    frozen = doc["frozen3"]["schemes"]
+    assert frozen["sharpe30"]["fit"]["ret"] >= frozen["equal"]["fit"]["ret"]
+    assert frozen["sharpe30"]["val"]["ret"] < frozen["equal"]["val"]["ret"] + 1.0
+    refs = doc["reference_books"]
+    assert refs["Live S55"]["full"]["end"] == 19480.24
+    assert refs["C2 taker"]["full"]["end"] == 23927.12
+    assert refs["C2 maker"]["full"]["end"] == 24705.94
+    cfg = CH.ChampConfig()
+    assert cfg.profit_keep is None
+    assert cfg.half_trail is False
+    assert cfg.early_trail is False
+    assert cfg.stack_hedge is False
