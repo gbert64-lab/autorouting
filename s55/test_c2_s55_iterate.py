@@ -111,6 +111,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.oi_dip is False
     assert cfg.oi_lead is False
     assert cfg.reject_wick is False
+    assert cfg.quiet_hour is False
 
 
 def test_rounds_keep_frozen_books():
@@ -1280,3 +1281,29 @@ def test_rounds_keep_frozen_books():
     assert r97["activity"]["base"]["S55_trades"] == 107
     assert r97["activity"]["base"]["C2_taker_trades"] == 694
     assert r97["activity"]["base"]["C2_maker_trades"] == 685
+    r98 = json.loads((ROOT / "c2_s55_iterate98.json").read_text())
+    assert r98["quiet_hour"] is True
+    assert r98["min_hours"] == 12
+    assert r98["verdict"]["S55"]["nominee_from_fit_and_val"] == "qh"
+    assert r98["verdict"]["S55"]["meaningful_oos_change"] is False
+    assert r98["verdict"]["C2_taker"]["nominee_from_fit_and_val"] is None
+    assert r98["verdict"]["C2_taker"]["meaningful_oos_change"] is False
+    assert r98["verdict"]["C2_maker"]["nominee_from_fit_and_val"] is None
+    assert r98["verdict"]["C2_maker"]["meaningful_oos_change"] is False
+    assert r98["results"]["S55"]["qh"]["fit"]["ret"] > r98["results"]["S55"]["base"]["fit"]["ret"]
+    assert r98["results"]["S55"]["qh"]["val"]["ret"] >= r98["results"]["S55"]["base"]["val"]["ret"] + 1.0
+    assert r98["results"]["S55"]["qh"]["val"]["sh"] >= r98["results"]["S55"]["base"]["val"]["sh"]
+    assert r98["results"]["S55"]["qh"]["val"]["dd"] <= r98["results"]["S55"]["base"]["val"]["dd"] + 1.0
+    assert r98["results"]["S55"]["qh"]["oos"]["ret"] < r98["results"]["S55"]["base"]["oos"]["ret"] + 1.0
+    assert r98["results"]["S55"]["qh"]["oos"]["sh"] < r98["results"]["S55"]["base"]["oos"]["sh"]
+    assert r98["results"]["C2_taker"]["qh"]["fit"]["ret"] > r98["results"]["C2_taker"]["base"]["fit"]["ret"]
+    assert r98["results"]["C2_taker"]["qh"]["val"]["ret"] < r98["results"]["C2_taker"]["base"]["val"]["ret"] + 1.0
+    assert r98["results"]["C2_maker"]["qh"]["fit"]["ret"] > r98["results"]["C2_maker"]["base"]["fit"]["ret"]
+    assert r98["results"]["C2_maker"]["qh"]["val"]["ret"] < r98["results"]["C2_maker"]["base"]["val"]["ret"] + 1.0
+    assert r98["activity"]["qh"]["S55_skips"] > 0
+    assert r98["activity"]["qh"]["S55_trades"] < r98["activity"]["base"]["S55_trades"]
+    assert r98["activity"]["qh"]["C2_taker_trades"] < r98["activity"]["base"]["C2_taker_trades"]
+    assert r98["activity"]["qh"]["C2_maker_trades"] < r98["activity"]["base"]["C2_maker_trades"]
+    assert r98["activity"]["base"]["S55_trades"] == 107
+    assert r98["activity"]["base"]["C2_taker_trades"] == 694
+    assert r98["activity"]["base"]["C2_maker_trades"] == 685
