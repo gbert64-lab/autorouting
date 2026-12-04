@@ -1,5 +1,5 @@
 {
-  "count": 112,
+  "count": 113,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -674,6 +674,12 @@
       "round": 119,
       "rule": "wick_4",
       "result": "Live S55 and the taker blend miss the fit window: S55 +25.41 to +19.97, taker +39.32 to +37.77. The maker blend clears the fit window, +42.51 to +43.42, and misses September, +7.93 to -5.18. No nominee. Binance was not consulted. wick_4 stays off."
+    },
+    {
+      "n": 113,
+      "round": 120,
+      "rule": "held_hour",
+      "result": "All three books miss the fit window: S55 +25.41 to +22.59, taker +39.32 to +37.84, maker +42.51 to +41.07. No nominee. September is not a result. Binance was not consulted. held_hour stays off."
     }
   ]
 }
