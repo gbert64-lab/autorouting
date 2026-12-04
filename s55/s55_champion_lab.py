@@ -57,6 +57,7 @@ class ChampConfig:
     trail_giveback: float = 0.08
     maker_first: bool = False
     maker_exit: bool = False  # if set, a scheduled close posts maker and fills only when the bar trades through. An unfilled close stays pending. Stops stay takers.
+    maker_only: bool = False  # if set, a maker entry that does not trade through is cancelled. It is not retried as a taker.
     vol_scale: bool = False
     soft_bandit: bool = False  # 0.75x..1.25x rolling 45d closed coin PnL tilt (strictly causal!)
     # Research overlays. Defaults reproduce the frozen books exactly.
@@ -2109,7 +2110,8 @@ def run_champ_slots(
                                 sd < 0 and np.isfinite(H[i, j]) and float(H[i, j]) > lim_px
                             )
                             if not filled:
-                                next_pend_open.append((j, sd, sc, 0))
+                                if not cfg.maker_only:
+                                    next_pend_open.append((j, sd, sc, 0))
                                 continue
                             px = lim_px; frate = mkr_fees[j]; maker_fills += 1
                         else:

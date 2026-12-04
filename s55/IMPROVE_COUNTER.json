@@ -1,5 +1,5 @@
 {
-  "count": 1,
+  "count": 2,
   "stopped": true,
   "stop_rule": "Stop at the first round that does not clear the frozen maker blend on the fit window, September, and the later window.",
   "log": [
@@ -8,6 +8,12 @@
       "rule": "maker_exit",
       "improved": false,
       "result": "Scheduled closes post maker. The frozen maker blend does not clear. The search stops."
+    },
+    {
+      "n": 2,
+      "rule": "maker_only",
+      "improved": false,
+      "result": "Unfilled maker entries are cancelled. The frozen maker blend does not clear. The search stops."
     }
   ]
 }
