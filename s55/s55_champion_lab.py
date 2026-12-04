@@ -188,6 +188,9 @@ class ChampConfig:
     oi_vol: bool = False  # if set, skip a short when open interest is strictly above the prior hour, dollar volume is strictly below the prior hour, all four values are strictly positive, and the day is up. Skip a long when open interest is strictly below the prior hour, volume is below the prior hour, and the day is down.
     early_trail: bool = False  # if set, once a position's peak close-to-close gain has reached 8%, the stop ratchets to that peak minus 8%. Armed at 8%, giveback 8%. Earlier than the 20% profit-lock trail, and not a volatility floor.
     stack_hedge: bool = False  # if set, when three or more shorts are open and a slot is free, buy the flat name with the highest positive day return. One hedge, equal to one slot, closed when shorts fall below three or after 24 hours. The shorts stay on.
+    half_trail: bool = False  # if set, once peak gain reaches 10%, the stop sits at half that peak. A fraction of the open profit, not a fixed 8% giveback.
+    flat_stop: bool = False  # if set, once peak gain reaches 6%, the stop moves to the entry price and stays there. No extra lock above flat.
+    short_scale: bool = False  # if set, when three or more shorts are open, each short is sized to two slot-units split across them. Names stay on. Size shrinks. It does not add a long.
 
 
 def _ny_cash_open(ts) -> bool:
@@ -281,6 +284,7 @@ def run_champ_slots(
 
     pend_close = [None] * n_c
     pend_scale = [False] * n_c
+    pend_cut = [0.0] * n_c
     pend_open = []
     # Causal rolling closed-trade history per ticker: list of (close_i, ret_on_notional)
     coin_closed_hist = [[] for _ in range(n_c)]
@@ -1905,7 +1909,27 @@ def run_champ_slots(
         realized_gross[j] += gross
         trade_fee[j] += fe
         qty[j] -= close_q
+        entry_notional[j] = qty[j] * entry_px[j]
         scale_done[j] = True
+
+    def cut_part(j: int, i: int, frac: float, px: float, fee_rate: float):
+        nonlocal cash
+        raw = qty[j] * frac
+        if frac_ok[j]:
+            close_q = math.floor(raw * 100.0) / 100.0
+            min_q = 0.01
+        else:
+            close_q = float(math.floor(raw))
+            min_q = 1.0
+        if close_q < min_q or close_q >= qty[j]:
+            return
+        gross = pos[j] * close_q * (px - entry_px[j])
+        fe = close_q * px * fee_rate
+        cash += gross - fe
+        realized_gross[j] += gross
+        trade_fee[j] += fe
+        qty[j] -= close_q
+        entry_notional[j] = qty[j] * entry_px[j]
 
     def mark_eq(i: int) -> float:
         eq = cash
@@ -1933,6 +1957,12 @@ def run_champ_slots(
                 px = float(BO[i, j]) if pos[j] > 0 else float(AO[i, j])
                 scale_half(j, i, px, tkr_fees[j])
             pend_scale[j] = False
+
+        for j in range(n_c):
+            if pend_cut[j] > 0.0 and pos[j] != 0 and VALID[i, j]:
+                px = float(BO[i, j]) if pos[j] > 0 else float(AO[i, j])
+                cut_part(j, i, pend_cut[j], px, tkr_fees[j])
+            pend_cut[j] = 0.0
 
         # 2. Execute pending opens
         next_pend_open = []
@@ -2015,6 +2045,8 @@ def run_champ_slots(
                             ann_b = float(np.std(rets, ddof=1) * math.sqrt(24.0 * 365.0))
                             book_mult = float(np.clip(0.65 / max(ann_b, 0.15), 0.55, cfg.book_vol_hi))
 
+                    n_short_book = int(np.sum(pos < 0)) + sum(1 for _, _, sd, _ in chosen if sd < 0)
+                    short_mult = (2.0 / n_short_book) if (cfg.short_scale and n_short_book >= 3) else 1.0
                     tgts = []
                     for sc, j, sd, retries in chosen:
                         t_usd = slot_base
@@ -2023,6 +2055,8 @@ def run_champ_slots(
                             # Equal-risk slot capped [0.55x..1.35x] of slot_base (preserves full deployment on low-vol Metals/Indices!)
                             mult_v = float(np.clip(0.65 / max(ann_v, 0.15), 0.55, 1.35))
                             t_usd = slot_base * mult_v
+                        if sd < 0:
+                            t_usd *= short_mult
                         if cfg.book_vol_scale:
                             t_usd *= book_mult
                         if cfg.soft_bandit:
@@ -2094,6 +2128,14 @@ def run_champ_slots(
                     if trail_floor > stop_ret_floor:
                         stop_ret_floor = trail_floor
                         stop_reason = "early_trail"
+                if cfg.half_trail and peak_ret[j] >= 0.10:
+                    trail_floor = 0.5 * peak_ret[j]
+                    if trail_floor > stop_ret_floor:
+                        stop_ret_floor = trail_floor
+                        stop_reason = "half_trail"
+                if cfg.flat_stop and peak_ret[j] >= 0.06 and stop_ret_floor < 0.0:
+                    stop_ret_floor = 0.0
+                    stop_reason = "flat_stop"
 
                 hit_stop = False
                 stop_px = np.nan
@@ -2798,6 +2840,18 @@ def run_champ_slots(
                 if best_j is not None:
                     pend_open.append((best_j, 1, -1.0, 0))
                     hedge_pending.add(best_j)
+            if cfg.short_scale:
+                shorts = [u for u in range(n_c) if pos[u] < 0 and pend_close[u] is None]
+                if len(shorts) >= 3:
+                    slot = mark_eq(i) * cfg.max_gross_lev / cfg.max_positions
+                    target = slot * 2.0 / len(shorts)
+                    for u in shorts:
+                        mko = last_mk[u] if last_mk[u] > 0 else entry_px[u]
+                        current = abs(qty[u]) * mko
+                        if current > target * 1.10 and qty[u] > 0:
+                            frac = (current - target) / current
+                            if frac > 0.05:
+                                pend_cut[u] = frac
 
         eq_ts.append(dt[i]); eq_vals.append(mark_eq(i))
 

@@ -88,37 +88,44 @@ def main():
     # sign. Walk the day's hourly closes from the prior daily close. After a
     # favorable move of 8%, flatten the rest of the day once the close has
     # given that 8% back. Highs and lows are not in the file.
-    trail_pos = pos.reindex(px.index, method="ffill")
     day_open = daily.shift(1).reindex(px.index, method="ffill")
-    for sym in px.columns:
-        close = px[sym].to_numpy()
-        base = day_open[sym].to_numpy()
-        side = trail_pos[sym].to_numpy().copy()
-        dates = px.index.date
-        peak = 0.0
-        armed = False
-        flat = False
-        prev_day = None
-        for i in range(len(close)):
-            day = dates[i]
-            if day != prev_day:
-                peak = 0.0
-                armed = False
-                flat = False
-                prev_day = day
-            if flat or not np.isfinite(side[i]) or side[i] == 0 or not np.isfinite(base[i]) or base[i] <= 0 or not np.isfinite(close[i]):
-                if flat:
+
+    def apply_trail(arm: float, keep_half: bool) -> pd.DataFrame:
+        out_pos = pos.reindex(px.index, method="ffill")
+        for sym in px.columns:
+            close = px[sym].to_numpy()
+            base = day_open[sym].to_numpy()
+            side = out_pos[sym].to_numpy().copy()
+            dates = px.index.date
+            peak = 0.0
+            armed = False
+            flat = False
+            prev_day = None
+            for i in range(len(close)):
+                day = dates[i]
+                if day != prev_day:
+                    peak = 0.0
+                    armed = False
+                    flat = False
+                    prev_day = day
+                if flat or not np.isfinite(side[i]) or side[i] == 0 or not np.isfinite(base[i]) or base[i] <= 0 or not np.isfinite(close[i]):
+                    if flat:
+                        side[i] = 0.0
+                    continue
+                fav = side[i] * (close[i] / base[i] - 1.0)
+                if fav > peak:
+                    peak = fav
+                if peak >= arm:
+                    armed = True
+                give = 0.5 * peak if keep_half else peak - arm
+                if armed and fav <= give:
+                    flat = True
                     side[i] = 0.0
-                continue
-            fav = side[i] * (close[i] / base[i] - 1.0)
-            if fav > peak:
-                peak = fav
-            if peak >= 0.08:
-                armed = True
-            if armed and fav <= peak - 0.08:
-                flat = True
-                side[i] = 0.0
-        trail_pos[sym] = side
+            out_pos[sym] = side
+        return out_pos
+
+    trail_pos = apply_trail(0.08, False)
+    half_pos = apply_trail(0.10, True)
 
     def path(position: pd.DataFrame, rets: pd.DataFrame) -> pd.Series:
         held = position.where(rets.notna())
@@ -131,6 +138,7 @@ def main():
     # Hourly positions earn the next hour, so shift the position forward one hour.
     base_h = pos.reindex(px.index, method="ffill").shift(1)
     trail_h = trail_pos.shift(1)
+    half_h = half_pos.shift(1)
     scale_d = pos_scale.shift(1)
     slot_d = pos_slot.shift(1)
     plain_d = pos.shift(1)
@@ -147,6 +155,7 @@ def main():
         "fourth_slot_long": path(slot_d, ret_d),
         "plain_hourly_from_daily_sign": daily_from_hourly(base_h),
         "close_only_8pct_trail": daily_from_hourly(trail_h),
+        "close_only_half_of_peak": daily_from_hourly(half_h),
     }
     # Align the two hourly books on the same hours, and the three daily books on the same days.
     out_metrics = {name: metrics(s.dropna()) for name, s in paths.items()}

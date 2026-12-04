@@ -140,6 +140,9 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.oi_vol is False
     assert cfg.early_trail is False
     assert cfg.stack_hedge is False
+    assert cfg.half_trail is False
+    assert cfg.flat_stop is False
+    assert cfg.short_scale is False
 
 
 def test_rounds_keep_frozen_books():
@@ -1826,6 +1829,24 @@ def test_rounds_keep_frozen_books():
     assert untouched["results"]["S55"]["trail"]["val"]["ret"] < 0
     assert untouched["results"]["S55"]["hedge"]["fit"]["ret"] < untouched["results"]["S55"]["base"]["fit"]["ret"]
     assert untouched["results"]["S55"]["hold96"]["fit"]["ret"] < untouched["results"]["S55"]["base"]["fit"]["ret"]
+    u2 = json.loads((ROOT / "c2_s55_untouched2.json").read_text())
+    assert u2["locked"]["half_trail"] == {"arm": 0.10, "keep": 0.5}
+    assert u2["locked"]["flat_stop"] == {"arm": 0.06, "floor": 0.0}
+    assert u2["activity"]["base"]["S55"]["trades"] == 107
+    assert u2["verdict"]["S55"]["half"]["nominee_from_fit_and_val"] == "half"
+    assert u2["verdict"]["S55"]["half"]["meaningful_oos_change"] is True
+    assert u2["results"]["S55"]["half"]["val"]["ret"] >= u2["results"]["S55"]["base"]["val"]["ret"] + 1.0
+    assert u2["results"]["S55"]["half"]["oos"]["ret"] >= u2["results"]["S55"]["base"]["oos"]["ret"] + 1.0
+    assert u2["verdict"]["S55"]["half_scale"]["nominee_from_fit_and_val"] == "half_scale"
+    assert u2["verdict"]["S55"]["half_scale"]["meaningful_oos_change"] is False
+    for book in ("C2_taker", "C2_maker"):
+        assert u2["verdict"][book]["half"]["nominee_from_fit_and_val"] is None
+        assert u2["results"][book]["half"]["fit"]["ret"] > u2["results"][book]["base"]["fit"]["ret"]
+        assert u2["results"][book]["half"]["val"]["ret"] < u2["results"][book]["base"]["val"]["ret"] + 1.0
+    for book, alts in u2["verdict"].items():
+        nominees = [v["nominee_from_fit_and_val"] for v in alts.values() if v["meaningful_oos_change"]]
+        if book != "S55":
+            assert nominees == [], (book, nominees)
     bnc = json.loads((ROOT / "c2_s55_untouched_binance.json").read_text())
     assert bnc["can_nominate"] is False
     assert bnc["repairs_kalshi_miss"] is False
