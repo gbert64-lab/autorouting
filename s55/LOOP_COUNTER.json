@@ -1,5 +1,5 @@
 {
-  "count": 92,
+  "count": 93,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -554,6 +554,12 @@
       "round": 99,
       "rule": "vol_slow",
       "result": "No published change. Skipping a fade when the last two 4-hour blocks both went with the day and the recent block had less dollar volume cleared the fit window on every book. Live S55 September +2.33 to +2.46 is short of one percentage point, fit +25.41 to +33.34. C2 taker fit +39.32 to +41.10 and September +10.38 to +10.48, also short of one percentage point. C2 maker cleared the fit window, +42.51 to +44.33, and September, +7.93 to +9.16, then missed October-December, +59.46 to +54.66, Sharpe 6.43 to 6.09. One book clearing September does not publish the switch. vol_slow stays off."
+    },
+    {
+      "n": 93,
+      "round": 100,
+      "rule": "oi_give",
+      "result": "No nominee. Skipping a fade when a two-day inventory build was given back over the last day cleared the live S55 fit window, +25.41 to +32.81, and missed September, +2.33 to -1.71. The C2 taker blend cleared the fit window, +39.32 to +39.53, and missed September, +10.38 to +2.96. The C2 maker blend missed the fit window, +42.51 to +38.72, and September went from +7.93 to -3.43. The later window is not a result. Binance was not consulted. oi_give stays off."
     }
   ]
 }
