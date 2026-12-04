@@ -1,5 +1,5 @@
 {
-  "count": 94,
+  "count": 95,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -566,6 +566,12 @@
       "round": 101,
       "rule": "book_dip",
       "result": "No nominee. Skipping a fade when a name's six-hour return went against a book median that went the other way missed the fit window on every book. Live S55 fit +25.41 to +25.38. C2 taker fit +39.32 to +39.13. C2 maker fit +42.51 to +38.56. September changes are not a result. The later window is not a result. Binance was not consulted. book_dip stays off."
+    },
+    {
+      "n": 95,
+      "round": 102,
+      "rule": "shrink_range",
+      "result": "No nominee. Skipping a fade when three hourly ranges each shrank left the fit return unchanged on every book. September stayed +2.33 on live S55 and +10.38 on the C2 taker blend. The C2 maker September rose from +7.93 to +7.94, short of one percentage point. The later window is not a result. Binance was not consulted. shrink_range stays off."
     }
   ]
 }
