@@ -1,5 +1,5 @@
 {
-  "count": 87,
+  "count": 88,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -524,6 +524,12 @@
       "round": 94,
       "rule": "us_morning",
       "result": "No nominee. Skipping a fade during UTC hours 13 through 16 missed the fit window on every book. Live S55 fit +25.41 to +18.75. September +2.33 to +2.43 is not a result. C2 taker fit +39.32 to +33.21 and September +10.38 to +7.69. C2 maker fit +42.51 to +34.42 and September +7.93 to +6.71. The later window is not a result. Binance was not consulted. us_morning stays off."
+    },
+    {
+      "n": 88,
+      "round": 95,
+      "rule": "oi_dip",
+      "result": "No nominee. Skipping a fade when open interest rose over 24 hours and fell over the last hour cleared the fit window on every book and missed September. Live S55 fit +25.41 to +29.66 and September +2.33 to +2.76, short of one percentage point. C2 taker fit +39.32 to +40.86 and September +10.38 to +10.36. C2 maker fit +42.51 to +43.65 and September +7.93 to +7.28. The later window is not a result. Binance was not consulted. oi_dip stays off."
     }
   ]
 }
