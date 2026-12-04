@@ -1932,3 +1932,32 @@ def test_weight_shrink_selects_on_fit_only():
     assert cfg.half_trail is False
     assert cfg.early_trail is False
     assert cfg.stack_hedge is False
+
+
+def test_strategy_haircut_keeps_frozen_books():
+    """A searched rule replaces a frozen book only if the fit-window haircut beats it."""
+    import c2_s55_strategy_haircut as H
+
+    base = {"fit": {"ret": 10.0, "sh": 2.0, "dd": 5.0, "days": 85}}
+    lucky = {"name": "lucky", "fit": {"ret": 40.0, "sh": 2.1, "dd": 5.0, "days": 85}, "val": {"ret": 90}, "oos": {"ret": 90}}
+    assert H.choose([lucky], base, 190) is None
+    real = {"name": "real", "fit": {"ret": 20.0, "sh": 12.0, "dd": 5.0, "days": 85}}
+    assert H.choose([real, lucky], base, 190) == "real"
+    wide = {"name": "wide", "fit": {"ret": 20.0, "sh": 12.0, "dd": 6.1, "days": 85}}
+    assert H.choose([wide], base, 190) is None
+
+    loaded = H.load_books()
+    for book in H.BOOKS:
+        block = H.summarize(book, loaded[book])
+        assert block["n_trials"] == 190, book
+        assert block["selected_on_fit"] is None, book
+        assert block["nominee"] is None, book
+        assert block["meaningful_oos_change"] is False, book
+        assert block["frozen_book_stands"] is True, book
+        assert block["trials"][0]["haircut_fit_sharpe"] < block["baseline_fit_sharpe"]
+    assert H.summarize("S55", loaded["S55"])["trials"][0]["alt"] == "pay_1bp"
+    assert H.summarize("C2_maker", loaded["C2_maker"])["trials"][0]["alt"] == "half"
+    assert H.summarize("C2_taker", loaded["C2_taker"])["baseline_fit_sharpe"] == 4.61
+    cfg = CH.ChampConfig()
+    assert cfg.profit_keep is None
+    assert cfg.half_trail is False
