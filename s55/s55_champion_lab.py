@@ -151,6 +151,7 @@ class ChampConfig:
     book_share: bool = False  # if set, skip a short when this coin's share of the book's open interest is strictly higher than it was 24 hours ago, and the day is up. Skip a long when that share is strictly lower, and the day is down. At least six names have positive open interest now and 24 hours ago. A change in the share of the stock of inventory, not a share of the book's new positions.
     extreme_gap: int | None = None  # if set, skip a short when the unique hour of the maximum high and the unique hour of the minimum low are more than this many hours apart, and the day is up. Skip a long on that same gap when the day is down. At least 12 hours have a finite high and a finite low. The distance between the two extremes, not which one came first.
     oi_now: bool = False  # if set, skip a short when this hour's open interest is the unique maximum of the last 24 hours, and the day is up. Skip a long when it is that unique maximum, and the day is down. At least 12 hours have positive open interest. The inventory peak is this bar, not the sign of an earlier peak.
+    vol_rank: int | None = None  # if set, skip a short when this name's dollar-volume rank is at least this many places better than it was 24 hours ago, and the day is up. Rank 1 is the busiest name. Skip a long when the rank is at least this many places worse, and the day is down. At least six names have positive volume now and 24 hours ago. A rank of dollar volume, not a share of open interest.
 
 
 def _ny_cash_open(ts) -> bool:
@@ -298,6 +299,7 @@ def run_champ_slots(
     n_bshare_skip = 0
     n_gap_skip = 0
     n_now_skip = 0
+    n_vrank_skip = 0
     week_ret = None
     absorb_quiet = None
     absorb_flow = None
@@ -961,6 +963,37 @@ def run_champ_slots(
             is_now = im == 23
             now_short[t] = enough & uniq & is_now & np.isfinite(day_n[t]) & (day_n[t] > 0)
             now_long[t] = enough & uniq & is_now & np.isfinite(day_n[t]) & (day_n[t] < 0)
+    vrank_short = None
+    if cfg.vol_rank is not None:
+        v_r = np.asarray(panel["V"], dtype=float)
+        day_r = np.asarray(panel["ret24"], dtype=float)
+        places = int(cfg.vol_rank)
+        n_names = v_r.shape[1]
+        vrank_short = np.zeros(v_r.shape, dtype=bool)
+        vrank_long = np.zeros(v_r.shape, dtype=bool)
+
+        def _vranks(row: np.ndarray) -> np.ndarray:
+            out = np.full(n_names, np.nan)
+            hot = np.isfinite(row) & (row > 0)
+            order = np.argsort(-np.where(hot, row, -np.inf))
+            place = 0
+            for k in order:
+                if not hot[k]:
+                    break
+                place += 1
+                out[k] = place
+            return out
+
+        for t in range(24, v_r.shape[0]):
+            hot_now = np.isfinite(v_r[t]) & (v_r[t] > 0)
+            hot_prev = np.isfinite(v_r[t - 24]) & (v_r[t - 24] > 0)
+            if int(hot_now.sum()) < 6 or int(hot_prev.sum()) < 6:
+                continue
+            now_rank = _vranks(v_r[t])
+            prev_rank = _vranks(v_r[t - 24])
+            both = np.isfinite(now_rank) & np.isfinite(prev_rank) & np.isfinite(day_r[t])
+            vrank_short[t] = both & ((prev_rank - now_rank) >= places) & (day_r[t] > 0)
+            vrank_long[t] = both & ((now_rank - prev_rank) >= places) & (day_r[t] < 0)
     book_lead = None
     abs_ac48 = None
     if cfg.abs_ac is not None:
@@ -1930,6 +1963,11 @@ def run_champ_slots(
                     ):
                         l_on = s_on = False
                         n_now_skip += 1
+                    if l_on != s_on and cfg.vol_rank is not None and (
+                        (s_on and bool(vrank_short[i, j])) or (l_on and bool(vrank_long[i, j]))
+                    ):
+                        l_on = s_on = False
+                        n_vrank_skip += 1
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))
@@ -1945,7 +1983,7 @@ def run_champ_slots(
         "sign_skips": n_sign_skip, "early_vol_skips": n_early_vol_skip, "slope_skips": n_slope_skip,
         "coskew_skips": n_coskew_skip, "widen_skips": n_widen_skip, "catch_skips": n_catch_skip,
         "week_skips": n_week_skip, "lead_skips": n_lead_skip, "cluster_skips": n_cluster_skip,
-        "absorb_skips": n_absorb_skip, "lead6_skips": n_lead6_skip, "dow_skips": n_dow_skip, "brk_skips": n_brk_skip, "xs_skips": n_xs_skip, "season_skips": n_season_skip, "svol_skips": n_svol_skip, "oirun_skips": n_oirun_skip, "oihalf_skips": n_oihalf_skip, "vollead_skips": n_vollead_skip, "vollevel_skips": n_vollevel_skip, "volcommon_skips": n_volcommon_skip, "flow_skips": n_flow_skip, "dip_skips": n_dip_skip, "span_skips": n_span_skip, "match_skips": n_match_skip, "thin_skips": n_thin_skip, "against_skips": n_against_skip, "down_skips": n_down_skip, "hhi_skips": n_hhi_skip, "repeat_skips": n_repeat_skip, "oicorr_skips": n_oicorr_skip, "clock_skips": n_clock_skip, "peak_skips": n_peak_skip, "oipeak_skips": n_oipeak_skip, "qext_skips": n_qext_skip, "wext_skips": n_wext_skip, "late_skips": n_late_skip, "hcnt_skips": n_hcnt_skip, "slow_skips": n_slow_skip, "flip_skips": n_flip_skip, "pday_skips": n_pday_skip, "psign_skips": n_psign_skip, "bshare_skips": n_bshare_skip, "gap_skips": n_gap_skip, "now_skips": n_now_skip,
+        "absorb_skips": n_absorb_skip, "lead6_skips": n_lead6_skip, "dow_skips": n_dow_skip, "brk_skips": n_brk_skip, "xs_skips": n_xs_skip, "season_skips": n_season_skip, "svol_skips": n_svol_skip, "oirun_skips": n_oirun_skip, "oihalf_skips": n_oihalf_skip, "vollead_skips": n_vollead_skip, "vollevel_skips": n_vollevel_skip, "volcommon_skips": n_volcommon_skip, "flow_skips": n_flow_skip, "dip_skips": n_dip_skip, "span_skips": n_span_skip, "match_skips": n_match_skip, "thin_skips": n_thin_skip, "against_skips": n_against_skip, "down_skips": n_down_skip, "hhi_skips": n_hhi_skip, "repeat_skips": n_repeat_skip, "oicorr_skips": n_oicorr_skip, "clock_skips": n_clock_skip, "peak_skips": n_peak_skip, "oipeak_skips": n_oipeak_skip, "qext_skips": n_qext_skip, "wext_skips": n_wext_skip, "late_skips": n_late_skip, "hcnt_skips": n_hcnt_skip, "slow_skips": n_slow_skip, "flip_skips": n_flip_skip, "pday_skips": n_pday_skip, "psign_skips": n_psign_skip, "bshare_skips": n_bshare_skip, "gap_skips": n_gap_skip, "now_skips": n_now_skip, "vrank_skips": n_vrank_skip,
         "oi_skips": n_oi_skip, "oi_drop_skips": n_oidrop_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip, "macro_skips": n_macro_skip, "futures_skips": n_futures_skip,
         "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
