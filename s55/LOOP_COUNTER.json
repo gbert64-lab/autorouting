@@ -1,5 +1,5 @@
 {
-  "count": 101,
+  "count": 102,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -608,6 +608,12 @@
       "round": 108,
       "rule": "oi_hour",
       "result": "All three books miss the fit window. Live S55 fit +25.41 to +18.59. C2 taker +39.32 to +28.04. C2 maker +42.51 to +29.58. September is not a result. Binance was not consulted. oi_hour stays off."
+    },
+    {
+      "n": 102,
+      "round": 109,
+      "rule": "wide_book",
+      "result": "All three books miss the fit window. Live S55 fit +25.41 to +16.16. C2 taker +39.32 to +30.68. C2 maker +42.51 to +33.82. September is not a result. Binance was not consulted. wide_book stays off."
     }
   ]
 }
