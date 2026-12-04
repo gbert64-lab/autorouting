@@ -1,5 +1,5 @@
 {
-  "count": 89,
+  "count": 90,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -536,6 +536,12 @@
       "round": 96,
       "rule": "oi_lead",
       "result": "No nominee. Skipping a fade of the name with the unique largest open interest, or the unique smallest on a down day, missed the fit window on every book. Live S55 fit +25.41 to +19.89 and September +2.33 to -2.75. C2 taker fit +39.32 to +38.43 and September +10.38 to +1.13. C2 maker fit +42.51 to +37.75 and September +7.93 to -6.80. The later window is not a result. Binance was not consulted. oi_lead stays off."
+    },
+    {
+      "n": 90,
+      "round": 97,
+      "rule": "reject_wick",
+      "result": "No nominee. Skipping a fade when the wick was more than twice the body missed the fit window on every book. Live S55 fit +25.41 to +19.99. September +2.33 to +7.34 is not a result. C2 taker fit +39.32 to +37.58 and September +10.38 to +9.95. C2 maker fit +42.51 to +41.52 and September +7.93 to +7.92. The later window is not a result. Binance was not consulted. reject_wick stays off."
     }
   ]
 }
