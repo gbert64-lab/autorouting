@@ -1,5 +1,5 @@
 {
-  "count": 95,
+  "count": 96,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -572,6 +572,12 @@
       "round": 102,
       "rule": "shrink_range",
       "result": "No nominee. Skipping a fade when three hourly ranges each shrank left the fit return unchanged on every book. September stayed +2.33 on live S55 and +10.38 on the C2 taker blend. The C2 maker September rose from +7.93 to +7.94, short of one percentage point. The later window is not a result. Binance was not consulted. shrink_range stays off."
+    },
+    {
+      "n": 96,
+      "round": 103,
+      "rule": "week_flip",
+      "result": "Live S55 is a nominee and the later window clears: fit +25.41 to +29.29, September +2.33 to +13.20, later window +51.84 to +57.37 with Sharpe 5.67 to 5.72. Both C2 blends miss the fit window, taker +39.32 to +33.61 and maker +42.51 to +31.63. One book does not publish. Binance was not consulted. week_flip stays off."
     }
   ]
 }
