@@ -1,5 +1,5 @@
 {
-  "count": 116,
+  "count": 117,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -698,6 +698,12 @@
       "round": 123,
       "rule": "oi_pace",
       "result": "Live S55 and the taker blend clear the fit window and miss September: S55 fit +25.41 to +30.92, September +2.33 to +0.84; taker fit +39.32 to +41.84, September +10.38 to +0.33. The maker blend misses the fit window, +42.51 to +40.26. No nominee. Binance was not consulted. oi_pace stays off."
+    },
+    {
+      "n": 117,
+      "round": 124,
+      "rule": "oi_vol",
+      "result": "Live S55 is a nominee and the later window clears: fit +25.41 to +27.59, September +2.33 to +6.88, later window +51.84 to +70.55 with Sharpe 5.67 to 6.79. Both C2 blends miss the fit window, taker +39.32 to +39.08 and maker +42.51 to +39.52. One book does not publish. Binance was not consulted. oi_vol stays off."
     }
   ]
 }
