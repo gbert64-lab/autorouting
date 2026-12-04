@@ -48,7 +48,7 @@ def main():
             half_back=flag,
         )
         _, eq, meta = CH.run_champ_slots(panel, L, S, X, score, "2026-06-08", "2026-12-02", cfg)
-        return eq, meta["back_skips"], meta["trades"]
+        return eq, meta["half_skips"], meta["trades"]
 
     rows = {}
     fired = {}
