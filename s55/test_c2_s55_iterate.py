@@ -108,6 +108,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.quiet_range is False
     assert cfg.other_move is None
     assert cfg.us_morning is False
+    assert cfg.oi_dip is False
 
 
 def test_rounds_keep_frozen_books():
@@ -1225,3 +1226,21 @@ def test_rounds_keep_frozen_books():
     assert r94["activity"]["base"]["S55_trades"] == 107
     assert r94["activity"]["base"]["C2_taker_trades"] == 694
     assert r94["activity"]["base"]["C2_maker_trades"] == 685
+    r95 = json.loads((ROOT / "c2_s55_iterate95.json").read_text())
+    assert r95["oi_dip"] is True
+    for book, verdict in r95["verdict"].items():
+        assert verdict["nominee_from_fit_and_val"] is None, (book, verdict)
+        assert verdict["meaningful_oos_change"] is False, (book, verdict)
+    assert r95["results"]["S55"]["od"]["fit"]["ret"] > r95["results"]["S55"]["base"]["fit"]["ret"]
+    assert r95["results"]["S55"]["od"]["val"]["ret"] < r95["results"]["S55"]["base"]["val"]["ret"] + 1.0
+    assert r95["results"]["C2_taker"]["od"]["fit"]["ret"] > r95["results"]["C2_taker"]["base"]["fit"]["ret"]
+    assert r95["results"]["C2_taker"]["od"]["val"]["ret"] < r95["results"]["C2_taker"]["base"]["val"]["ret"] + 1.0
+    assert r95["results"]["C2_maker"]["od"]["fit"]["ret"] > r95["results"]["C2_maker"]["base"]["fit"]["ret"]
+    assert r95["results"]["C2_maker"]["od"]["val"]["ret"] < r95["results"]["C2_maker"]["base"]["val"]["ret"]
+    assert r95["activity"]["od"]["S55_skips"] > 0
+    assert r95["activity"]["od"]["S55_trades"] < r95["activity"]["base"]["S55_trades"]
+    assert r95["activity"]["od"]["C2_taker_trades"] < r95["activity"]["base"]["C2_taker_trades"]
+    assert r95["activity"]["od"]["C2_maker_trades"] > r95["activity"]["base"]["C2_maker_trades"]
+    assert r95["activity"]["base"]["S55_trades"] == 107
+    assert r95["activity"]["base"]["C2_taker_trades"] == 694
+    assert r95["activity"]["base"]["C2_maker_trades"] == 685
