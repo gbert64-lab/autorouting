@@ -56,6 +56,7 @@ class ChampConfig:
     trail_trigger: float = 0.20
     trail_giveback: float = 0.08
     maker_first: bool = False
+    maker_exit: bool = False  # if set, a scheduled close posts maker and fills only when the bar trades through. An unfilled close stays pending. Stops stay takers.
     vol_scale: bool = False
     soft_bandit: bool = False  # 0.75x..1.25x rolling 45d closed coin PnL tilt (strictly causal!)
     # Research overlays. Defaults reproduce the frozen books exactly.
@@ -1966,8 +1967,19 @@ def run_champ_slots(
         # 1. Execute pending closes
         for j in range(n_c):
             if pend_close[j] is not None and pos[j] != 0 and VALID[i, j]:
-                px = float(BO[i, j]) if pos[j] > 0 else float(AO[i, j])
-                close_pos(j, i, px, pend_close[j], tkr_fees[j])
+                if cfg.maker_exit:
+                    if pos[j] > 0:
+                        lim = float(AO[i, j])
+                        filled = np.isfinite(lim) and np.isfinite(H[i, j]) and float(H[i, j]) > lim
+                    else:
+                        lim = float(BO[i, j])
+                        filled = np.isfinite(lim) and np.isfinite(L[i, j]) and float(L[i, j]) < lim
+                    if not filled:
+                        continue
+                    close_pos(j, i, lim, pend_close[j], mkr_fees[j])
+                else:
+                    px = float(BO[i, j]) if pos[j] > 0 else float(AO[i, j])
+                    close_pos(j, i, px, pend_close[j], tkr_fees[j])
             pend_close[j] = None
 
         # 1b. One-shot scale-out queued at the prior close. Taker at this open. Skipped when a full close already ran.

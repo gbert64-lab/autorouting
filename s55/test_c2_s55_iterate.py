@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent
 
 def test_overlay_defaults_match_frozen_books():
     cfg = CH.ChampConfig()
+    assert cfg.maker_exit is False
     assert cfg.ignore_genome_exit is False
     assert cfg.scale_out_ret is None
     assert cfg.vol_stop_k is None
@@ -1961,3 +1962,24 @@ def test_strategy_haircut_keeps_frozen_books():
     cfg = CH.ChampConfig()
     assert cfg.profit_keep is None
     assert cfg.half_trail is False
+
+
+def test_improve_counter_stops_when_maker_exit_misses():
+    """Round 1 posts maker on scheduled closes. September misses, so the counter stops."""
+    cfg = CH.ChampConfig()
+    assert cfg.maker_exit is False
+    doc = json.loads((ROOT / "c2_s55_improve.json").read_text())
+    counter = json.loads((ROOT / "IMPROVE_COUNTER.json").read_text())
+    assert doc["improved"] is False
+    assert counter["count"] == 1
+    assert counter["stopped"] is True
+    assert counter["log"][0]["improved"] is False
+    for book in ("S55", "C2_taker", "C2_maker"):
+        base = doc["results"][book]["base"]
+        alt = doc["results"][book]["maker_exit"]
+        assert alt["fit"]["ret"] > base["fit"]["ret"]
+        assert alt["val"]["ret"] < base["val"]["ret"] + 1.0
+        assert doc["verdict"][book]["september_clears"] is False
+        assert doc["verdict"][book]["meaningful_oos_change"] is False
+    assert doc["results"]["C2_maker"]["base"]["fit"]["ret"] == 42.51
+    assert doc["results"]["S55"]["base"]["fit"]["ret"] == 25.41
