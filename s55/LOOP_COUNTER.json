@@ -1,5 +1,5 @@
 {
-  "count": 106,
+  "count": 107,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -638,6 +638,12 @@
       "round": 113,
       "rule": "oi_flat",
       "result": "No nominee. All three books clear the fit window and miss September. Live S55 fit +25.41 to +27.11, September +2.33 to +3.67 with Sharpe 0.90 to 1.19, but September drawdown 5.78 to 7.13 is outside the one-point allowance. C2 taker fit +39.32 to +40.33, September +10.38 to +10.99. C2 maker fit +42.51 to +42.99, September +7.93 to +8.22. The later window is not a result. Binance was not consulted. oi_flat stays off."
+    },
+    {
+      "n": 107,
+      "round": 114,
+      "rule": "break_6",
+      "result": "No nominee. The fit return does not fall. Live S55 fit stays +25.41 and September falls from +2.33 to +2.23. C2 taker fit +39.32 to +39.35, September +10.38 to +10.32. C2 maker fit +42.51 to +42.54, September +7.93 to +7.90. The later window is not a result. Binance was not consulted. break_6 stays off."
     }
   ]
 }
