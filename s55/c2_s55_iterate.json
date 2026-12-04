@@ -1,0 +1,409 @@
+{
+  "protocol": {
+    "fit": [
+      "2026-06-08",
+      "2026-08-31"
+    ],
+    "val": [
+      "2026-09-01",
+      "2026-09-30"
+    ],
+    "oos": [
+      "2026-10-01",
+      "2026-12-02"
+    ],
+    "fees": "FCM 12.0/2.0 crypto-equity, 0.72/0.12 metals-indices",
+    "promote_if": "fit ret>=base, val ret>=base+1pp, val sharpe>=base, val dd<=base+1pp; then oos same tests",
+    "papers": [
+      "arXiv:2510.14435 carry compression \u2014 no funding sleeve added",
+      "Ayuso funding-carry-analysis \u2014 no_genome_exit",
+      "Leung & Zhang 2019 \u2014 scale_out_10 and scale_out_20",
+      "Fan, Qiao, Zhang 2024 JFM \u2014 vol_stop_2 and vol_stop_3"
+    ]
+  },
+  "results": {
+    "S55": {
+      "base": {
+        "fit": {
+          "ret": 25.41,
+          "dd": 12.38,
+          "sh": 2.64,
+          "days": 85
+        },
+        "val": {
+          "ret": 2.33,
+          "dd": 5.78,
+          "sh": 0.9,
+          "days": 30
+        },
+        "oos": {
+          "ret": 51.84,
+          "dd": 7.08,
+          "sh": 5.67,
+          "days": 63
+        }
+      },
+      "no_genome_exit": {
+        "fit": {
+          "ret": 19.35,
+          "dd": 12.4,
+          "sh": 2.11,
+          "days": 85
+        },
+        "val": {
+          "ret": 1.3,
+          "dd": 7.28,
+          "sh": 0.62,
+          "days": 30
+        },
+        "oos": {
+          "ret": 50.0,
+          "dd": 6.84,
+          "sh": 4.67,
+          "days": 63
+        }
+      },
+      "scale_out_10": {
+        "fit": {
+          "ret": 26.81,
+          "dd": 9.32,
+          "sh": 3.09,
+          "days": 85
+        },
+        "val": {
+          "ret": -1.69,
+          "dd": 7.02,
+          "sh": -0.36,
+          "days": 30
+        },
+        "oos": {
+          "ret": 58.74,
+          "dd": 4.06,
+          "sh": 6.66,
+          "days": 63
+        }
+      },
+      "scale_out_20": {
+        "fit": {
+          "ret": 30.79,
+          "dd": 8.02,
+          "sh": 3.56,
+          "days": 85
+        },
+        "val": {
+          "ret": 1.12,
+          "dd": 5.78,
+          "sh": 0.55,
+          "days": 30
+        },
+        "oos": {
+          "ret": 51.8,
+          "dd": 7.07,
+          "sh": 5.67,
+          "days": 63
+        }
+      },
+      "vol_stop_2": {
+        "fit": {
+          "ret": 28.17,
+          "dd": 10.93,
+          "sh": 3.14,
+          "days": 85
+        },
+        "val": {
+          "ret": 15.9,
+          "dd": 9.61,
+          "sh": 4.12,
+          "days": 30
+        },
+        "oos": {
+          "ret": 74.71,
+          "dd": 6.95,
+          "sh": 6.58,
+          "days": 63
+        }
+      },
+      "vol_stop_3": {
+        "fit": {
+          "ret": 28.29,
+          "dd": 8.29,
+          "sh": 3.81,
+          "days": 85
+        },
+        "val": {
+          "ret": 9.96,
+          "dd": 7.49,
+          "sh": 2.76,
+          "days": 30
+        },
+        "oos": {
+          "ret": 71.58,
+          "dd": 6.64,
+          "sh": 6.22,
+          "days": 63
+        }
+      }
+    },
+    "C2_taker": {
+      "base": {
+        "fit": {
+          "ret": 39.32,
+          "dd": 7.63,
+          "sh": 4.61,
+          "days": 85
+        },
+        "val": {
+          "ret": 10.38,
+          "dd": 3.81,
+          "sh": 4.61,
+          "days": 30
+        },
+        "oos": {
+          "ret": 56.3,
+          "dd": 3.84,
+          "sh": 6.7,
+          "days": 63
+        }
+      },
+      "no_genome_exit": {
+        "fit": {
+          "ret": 28.57,
+          "dd": 8.82,
+          "sh": 3.61,
+          "days": 85
+        },
+        "val": {
+          "ret": 1.69,
+          "dd": 7.87,
+          "sh": 0.8,
+          "days": 30
+        },
+        "oos": {
+          "ret": 52.94,
+          "dd": 4.33,
+          "sh": 5.87,
+          "days": 63
+        }
+      },
+      "scale_out_10": {
+        "fit": {
+          "ret": 35.7,
+          "dd": 7.75,
+          "sh": 4.51,
+          "days": 85
+        },
+        "val": {
+          "ret": 8.83,
+          "dd": 3.95,
+          "sh": 3.79,
+          "days": 30
+        },
+        "oos": {
+          "ret": 61.53,
+          "dd": 3.78,
+          "sh": 7.37,
+          "days": 63
+        }
+      },
+      "scale_out_20": {
+        "fit": {
+          "ret": 38.79,
+          "dd": 7.63,
+          "sh": 4.67,
+          "days": 85
+        },
+        "val": {
+          "ret": 9.42,
+          "dd": 3.85,
+          "sh": 4.08,
+          "days": 30
+        },
+        "oos": {
+          "ret": 56.85,
+          "dd": 3.84,
+          "sh": 6.72,
+          "days": 63
+        }
+      },
+      "vol_stop_2": {
+        "fit": {
+          "ret": 41.76,
+          "dd": 6.03,
+          "sh": 5.19,
+          "days": 85
+        },
+        "val": {
+          "ret": 9.78,
+          "dd": 3.98,
+          "sh": 4.02,
+          "days": 30
+        },
+        "oos": {
+          "ret": 49.83,
+          "dd": 4.83,
+          "sh": 5.85,
+          "days": 63
+        }
+      },
+      "vol_stop_3": {
+        "fit": {
+          "ret": 35.14,
+          "dd": 8.72,
+          "sh": 4.43,
+          "days": 85
+        },
+        "val": {
+          "ret": 10.39,
+          "dd": 4.12,
+          "sh": 4.15,
+          "days": 30
+        },
+        "oos": {
+          "ret": 52.66,
+          "dd": 4.27,
+          "sh": 5.83,
+          "days": 63
+        }
+      }
+    },
+    "C2_maker": {
+      "base": {
+        "fit": {
+          "ret": 42.51,
+          "dd": 6.71,
+          "sh": 4.95,
+          "days": 85
+        },
+        "val": {
+          "ret": 7.93,
+          "dd": 3.99,
+          "sh": 3.44,
+          "days": 30
+        },
+        "oos": {
+          "ret": 59.46,
+          "dd": 4.48,
+          "sh": 6.43,
+          "days": 63
+        }
+      },
+      "no_genome_exit": {
+        "fit": {
+          "ret": 34.35,
+          "dd": 6.3,
+          "sh": 4.32,
+          "days": 85
+        },
+        "val": {
+          "ret": -2.09,
+          "dd": 11.14,
+          "sh": -0.54,
+          "days": 30
+        },
+        "oos": {
+          "ret": 54.5,
+          "dd": 5.24,
+          "sh": 5.82,
+          "days": 63
+        }
+      },
+      "scale_out_10": {
+        "fit": {
+          "ret": 39.14,
+          "dd": 6.73,
+          "sh": 4.92,
+          "days": 85
+        },
+        "val": {
+          "ret": 4.59,
+          "dd": 4.92,
+          "sh": 1.92,
+          "days": 30
+        },
+        "oos": {
+          "ret": 64.51,
+          "dd": 3.94,
+          "sh": 7.03,
+          "days": 63
+        }
+      },
+      "scale_out_20": {
+        "fit": {
+          "ret": 41.54,
+          "dd": 6.71,
+          "sh": 4.95,
+          "days": 85
+        },
+        "val": {
+          "ret": 5.6,
+          "dd": 4.28,
+          "sh": 2.37,
+          "days": 30
+        },
+        "oos": {
+          "ret": 59.8,
+          "dd": 4.5,
+          "sh": 6.44,
+          "days": 63
+        }
+      },
+      "vol_stop_2": {
+        "fit": {
+          "ret": 40.89,
+          "dd": 5.96,
+          "sh": 5.15,
+          "days": 85
+        },
+        "val": {
+          "ret": -1.04,
+          "dd": 10.25,
+          "sh": -0.19,
+          "days": 30
+        },
+        "oos": {
+          "ret": 59.41,
+          "dd": 3.75,
+          "sh": 6.86,
+          "days": 63
+        }
+      },
+      "vol_stop_3": {
+        "fit": {
+          "ret": 40.25,
+          "dd": 7.2,
+          "sh": 5.03,
+          "days": 85
+        },
+        "val": {
+          "ret": 5.64,
+          "dd": 4.55,
+          "sh": 2.25,
+          "days": 30
+        },
+        "oos": {
+          "ret": 47.92,
+          "dd": 5.58,
+          "sh": 5.32,
+          "days": 63
+        }
+      }
+    }
+  },
+  "verdict": {
+    "S55": {
+      "nominee_from_fit_and_val": null,
+      "meaningful_oos_change": false,
+      "frozen_book_stands": true
+    },
+    "C2_taker": {
+      "nominee_from_fit_and_val": null,
+      "meaningful_oos_change": false,
+      "frozen_book_stands": true
+    },
+    "C2_maker": {
+      "nominee_from_fit_and_val": null,
+      "meaningful_oos_change": false,
+      "frozen_book_stands": true
+    }
+  }
+}

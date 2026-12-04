@@ -1,0 +1,67 @@
+{
+  "purpose": "Round 3 — improve risk overlays without retuning to held-out. Primary selection = outside net + walk-forward median; held-out is confirmation only.",
+  "benchmark": "s55_frozen",
+  "primary_metric": "outside_book_12bp_net",
+  "confirmation_metrics": ["heldout_book_net", "heldout_dsr", "wf_median", "wf_worst", "fee20_heldout_net"],
+  "win_rule": "outside_net > S55 outside AND wf_median >= S55 wf_median AND heldout_net >= 0.9 * S55 heldout_net AND heldout_dsr >= S55 heldout_dsr AND fee20_heldout_net > 0",
+  "note": "No new free thresholds. Combines already-declared mechanisms or swaps F9→F8 with the same formula.",
+  "shared_sim": {
+    "fee_bp": 12,
+    "fee_stress_bp": 20,
+    "maxhold": 168,
+    "cool": 24,
+    "notional": 1600,
+    "book_start_eq": 500
+  },
+  "challengers": [
+    {
+      "id": "s55_frozen",
+      "role": "benchmark",
+      "kind": "genome",
+      "path": "genome.json",
+      "hypothesis": "Frozen Everline genome"
+    },
+    {
+      "id": "s55_vol_target",
+      "role": "incumbent",
+      "kind": "rule",
+      "hypothesis": "S55 sides + size clip(1.5/max(F9,1e-3),0.5,3)",
+      "params": {}
+    },
+    {
+      "id": "s55_funding_gate",
+      "role": "challenger",
+      "kind": "rule",
+      "hypothesis": "S55 entries only when funding MA agrees",
+      "params": { "size": 3.0 }
+    },
+    {
+      "id": "s55_vol_f8",
+      "role": "challenger",
+      "kind": "rule",
+      "hypothesis": "Same vol-target formula on shorter RV F8 instead of F9",
+      "params": {}
+    },
+    {
+      "id": "s55_vol_funding",
+      "role": "challenger",
+      "kind": "rule",
+      "hypothesis": "Funding-gated entries + F9 vol-target size (combine two prior mechanisms, no new knobs)",
+      "params": {}
+    },
+    {
+      "id": "s55_short_only",
+      "role": "challenger",
+      "kind": "rule",
+      "hypothesis": "S55 short leg only (drop longs) + fixed size 3 — structural, not a tuned threshold",
+      "params": { "size": 3.0 }
+    },
+    {
+      "id": "s55_vol_short_only",
+      "role": "challenger",
+      "kind": "rule",
+      "hypothesis": "Short-only S55 + F9 vol-target size",
+      "params": {}
+    }
+  ]
+}

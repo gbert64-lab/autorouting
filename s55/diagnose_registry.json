@@ -1,0 +1,20 @@
+{
+  "purpose": "Post-search diagnostic battery. No new overlay search. Ask whether S55 / funding_gate arm beat locked null baselines, and where PnL concentrates.",
+  "promote_rule": "Diagnostics never promote. Still need sealed pass + DSR gate.",
+  "arms": [
+    {"id": "s55", "kind": "genome", "entry": "raw", "side": "both", "size_kind": "fixed", "size_k": 3.0, "cool": 24},
+    {"id": "funding_gate_arm", "kind": "genome", "entry": "funding_gate", "side": "both", "size_kind": "fixed", "size_k": 3.0, "cool": 24},
+    {"id": "blind_long", "kind": "blind", "side": 1, "size_k": 3.0, "cool": 24},
+    {"id": "blind_short", "kind": "blind", "side": -1, "size_k": 3.0, "cool": 24},
+    {"id": "funding_carry", "kind": "funding_carry", "size_k": 3.0, "cool": 24},
+    {"id": "shuffle_s55", "kind": "shuffle", "seed": 11, "cool": 24},
+    {"id": "random_fire", "kind": "random", "seed": 13, "p_long": 0.02, "p_short": 0.02, "size_k": 3.0, "cool": 24}
+  ],
+  "windows": {
+    "heldout": {"start": "2026-10-01", "end": "2026-11-19"},
+    "outside": {"start": "2026-11-20", "end": "2026-11-30"},
+    "sealed": {"start": "2026-12-01", "end": "2026-12-02"}
+  },
+  "fee_bp": 12,
+  "n_trials_dsr": 1000
+}

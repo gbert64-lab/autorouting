@@ -1,0 +1,203 @@
+{
+  "id": "xpr-13626-min",
+  "note": "Algebraic simplification of entry_long only (And with redundant Or containing the same F13>C23). Not tuned to data. Other rules unchanged from genome.json.",
+  "born_generation": 8,
+  "cooldown_idx": 4,
+  "max_hold_idx": 3,
+  "notional_idx": 4,
+  "parents": ["xpr-13626"],
+  "entry_long": {
+    "Cmp": ["Gt", { "Feature": 13 }, { "Const": 23 }]
+  },
+  "entry_short": {
+    "And": [
+      {
+        "Or": [
+          {
+            "Cmp": [
+              "Lt",
+              {
+                "Add": [
+                  { "Mul": [{ "Const": 5 }, { "Feature": 2 }] },
+                  { "Const": 0 }
+                ]
+              },
+              {
+                "Lag": [
+                  { "Add": [{ "Feature": 23 }, { "Feature": 16 }] },
+                  7
+                ]
+              }
+            ]
+          },
+          {
+            "Cmp": [
+              "Lt",
+              { "Feature": 7 },
+              { "Lag": [{ "Feature": 7 }, 2] }
+            ]
+          }
+        ]
+      },
+      {
+        "Or": [
+          {
+            "Or": [
+              {
+                "And": [
+                  {
+                    "Cmp": [
+                      "Gt",
+                      { "Feature": 6 },
+                      {
+                        "Min": [
+                          { "Lag": [{ "Feature": 15 }, 5] },
+                          { "Sub": [{ "Feature": 15 }, { "Feature": 1 }] }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "Cmp": [
+                      "Lt",
+                      { "Feature": 7 },
+                      { "Lag": [{ "Feature": 7 }, 2] }
+                    ]
+                  }
+                ]
+              },
+              {
+                "Cmp": [
+                  "Lt",
+                  { "Abs": { "Const": 16 } },
+                  { "Lag": [{ "Feature": 7 }, 0] }
+                ]
+              }
+            ]
+          },
+          {
+            "Or": [
+              {
+                "Cmp": [
+                  "Lt",
+                  { "Max": [{ "Const": 18 }, { "Const": 23 }] },
+                  { "Const": 20 }
+                ]
+              },
+              {
+                "Cmp": [
+                  "Lt",
+                  { "Abs": { "Const": 3 } },
+                  { "Lag": [{ "Feature": 6 }, 7] }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "exit_rule": {
+    "And": [
+      {
+        "Cmp": [
+          "Ge",
+          {
+            "Mul": [
+              { "Neg": { "Feature": 19 } },
+              {
+                "Sub": [
+                  { "Const": 23 },
+                  { "Abs": { "Feature": 12 } }
+                ]
+              }
+            ]
+          },
+          {
+            "Min": [
+              { "Abs": { "Add": [{ "Const": 20 }, { "Const": 10 }] } },
+              {
+                "Min": [
+                  { "Feature": 7 },
+                  { "Add": [{ "Feature": 4 }, { "Feature": 12 }] }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Or": [
+          {
+            "Cmp": [
+              "Le",
+              {
+                "Mul": [
+                  { "Neg": { "Feature": 25 } },
+                  { "Sub": [{ "Const": 24 }, { "Feature": 9 }] }
+                ]
+              },
+              {
+                "Min": [
+                  { "Mul": [{ "Feature": 22 }, { "Const": 12 }] },
+                  { "Feature": 13 }
+                ]
+              }
+            ]
+          },
+          {
+            "Cmp": [
+              "Gt",
+              {
+                "Div": [
+                  {
+                    "Min": [
+                      { "Neg": { "Const": 4 } },
+                      { "Feature": 10 }
+                    ]
+                  },
+                  {
+                    "Div": [
+                      { "Mul": [{ "Feature": 12 }, { "Feature": 9 }] },
+                      { "Const": 13 }
+                    ]
+                  }
+                ]
+              },
+              { "Add": [{ "Feature": 14 }, { "Feature": 16 }] }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "size": {
+    "Abs": {
+      "Abs": {
+        "Max": [
+          {
+            "Abs": {
+              "Mul": [
+                {
+                  "Add": [
+                    { "Neg": { "Const": 0 } },
+                    { "Sub": [{ "Const": 5 }, { "Const": 20 }] }
+                  ]
+                },
+                { "Neg": { "Lag": [{ "Const": 0 }, 4] } }
+              ]
+            }
+          },
+          {
+            "Abs": {
+              "Add": [
+                { "Add": [{ "Feature": 9 }, { "Const": 2 }] },
+                { "Div": [{ "Feature": 13 }, { "Const": 14 }] }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

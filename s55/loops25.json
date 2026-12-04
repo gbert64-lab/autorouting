@@ -1,0 +1,511 @@
+{
+  "registry_arm": {
+    "entry": "funding_gate",
+    "side": "both",
+    "size_kind": "fixed",
+    "size_k": 3.0,
+    "cool": 24
+  },
+  "summary": {
+    "n_loops": 25,
+    "arm_win_count": 13,
+    "arm_win_rate": 0.52,
+    "window_win_rate": 0.3076923076923077,
+    "fee_win_rate": 0.7142857142857143,
+    "coins_win_rate": 0.75,
+    "null_loop": {
+      "id": "L25",
+      "kind": "null_shuffle",
+      "range": [
+        "2026-11-20",
+        "2026-11-30"
+      ],
+      "fee_bp": 12,
+      "arm_net": 101.38,
+      "s55_net": 74.82,
+      "arm_trades": 16,
+      "s55_trades": 22,
+      "arm_wins": true,
+      "null_mean": 19.49047053845853,
+      "null_p95": 163.41037991006957,
+      "real_beats_null_p95": false
+    },
+    "promote": false,
+    "note": "Robustness only. Promotion still blocked unless sealed pass + DSR gate."
+  },
+  "loops": [
+    {
+      "id": "L01",
+      "kind": "window",
+      "range": [
+        "2026-06-08",
+        "2026-06-22"
+      ],
+      "fee_bp": 12,
+      "coins": null,
+      "arm_net": 0.0,
+      "s55_net": 0.0,
+      "arm_trades": 0,
+      "s55_trades": 0,
+      "arm_t": null,
+      "s55_t": null,
+      "arm_dsr": NaN,
+      "s55_dsr": NaN,
+      "arm_wins": false
+    },
+    {
+      "id": "L02",
+      "kind": "window",
+      "range": [
+        "2026-06-23",
+        "2026-07-07"
+      ],
+      "fee_bp": 12,
+      "coins": null,
+      "arm_net": 0.0,
+      "s55_net": 0.0,
+      "arm_trades": 0,
+      "s55_trades": 0,
+      "arm_t": null,
+      "s55_t": null,
+      "arm_dsr": NaN,
+      "s55_dsr": NaN,
+      "arm_wins": false
+    },
+    {
+      "id": "L03",
+      "kind": "window",
+      "range": [
+        "2026-07-08",
+        "2026-07-22"
+      ],
+      "fee_bp": 12,
+      "coins": null,
+      "arm_net": 0.0,
+      "s55_net": 0.0,
+      "arm_trades": 0,
+      "s55_trades": 0,
+      "arm_t": null,
+      "s55_t": null,
+      "arm_dsr": NaN,
+      "s55_dsr": NaN,
+      "arm_wins": false
+    },
+    {
+      "id": "L04",
+      "kind": "window",
+      "range": [
+        "2026-07-23",
+        "2026-08-06"
+      ],
+      "fee_bp": 12,
+      "coins": null,
+      "arm_net": 0.0,
+      "s55_net": 0.0,
+      "arm_trades": 0,
+      "s55_trades": 0,
+      "arm_t": null,
+      "s55_t": null,
+      "arm_dsr": NaN,
+      "s55_dsr": NaN,
+      "arm_wins": false
+    },
+    {
+      "id": "L05",
+      "kind": "window",
+      "range": [
+        "2026-08-07",
+        "2026-08-21"
+      ],
+      "fee_bp": 12,
+      "coins": null,
+      "arm_net": 0.0,
+      "s55_net": 0.0,
+      "arm_trades": 0,
+      "s55_trades": 0,
+      "arm_t": null,
+      "s55_t": null,
+      "arm_dsr": NaN,
+      "s55_dsr": NaN,
+      "arm_wins": false
+    },
+    {
+      "id": "L06",
+      "kind": "window",
+      "range": [
+        "2026-08-22",
+        "2026-09-05"
+      ],
+      "fee_bp": 12,
+      "coins": null,
+      "arm_net": -28.58,
+      "s55_net": 101.24,
+      "arm_trades": 2,
+      "s55_trades": 2,
+      "arm_t": -0.69,
+      "s55_t": 1.02,
+      "arm_dsr": 3.5219944325648456e-05,
+      "s55_dsr": 0.025040628624891648,
+      "arm_wins": false
+    },
+    {
+      "id": "L07",
+      "kind": "window",
+      "range": [
+        "2026-09-06",
+        "2026-09-20"
+      ],
+      "fee_bp": 12,
+      "coins": null,
+      "arm_net": -75.04,
+      "s55_net": -75.04,
+      "arm_trades": 20,
+      "s55_trades": 20,
+      "arm_t": -0.86,
+      "s55_t": -0.86,
+      "arm_dsr": 1.6243001450089167e-05,
+      "s55_dsr": 1.6243001450089167e-05,
+      "arm_wins": false
+    },
+    {
+      "id": "L08",
+      "kind": "window",
+      "range": [
+        "2026-09-21",
+        "2026-10-05"
+      ],
+      "fee_bp": 12,
+      "coins": null,
+      "arm_net": -39.68,
+      "s55_net": -39.66,
+      "arm_trades": 17,
+      "s55_trades": 17,
+      "arm_t": -0.58,
+      "s55_t": -0.58,
+      "arm_dsr": 7.245675380518346e-05,
+      "s55_dsr": 7.254866949679695e-05,
+      "arm_wins": false
+    },
+    {
+      "id": "L09",
+      "kind": "window",
+      "range": [
+        "2026-10-06",
+        "2026-10-20"
+      ],
+      "fee_bp": 12,
+      "coins": null,
+      "arm_net": 83.21,
+      "s55_net": 76.41,
+      "arm_trades": 31,
+      "s55_trades": 24,
+      "arm_t": 0.88,
+      "s55_t": 1.06,
+      "arm_dsr": 0.008876953739431426,
+      "s55_dsr": 0.01616232321050931,
+      "arm_wins": true
+    },
+    {
+      "id": "L10",
+      "kind": "window",
+      "range": [
+        "2026-10-21",
+        "2026-11-04"
+      ],
+      "fee_bp": 12,
+      "coins": null,
+      "arm_net": 2.18,
+      "s55_net": 1.52,
+      "arm_trades": 14,
+      "s55_trades": 14,
+      "arm_t": 0.05,
+      "s55_t": 0.03,
+      "arm_dsr": 0.000668337521543938,
+      "s55_dsr": 0.0006358165276103556,
+      "arm_wins": true
+    },
+    {
+      "id": "L11",
+      "kind": "window",
+      "range": [
+        "2026-11-05",
+        "2026-11-19"
+      ],
+      "fee_bp": 12,
+      "coins": null,
+      "arm_net": 170.6,
+      "s55_net": 170.5,
+      "arm_trades": 13,
+      "s55_trades": 14,
+      "arm_t": 2.03,
+      "s55_t": 2.03,
+      "arm_dsr": 0.21051626448145683,
+      "s55_dsr": 0.209227728470899,
+      "arm_wins": true
+    },
+    {
+      "id": "L12",
+      "kind": "window",
+      "range": [
+        "2026-11-20",
+        "2026-11-30"
+      ],
+      "fee_bp": 12,
+      "coins": null,
+      "arm_net": 101.38,
+      "s55_net": 74.82,
+      "arm_trades": 16,
+      "s55_trades": 22,
+      "arm_t": 1.18,
+      "s55_t": 1.22,
+      "arm_dsr": 0.02054439473830083,
+      "s55_dsr": 0.031988919033940966,
+      "arm_wins": true
+    },
+    {
+      "id": "L13",
+      "kind": "window",
+      "range": [
+        "2026-12-01",
+        "2026-12-02"
+      ],
+      "fee_bp": 12,
+      "coins": null,
+      "arm_net": 3.56,
+      "s55_net": 3.56,
+      "arm_trades": 9,
+      "s55_trades": 10,
+      "arm_t": 0.45,
+      "s55_t": 0.45,
+      "arm_dsr": NaN,
+      "s55_dsr": NaN,
+      "arm_wins": false
+    },
+    {
+      "id": "L14",
+      "kind": "fee",
+      "range": [
+        "2026-11-20",
+        "2026-11-30"
+      ],
+      "fee_bp": 8,
+      "coins": null,
+      "arm_net": 103.46,
+      "s55_net": 117.99,
+      "arm_trades": 19,
+      "s55_trades": 19,
+      "arm_t": 1.2,
+      "s55_t": 1.48,
+      "arm_dsr": 0.022001583487374743,
+      "s55_dsr": 0.043501504638346955,
+      "arm_wins": false
+    },
+    {
+      "id": "L15",
+      "kind": "fee",
+      "range": [
+        "2026-11-20",
+        "2026-11-30"
+      ],
+      "fee_bp": 12,
+      "coins": null,
+      "arm_net": 101.38,
+      "s55_net": 74.82,
+      "arm_trades": 16,
+      "s55_trades": 22,
+      "arm_t": 1.18,
+      "s55_t": 1.22,
+      "arm_dsr": 0.02054439473830083,
+      "s55_dsr": 0.031988919033940966,
+      "arm_wins": true
+    },
+    {
+      "id": "L16",
+      "kind": "fee",
+      "range": [
+        "2026-11-20",
+        "2026-11-30"
+      ],
+      "fee_bp": 16,
+      "coins": null,
+      "arm_net": 98.97,
+      "s55_net": 39.28,
+      "arm_trades": 16,
+      "s55_trades": 23,
+      "arm_t": 1.15,
+      "s55_t": 0.53,
+      "arm_dsr": 0.018498121813777912,
+      "s55_dsr": 0.003149824338907037,
+      "arm_wins": true
+    },
+    {
+      "id": "L17",
+      "kind": "fee",
+      "range": [
+        "2026-11-20",
+        "2026-11-30"
+      ],
+      "fee_bp": 20,
+      "coins": null,
+      "arm_net": 95.13,
+      "s55_net": 65.69,
+      "arm_trades": 16,
+      "s55_trades": 24,
+      "arm_t": 1.1,
+      "s55_t": 1.05,
+      "arm_dsr": 0.01581551426486061,
+      "s55_dsr": 0.016647338947121004,
+      "arm_wins": true
+    },
+    {
+      "id": "L18",
+      "kind": "fee",
+      "range": [
+        "2026-11-20",
+        "2026-11-30"
+      ],
+      "fee_bp": 24,
+      "coins": null,
+      "arm_net": 91.28,
+      "s55_net": 62.23,
+      "arm_trades": 16,
+      "s55_trades": 24,
+      "arm_t": 1.05,
+      "s55_t": 0.98,
+      "arm_dsr": 0.013512000717310402,
+      "s55_dsr": 0.01328526456299789,
+      "arm_wins": true
+    },
+    {
+      "id": "L19",
+      "kind": "fee",
+      "range": [
+        "2026-10-01",
+        "2026-11-19"
+      ],
+      "fee_bp": 8,
+      "coins": null,
+      "arm_net": 322.63,
+      "s55_net": 285.05,
+      "arm_trades": 50,
+      "s55_trades": 66,
+      "arm_t": 1.7,
+      "s55_t": 1.8,
+      "arm_dsr": 0.08343660855095075,
+      "s55_dsr": 0.08154468841018431,
+      "arm_wins": true
+    },
+    {
+      "id": "L20",
+      "kind": "fee",
+      "range": [
+        "2026-10-01",
+        "2026-11-19"
+      ],
+      "fee_bp": 20,
+      "coins": null,
+      "arm_net": 297.53,
+      "s55_net": 337.56,
+      "arm_trades": 51,
+      "s55_trades": 64,
+      "arm_t": 1.61,
+      "s55_t": 1.96,
+      "arm_dsr": 0.06547574872091583,
+      "s55_dsr": 0.1623512198559222,
+      "arm_wins": false
+    },
+    {
+      "id": "L21",
+      "kind": "coins",
+      "range": [
+        "2026-11-20",
+        "2026-11-30"
+      ],
+      "fee_bp": 12,
+      "coins": "majors",
+      "arm_net": 80.41,
+      "s55_net": 76.35,
+      "arm_trades": 6,
+      "s55_trades": 9,
+      "arm_t": 1.66,
+      "s55_t": 1.08,
+      "arm_dsr": 0.03349983244971033,
+      "s55_dsr": 0.01740319658044387,
+      "arm_wins": true
+    },
+    {
+      "id": "L22",
+      "kind": "coins",
+      "range": [
+        "2026-11-20",
+        "2026-11-30"
+      ],
+      "fee_bp": 12,
+      "coins": "alts",
+      "arm_net": 44.14,
+      "s55_net": -38.06,
+      "arm_trades": 11,
+      "s55_trades": 12,
+      "arm_t": 0.48,
+      "s55_t": -0.3,
+      "arm_dsr": 0.0024669239691515465,
+      "s55_dsr": 0.0001989376208805238,
+      "arm_wins": true
+    },
+    {
+      "id": "L23",
+      "kind": "coins",
+      "range": [
+        "2026-10-01",
+        "2026-11-19"
+      ],
+      "fee_bp": 12,
+      "coins": "majors",
+      "arm_net": 342.33,
+      "s55_net": 200.67,
+      "arm_trades": 32,
+      "s55_trades": 27,
+      "arm_t": 2.95,
+      "s55_t": 1.73,
+      "arm_dsr": 0.39740811411388655,
+      "s55_dsr": 0.059859218855406904,
+      "arm_wins": true
+    },
+    {
+      "id": "L24",
+      "kind": "coins",
+      "range": [
+        "2026-10-01",
+        "2026-11-19"
+      ],
+      "fee_bp": 12,
+      "coins": "alts",
+      "arm_net": 230.84,
+      "s55_net": 236.7,
+      "arm_trades": 38,
+      "s55_trades": 44,
+      "arm_t": 1.17,
+      "s55_t": 1.38,
+      "arm_dsr": 0.022956734465999662,
+      "s55_dsr": 0.0338474952608831,
+      "arm_wins": false
+    },
+    {
+      "id": "L25",
+      "kind": "null_shuffle",
+      "range": [
+        "2026-11-20",
+        "2026-11-30"
+      ],
+      "fee_bp": 12,
+      "arm_net": 101.38,
+      "s55_net": 74.82,
+      "arm_trades": 16,
+      "s55_trades": 22,
+      "arm_wins": true,
+      "null_mean": 19.49047053845853,
+      "null_p95": 163.41037991006957,
+      "real_beats_null_p95": false
+    }
+  ]
+}

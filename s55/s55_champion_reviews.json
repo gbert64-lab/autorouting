@@ -1,0 +1,20 @@
+{
+  "purpose": "Hostile outside audit of s55_champion_lab (C1-C5 vs BENCH_Live_S55) + taker-only parity check",
+  "reviews": [
+    {
+      "model": "grok-4.7-high",
+      "verdict": "Forward-test C2 only (taker-only, 1.0x, frozen as of Dec 2, beside Live S55 for 60 days).",
+      "biases_flagged": [
+        "Oct-Dec is one reused 63-day window; OOS +47% to +59% sit inside Sharpe estimation noise.",
+        "1h OHLC maker-first fills (100/115) can manufacture Sharpe if queue/adverse-selection are optimistic vs taker benchmark.",
+        "C5's 1.50x Train vol-scalar and 65/20/15 weights were Train-calibrated; non-crypto Equities sample is only 3 trades."
+      ],
+      "verification_rule": "Freeze C2's bag weights, stops, and bandit bounds as of Dec 2. Run taker-only at 1.0x beside Live S55 for 60 pre-committed days; switch only if C2 wins on realized net PnL."
+    }
+  ],
+  "taker_only_parity_check": {
+    "BENCH_Live_S55_TAKER": {"trn_ret": 31.7, "trn_dd": 12.3, "oos_ret": 54.4, "oos_sh": 5.83, "oos_dd": 7.0, "oos_at": 1.60, "full_ret": 102.2, "full_dd": 12.3, "full_sh": 3.65},
+    "C2_Bagged_Bandit_TAKER": {"trn_ret": 57.4, "trn_dd": 7.4, "oos_ret": 59.1, "oos_sh": 6.82, "oos_dd": 3.8, "oos_at": 2.42, "full_ret": 149.0, "full_dd": 7.4, "full_sh": 5.56},
+    "C4_Core14_Multi_TAKER": {"trn_ret": 38.1, "trn_dd": 5.8, "oos_ret": 55.2, "oos_sh": 6.48, "oos_dd": 4.5, "oos_at": 2.39, "full_ret": 113.3, "full_dd": 5.9, "full_sh": 5.00}
+  }
+}

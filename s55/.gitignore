@@ -1,0 +1,22 @@
+prep.pkl
+robust.json
+tests.json
+extra.json
+sens.json
+*.csv
+__pycache__/
+*.pyc
+# regenerated charts (keep checked-in research figures)
+cum_pnl_book.png
+per_trade_bars.png
+baseline_cum_pnl.png
+baseline_per_coin.png
+!vs_baseline.png
+!old_vs_new.png
+!bakeoff.png
+!bakeoff_round3.png
+!iterate100.png
+!locked_followup.png
+# heavy proxy market data (rebuild via fetch_proxy_data.py)
+/workspace/perps/
+../perps/

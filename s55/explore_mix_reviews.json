@@ -1,0 +1,14 @@
+{
+  "purpose": "Outside review of explore_mix creative pack",
+  "reviews": [
+    {
+      "model": "grok-4.7-high",
+      "verdict": "EXPLORE_MIX_NO_PROMOTE holds.",
+      "best_lead": "fg_majors beats S55 on heldout/outside/sealed dollars but train −43 so train-rank would miss it; thin trade counts.",
+      "why_fail": "DSR 0.75 at n=56 (ignores prior 1k/10k); outside 6 trades; sealed 4 <10 gate.",
+      "paper_takeaway": "Indicators ~+5 mean heldout; XS funding carry −80; train coins ≠ heldout coins.",
+      "next": "Freeze pack or one pre-registered arm with cumulative-trial DSR and new sealed ≥10 trades."
+    }
+  ],
+  "consensus": "EXPLORE_MIX_NO_PROMOTE"
+}

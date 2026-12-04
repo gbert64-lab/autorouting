@@ -1,0 +1,134 @@
+{
+  "question": "Do S55 or funding_gate_arm beat locked null baselines on heldout/outside/sealed?",
+  "heldout_rank": [
+    {
+      "id": "s55",
+      "net": 325.95,
+      "rank": 1
+    },
+    {
+      "id": "funding_gate_arm",
+      "net": 313.03,
+      "rank": 2
+    },
+    {
+      "id": "blind_short",
+      "net": 216.13,
+      "rank": 3
+    },
+    {
+      "id": "shuffle_s55",
+      "net": 116.93,
+      "rank": 4
+    },
+    {
+      "id": "funding_carry",
+      "net": 82.9,
+      "rank": 5
+    },
+    {
+      "id": "random_fire",
+      "net": -106.41,
+      "rank": 6
+    },
+    {
+      "id": "blind_long",
+      "net": -169.0,
+      "rank": 7
+    }
+  ],
+  "outside_rank": [
+    {
+      "id": "funding_gate_arm",
+      "net": 101.38,
+      "rank": 1
+    },
+    {
+      "id": "s55",
+      "net": 74.82,
+      "rank": 2
+    },
+    {
+      "id": "funding_carry",
+      "net": -0.94,
+      "rank": 3
+    },
+    {
+      "id": "blind_long",
+      "net": -4.06,
+      "rank": 4
+    },
+    {
+      "id": "blind_short",
+      "net": -23.02,
+      "rank": 5
+    },
+    {
+      "id": "shuffle_s55",
+      "net": -36.49,
+      "rank": 6
+    },
+    {
+      "id": "random_fire",
+      "net": -78.43,
+      "rank": 7
+    }
+  ],
+  "sealed_rank": [
+    {
+      "id": "shuffle_s55",
+      "net": 5.78,
+      "rank": 1
+    },
+    {
+      "id": "s55",
+      "net": 0.22,
+      "rank": 2
+    },
+    {
+      "id": "funding_gate_arm",
+      "net": 0.22,
+      "rank": 3
+    },
+    {
+      "id": "funding_carry",
+      "net": -3.93,
+      "rank": 4
+    },
+    {
+      "id": "random_fire",
+      "net": -11.29,
+      "rank": 5
+    },
+    {
+      "id": "blind_long",
+      "net": -14.6,
+      "rank": 6
+    },
+    {
+      "id": "blind_short",
+      "net": -15.25,
+      "rank": 7
+    }
+  ],
+  "s55_beats_all_nulls_heldout": true,
+  "arm_beats_all_nulls_heldout": true,
+  "s55_heldout_null_signflip": {
+    "real": 325.94681878424535,
+    "null_p95": 269.7276206430408,
+    "empirical_p": 0.024,
+    "beats_p95": true
+  },
+  "arm_heldout_null_signflip": {
+    "real": 313.02583030626033,
+    "null_p95": 290.69164320457395,
+    "empirical_p": 0.03,
+    "beats_p95": true
+  },
+  "s55_dsr_heldout": 0.12055756002504892,
+  "arm_dsr_heldout": 0.0770781969969625,
+  "promote": false,
+  "verdict": "DIAGNOSE_NO_PROMOTE",
+  "note": "Attribution + null baselines only. Overlay search already failed. PROXY\u2260Kalshi.",
+  "s55_vs_nulls": "beats_locked_nulls_and_signflip_p95_on_heldout_but_DSR_gate_still_required"
+}

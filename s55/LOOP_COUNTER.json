@@ -1,0 +1,709 @@
+{
+  "count": 117,
+  "target": 117,
+  "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
+  "log": [
+    {
+      "n": 1,
+      "round": 8,
+      "rule": "maker_entries short",
+      "result": "No nominee. Fit kept the fee savings and September did not. C2 maker was unchanged. maker_entries stays empty."
+    },
+    {
+      "n": 2,
+      "round": 9,
+      "rule": "min_vol24h_usd 1000000",
+      "result": "No nominee. Fit improved on all three books and September did not. S55 September went negative. min_vol24h_usd stays unset."
+    },
+    {
+      "n": 3,
+      "round": 10,
+      "rule": "loser_exit_bars 72",
+      "result": "No nominee. The clock fired often and missed the fit-return gate on all three books. Later windows were not used. loser_exit_bars stays unset."
+    },
+    {
+      "n": 4,
+      "round": 11,
+      "rule": "fade_relative",
+      "result": "No nominee. Relative fades missed the fit window and September on all three books. The later window was not used. fade_relative stays off."
+    },
+    {
+      "n": 5,
+      "round": 12,
+      "rule": "skip_short_bounce 0.02",
+      "result": "Live S55 clears the written gate at +2%. September clears by 0.16 percentage point. Both C2 blends miss September. A +1% neighbor misses September and a +3% neighbor misses out-of-sample Sharpe by 0.04. skip_short_bounce stays unset."
+    },
+    {
+      "n": 6,
+      "round": 13,
+      "rule": "extend_winner_bars 24",
+      "result": "No nominee. The extra day fired and missed the fit-return gate on all three books. September went negative for live S55. extend_winner_bars stays unset."
+    },
+    {
+      "n": 7,
+      "round": 14,
+      "rule": "adverse_funding_bp 1",
+      "result": "No nominee. Skipping the side that pays more than 1 bp of trailing funding cut live S55 from 107 trades to 97. Fit rose to +39.2% and September missed on return, Sharpe, and drawdown. Both C2 blends missed the fit-return gate. adverse_funding_bp stays unset."
+    },
+    {
+      "n": 8,
+      "round": 15,
+      "rule": "oi_build_min 0.05",
+      "result": "No nominee. Skipping a fade into a 5% open-interest build cut live S55 from 107 trades to 99 and missed the fit-return gate on all three books. September looked better on live S55 and is not a result. oi_build_min stays unset."
+    },
+    {
+      "n": 9,
+      "round": 16,
+      "rule": "spread_shock 2",
+      "result": "No nominee. A fill wider than twice the coin's own prior-day median spread does not change live S55 or the C2 taker blend until after September. It makes the C2 maker September worse, +5.5% versus +7.9%. The later window looks better and is not a result. spread_shock stays unset."
+    },
+    {
+      "n": 10,
+      "round": 17,
+      "rule": "skip_utc_hours 3,4,6,7,11,21",
+      "result": "No nominee. Refusing fills in the six thinnest fit-window hours cut the fit return on all three books. Live S55 fit fell from +25.4% to +10.2%. September looked better on live S55 and is not a result. skip_utc_hours stays empty."
+    },
+    {
+      "n": 11,
+      "round": 18,
+      "rule": "skip_weekend",
+      "result": "No nominee. Refusing Saturday and Sunday fills cut the fit return on all three books and made September worse on all three. Live S55 fit fell from +25.4% to +19.1%. The later window looks better and is not a result. skip_weekend stays off."
+    },
+    {
+      "n": 12,
+      "round": 19,
+      "rule": "cool_after_stop 72",
+      "result": "C2 maker clears the written gate at 72 hours: fit +43.1% versus +42.5%, September +12.0% versus +7.9%, and October-December +63.6% versus +59.5%. The 96-hour neighbor also clears that book. The 48-hour neighbor misses the fit window. Live S55 and the C2 taker blend do not clear. cool_after_stop stays unset."
+    },
+    {
+      "n": 13,
+      "round": 20,
+      "rule": "min_abs_ret24 0.02",
+      "result": "No nominee. Skipping a fade smaller than 2% cut the fit return on all three books and made September worse on all three. Live S55 fit fell from +25.4% to +12.0%. min_abs_ret24 stays unset."
+    },
+    {
+      "n": 14,
+      "round": 21,
+      "rule": "max_bar_jump 0.02",
+      "result": "No nominee. Skipping a fade after a 2% hourly jump cut the fit return on all three books and made September negative on all three. Live S55 fit fell from +25.4% to -4.6%. The later window looks better and is not a result. max_bar_jump stays unset."
+    },
+    {
+      "n": 15,
+      "round": 22,
+      "rule": "semi_ratio 2",
+      "result": "No nominee. Skipping a fade when prior-24h semivariance is one-sided by more than 2x cut the fit return on all three books and made September negative on all three. Live S55 fit fell from +25.4% to +19.2%. semi_ratio stays unset."
+    },
+    {
+      "n": 16,
+      "round": 23,
+      "rule": "vol_spike 2",
+      "result": "No nominee. Skipping a fade in an hour whose dollar volume is more than twice the coin's own prior-day median hour cut the fit return on all three books and made September negative on all three. Live S55 fit fell from +25.4% to -5.1%. vol_spike stays unset."
+    },
+    {
+      "n": 17,
+      "round": 24,
+      "rule": "near_extreme 0.01",
+      "result": "No nominee. Skipping a fade still within 1% of the coin's own 24-hour extreme cut the fit return on all three books. Live S55 fit fell from +25.4% to +14.9%. September rose on live S55 and is not a result. near_extreme stays unset."
+    },
+    {
+      "n": 18,
+      "round": 25,
+      "rule": "max_autocorr 0",
+      "result": "No nominee. Skipping a fade when the prior 48 hourly returns are positively autocorrelated cut the fit return on all three books. Live S55 fit fell from +25.4% to -6.4%. September rose on live S55 and is not a result. Both C2 Septembers went negative. max_autocorr stays unset."
+    },
+    {
+      "n": 19,
+      "round": 26,
+      "rule": "back_loaded 0.5",
+      "result": "No nominee. Skipping a fade whose 24-hour move is still arriving in the last 6 hours cut the fit return on all three books. Live S55 fit fell from +25.4% to -2.1%. September rose on live S55 and is not a result. back_loaded stays unset."
+    },
+    {
+      "n": 20,
+      "round": 27,
+      "rule": "min_dispersion 0.01",
+      "result": "No nominee. Skipping a fade when the ten names' prior-day returns have less than 1% cross-sectional dispersion cut the fit return on all three books. Live S55 fit fell from +25.4% to +18.9%. September was a little higher and did not clear the one-percentage-point test. min_dispersion stays unset."
+    },
+    {
+      "n": 21,
+      "round": 28,
+      "rule": "skip_monday",
+      "result": "No nominee. Refusing a new fill on Monday UTC raised the fit return on all three books. Live S55 fit rose from +25.4% to +36.1%. September was worse on every book, and live S55 September went from +2.3% to -2.2%. skip_monday stays off."
+    },
+    {
+      "n": 22,
+      "round": 29,
+      "rule": "round_trip 0.06",
+      "result": "No nominee. Skipping a fade whose prior day swung at least 6% and then gave back at least half of that range missed the fit return on all three books. Live S55 fit fell from +25.4% to +24.1%. September was worse on every book, and live S55 September went from +2.3% to -3.5%. round_trip stays unset."
+    },
+    {
+      "n": 23,
+      "round": 30,
+      "rule": "oi_drop_min 0.05",
+      "result": "No nominee. Skipping a fade of a day whose open interest fell at least 5% in the direction of the move raised the fit return on all three books. Live S55 fit rose from +25.4% to +41.9%. September was worse on every book. C2 maker September went from +7.9% to -0.7%. oi_drop_min stays unset."
+    },
+    {
+      "n": 24,
+      "round": 31,
+      "rule": "max_book_resid 0.01",
+      "result": "No nominee. Skipping a fade whose prior-day move sits within 1% of the other names missed the fit return on all three books. Live S55 fit fell from +25.4% to +24.9%. September rose on live S55 and is not a result. Both C2 Septembers were worse. max_book_resid stays unset."
+    },
+    {
+      "n": 25,
+      "round": 32,
+      "rule": "close_loc 1/3",
+      "result": "No nominee. Skipping a fade when the hour that just closed finished in the outer third of its range, in the direction being faded, missed the fit return on all three books. Live S55 fit fell from +25.4% to +18.5%. September rose on live S55 and is not a result. Both C2 Septembers were worse. close_loc stays unset."
+    },
+    {
+      "n": 26,
+      "round": 33,
+      "rule": "streak_bars 3",
+      "result": "No nominee. Skipping a fade after three hourly returns in a row in the direction being faded raised live S55 fit from +25.4% to +31.9% and September from +2.3% to +4.7%. September drawdown was 7.13% against a 6.78% allowance. Both C2 books missed the fit return. streak_bars stays unset."
+    },
+    {
+      "n": 27,
+      "round": 34,
+      "rule": "skip_tom_short",
+      "result": "No nominee. Refusing a new short on the turn of the month cleared fit and September on all three books, then gave October-December back on all three. Binance through 2026-06-07 does not show a reliable turn-of-month premium (Welch t 0.88), and a mid-month short holiday helps a plain fade too. skip_tom_short stays off."
+    },
+    {
+      "n": 28,
+      "round": 35,
+      "rule": "same_hour 0.005",
+      "result": "No nominee. Skipping a fade when the same hour yesterday already moved 0.5% in the direction being faded missed the fit return on all three books and made September worse on all three. Live S55 fit fell from +25.4% to +22.8%. The later window rose and is not a result. same_hour stays unset."
+    },
+    {
+      "n": 29,
+      "round": 36,
+      "rule": "path_eff 0.5",
+      "result": "No nominee. Skipping a fade whose 24-hour move is more than half the distance traveled missed the fit return on all three books. Live S55 fit fell from +25.4% to +18.7%. September rose on live S55 and is not a result. path_eff stays unset."
+    },
+    {
+      "n": 30,
+      "round": 37,
+      "rule": "agree_bars 72",
+      "result": "No nominee. Skipping a fade whose prior day has the same sign as the prior three days cut live S55 fit from +25.4% to +6.9% and sent September from +2.3% to -3.1%. Both C2 books missed the fit window and finished September negative. agree_bars stays unset."
+    },
+    {
+      "n": 31,
+      "round": 38,
+      "rule": "skew_max 1",
+      "result": "No nominee. Skipping a long when 24-hour realized skewness exceeds +1, and a short when it is below -1, cut live S55 fit from +25.4% to +7.2%. September on live S55 rose from +2.3% to +3.5% and is not a result. Both C2 books missed the fit window, and their September gains were under one percentage point. skew_max stays unset."
+    },
+    {
+      "n": 32,
+      "round": 39,
+      "rule": "impact_mult 2",
+      "result": "No nominee. Skipping a fade when the last hour's return per square root of volume was more than twice the coin's own prior-day median, in the direction being faded, cut live S55 fit from +25.4% to +10.9% and September from +2.3% to -7.1%. Both C2 books missed the fit window and finished September worse. impact_mult stays unset."
+    },
+    {
+      "n": 33,
+      "round": 40,
+      "rule": "skip_cash_open",
+      "result": "No nominee. Refusing a new fill in the New York 9 o'clock hour raised live S55 fit from +25.4% to +31.5%. September rose from +2.3% to +2.6%, short of one percentage point. C2 taker September fell from +10.4% to +3.6%. C2 maker missed the fit window. skip_cash_open stays off."
+    },
+    {
+      "n": 34,
+      "round": 41,
+      "rule": "range_expand 2",
+      "result": "No nominee. Skipping a fade when the last four hours' high-low range was more than twice the recent pace sent live S55 fit from +25.4% to -3.6% and September from +2.3% to -4.1%. Both C2 books missed the fit window and finished September worse. range_expand stays unset."
+    },
+    {
+      "n": 35,
+      "round": 42,
+      "rule": "carry_unwind_bp 2",
+      "result": "No nominee. Skipping a fade when lagged funding moved more than 2 bp against it raised live S55 fit from +25.4% to +34.7%. September rose from +2.3% to +2.8%, short of one percentage point. Both C2 books missed the fit window. carry_unwind_bp stays unset."
+    },
+    {
+      "n": 36,
+      "round": 43,
+      "rule": "sign_count 16",
+      "result": "No nominee. Skipping a fade when at least 16 of the prior 24 hours shared the sign being faded raised the fit window on every book and made September worse on every book. Live S55 September went from +2.3% to -7.1%. sign_count stays unset."
+    },
+    {
+      "n": 37,
+      "round": 44,
+      "rule": "early_volume 0.7",
+      "result": "No nominee. Skipping a fade whose first twelve hours already held 70% of the day's volume left live S55 at 107 trades. September rose from +2.33% to +2.34% on live S55 and from +10.38% to +10.39% on the C2 taker blend, short of one percentage point. The C2 maker fit rose and September fell. early_volume stays unset."
+    },
+    {
+      "n": 38,
+      "round": 45,
+      "rule": "carry_slope_bp 1",
+      "result": "No nominee. Skipping a fade when the last day's funding was more than 1 bp away from that coin's own prior-six-day pace raised live S55 fit from +25.4% to +30.6%. September fell from +2.3% to +1.6%. Both C2 books missed the fit window. carry_slope_bp stays unset."
+    },
+    {
+      "n": 39,
+      "round": 46,
+      "rule": "coskew_max 1",
+      "result": "No nominee. Skipping a long when 72-hour coskewness with the other names exceeds +1, and a short when it is below -1, cut live S55 fit from +25.4% to +11.2%. September rose from +2.3% to +3.5% and is not a result. Both C2 books missed the fit window and finished September worse. coskew_max stays unset."
+    },
+    {
+      "n": 40,
+      "round": 47,
+      "rule": "spread_widen 2",
+      "result": "No nominee. Skipping a fade when the hour's close spread was more than twice that hour's open spread raised the fit window on every book. Live S55 September was unchanged at +2.33%. The C2 taker September fell from +10.38% to +10.28%. The C2 maker September fell from +7.9% to +4.1%. spread_widen stays unset."
+    },
+    {
+      "n": 41,
+      "round": 48,
+      "rule": "catchup_min 0.01",
+      "result": "No nominee. Skipping a low-volume name that lagged a book move of more than 1% raised live S55 fit from +25.41% to +27.12% and cut September from +2.33% to +0.85%. The C2 taker blend fit rose and September fell from +10.38% to +9.30%. The C2 maker blend missed the fit window. catchup_min stays unset."
+    },
+    {
+      "n": 42,
+      "round": 49,
+      "rule": "week_mom 0.05",
+      "result": "No nominee. Skipping a fade that fought a prior week already past 5% raised the fit window on every book. Live S55 September rose from +2.33% to +2.84%, short of one percentage point, and the September drawdown widened from 5.78% to 7.46%. Both C2 Septembers went negative. week_mom stays unset."
+    },
+    {
+      "n": 43,
+      "round": 50,
+      "rule": "book_hour 0.005",
+      "result": "No nominee. Skipping a fade that fought the other names' last hour beyond 0.5% raised live S55 fit from +25.41% to +26.06% and sent September from +2.33% to -11.97%. Both C2 blends missed the fit window and finished September negative. book_hour stays unset."
+    },
+    {
+      "n": 44,
+      "round": 51,
+      "rule": "abs_ac 0.3",
+      "result": "No nominee. Skipping a fade when the autocorrelation of absolute hourly returns exceeded 0.3 cut every book's fit window. Live S55 fit fell from +25.41% to +7.34%. September rose on every book, and live S55's September drawdown widened from 5.78% to 6.93%. Those September rises are not a result. abs_ac stays unset."
+    },
+    {
+      "n": 45,
+      "round": 52,
+      "rule": "absorb_oi 0.01",
+      "result": "No nominee. Skipping a fade after a quiet hour with a 1% open-interest change raised live S55 fit from +25.41% to +28.16%. September rose from +2.33% to +2.55%, short of one percentage point. Both C2 blends missed the fit window. The maker September rise is not a result. absorb_oi stays unset."
+    },
+    {
+      "n": 46,
+      "round": 53,
+      "rule": "lead_6h 0.01",
+      "result": "No nominee. Skipping a fade of a coin that led the other names by more than 1% over six hours cut live S55 fit from +25.41% to +0.24% and sent September from +2.33% to -1.41%. Both C2 blends missed the fit window and finished September worse. lead_6h stays unset."
+    },
+    {
+      "n": 47,
+      "round": 54,
+      "rule": "dow_bar",
+      "result": "No nominee. Skipping a fade of one Dow-theory bar cut live S55 fit from +25.41% to +14.58% and sent September from +2.33% to -5.85%. Both C2 blends missed the fit window and finished September worse. dow_bar stays off."
+    },
+    {
+      "n": 48,
+      "round": 55,
+      "rule": "hour_break",
+      "result": "No nominee. Skipping a fade after a close through the prior hour's extreme cut live S55 fit from +25.41% to +10.15% and sent September from +2.33% to -13.38%. Both C2 blends missed the fit window and finished September negative. hour_break stays off."
+    },
+    {
+      "n": 49,
+      "round": 56,
+      "rule": "xspread 2",
+      "result": "No nominee. Skipping a fade when the open spread is more than twice the other names' median raised live S55 fit from +25.41% to +32.27%. September fell from +2.33% to +1.98%, short of one percentage point. Both C2 blends cleared the fit window and missed September. The later window is not a result. xspread stays unset."
+    },
+    {
+      "n": 50,
+      "round": 57,
+      "rule": "season_spread 2",
+      "result": "No nominee. Skipping a fade when the open spread is more than twice the same hour yesterday raised live S55 fit from +25.41% to +32.54%. September fell from +2.33% to +2.18%, short of one percentage point. The C2 taker blend cleared the fit window and missed September. The C2 maker blend missed the fit window, +42.49% against +42.51%. season_spread stays unset."
+    },
+    {
+      "n": 51,
+      "round": 58,
+      "rule": "season_volume 2",
+      "result": "No nominee. Skipping a fade when volume is more than twice the same hour yesterday and the hour moved with the fade cut live S55 fit from +25.41% to +3.06% and sent September from +2.33% to -8.61%. Both C2 blends missed the fit window and finished September worse. season_volume stays unset."
+    },
+    {
+      "n": 52,
+      "round": 59,
+      "rule": "oi_run",
+      "result": "No nominee. Skipping a fade when open interest rose or fell for three hours in the direction being faded cut live S55 fit from +25.41% to +23.78% and sent September from +2.33% to -7.16%. Both C2 blends missed the fit window and finished September worse. oi_run stays off."
+    },
+    {
+      "n": 53,
+      "round": 60,
+      "rule": "oi_half",
+      "result": "No nominee. Skipping a fade when one coin took more than half the book's new open interest cut live S55 fit from +25.41% to +23.46%. September rose from +2.33% to +7.65% and is not a result. Both C2 blends missed the fit window. oi_half stays off."
+    },
+    {
+      "n": 54,
+      "round": 61,
+      "rule": "vol_lead",
+      "result": "No nominee. Skipping a fade when lagged volume led the next hour's return raised live S55 fit from +25.41% to +33.43%. September rose from +2.33% to +2.57%, short of one percentage point. Both C2 blends cleared the fit window and missed September. vol_lead stays unset."
+    },
+    {
+      "n": 55,
+      "round": 62,
+      "rule": "vol_level",
+      "result": "No nominee. Skipping a fade when 72-hour volatility is more than twice the coin's own prior week cleared the fit window and September on every book. October-December misses on live S55 and the C2 taker blend. The 1.5x and 3x neighbors do not clear. Binance through 2026-06-07 does not support the skip. vol_level stays unset."
+    },
+    {
+      "n": 56,
+      "round": 63,
+      "rule": "vol_common",
+      "result": "No nominee. Skipping a fade when hourly volume correlation with the rest of the book exceeds 0.7 raised the fit window on every book and made September worse on every book. The later window is not a result. Binance was not consulted. vol_common stays unset."
+    },
+    {
+      "n": 57,
+      "round": 64,
+      "rule": "skip_macro_hour",
+      "result": "No nominee. Refusing a new fill in the New York hour that contains the 8:30 macro release left September short of one percentage point on every book. Live S55 fit and September were unchanged. The later window is not a result. Binance was not consulted. skip_macro_hour stays off."
+    },
+    {
+      "n": 58,
+      "round": 65,
+      "rule": "flow_corr",
+      "result": "No nominee. Skipping a fade when the hourly return's correlation with the change in the other names' volume exceeds 0.3 raised the fit window on every book. Live S55 September rose from +2.33% to +4.47% and the drawdown widened from 5.78% to 6.86%, past the 6.78% allowance. Both C2 blends missed September. The later window is not a result. Binance was not consulted. flow_corr stays unset."
+    },
+    {
+      "n": 59,
+      "round": 66,
+      "rule": "skip_futures_open",
+      "result": "No promotion. Refusing a new fill in the America/New_York hour of the 18:00 futures open cleared the fit window and September on the C2 maker blend only. September rose from +7.93% to +9.37%. October-December rose from +59.46% to +59.82%, short of one percentage point. Live S55 September +2.33 to +2.34. C2 taker September +10.38 to +11.01, short of +11.38. Hour 17 and hour 19 miss September. Binance hour 18 averages +3.24 bp against +0.71 bp, and flattening it makes a fade worse. skip_futures_open stays off."
+    },
+    {
+      "n": 60,
+      "round": 67,
+      "rule": "dip_add",
+      "result": "No nominee. Skipping a fade when more than half of the day's new open interest was added on the hours that went against the day missed the fit window on every book. Live S55 fit +25.41 to +24.22. C2 taker fit +39.32 to +33.06 and September +10.38 to +9.05. C2 maker fit +42.51 to +36.20 and September +7.93 to +5.91. The later window is not a result. Binance was not consulted. dip_add stays unset."
+    },
+    {
+      "n": 61,
+      "round": 68,
+      "rule": "range_span",
+      "result": "No nominee. Skipping a fade when the day opened in one outer third of its 24-hour range and closed in the other missed the fit window on every book. September was worse on every book. Live S55 fit +25.41 to +20.76 and September +2.33 to +2.30, drawdown 5.78 to 8.03. C2 taker September +10.38 to -5.47. C2 maker September +7.93 to -8.76. The later window is not a result. Binance was not consulted. range_span stays unset."
+    },
+    {
+      "n": 62,
+      "round": 69,
+      "rule": "book_match",
+      "result": "No nominee. Skipping a fade when the other names moved more than 1% and this coin stayed within 0.25% of them missed the fit window on every book. Live S55 fit +25.41 to +20.23. September +2.33 to +7.68 is not a result. C2 taker fit +39.32 to +38.95 and September +10.38 to +10.26. C2 maker fit +42.51 to +42.16 and September +7.93 to +7.94. The later window is not a result. Binance was not consulted. book_match stays unset."
+    },
+    {
+      "n": 63,
+      "round": 70,
+      "rule": "thin_oi",
+      "result": "No nominee. Skipping a fade when open interest is below half the coin's own trailing 168-hour median cleared the fit window on live S55 and the C2 taker blend. Live S55 September +2.33 to +2.37, short of one percentage point. C2 taker September stayed +10.38. C2 maker fit +42.51 to +42.18. The later window is not a result. Binance was not consulted. thin_oi stays unset."
+    },
+    {
+      "n": 64,
+      "round": 71,
+      "rule": "oi_against",
+      "result": "No nominee. Skipping a fade when this name's open interest rose while the other names' open interest fell, or the mirror, missed the fit window on every book. September was worse on every book. Live S55 fit +25.41 to +22.93 and September +2.33 to +0.05, drawdown 5.78 to 8.44. C2 taker September +10.38 to -1.37. C2 maker September +7.93 to -6.49. The later window is not a result. Binance was not consulted. oi_against stays off."
+    },
+    {
+      "n": 65,
+      "round": 72,
+      "rule": "down_beta",
+      "result": "No nominee. Skipping a fade when downside beta is above 1 on an up day, or below 1 on a down day, missed the fit window on live S55 (+25.41 to +19.08). Both C2 blends cleared the fit window and missed September. C2 taker September +10.38 to +8.45. C2 maker September +7.93 to +4.83. The later window is not a result. Binance was not consulted. down_beta stays unset."
+    },
+    {
+      "n": 66,
+      "round": 73,
+      "rule": "vol_hhi",
+      "result": "No nominee. Skipping a fade when the Herfindahl of the prior 24 hourly dollar volumes is above 0.15 missed the fit window on every book. Live S55 fit +25.41 to +0.51. C2 taker fit +39.32 to +12.73 and September +10.38 to +7.90. C2 maker fit +42.51 to +17.99 and September +7.93 to +4.98. September's rise on live S55 is not a result. The later window is not a result. Binance was not consulted. vol_hhi stays unset."
+    },
+    {
+      "n": 67,
+      "round": 74,
+      "rule": "repeat_high",
+      "result": "No nominee. Skipping a fade when at least 3 of the last 6 hours broke the prior 18-hour extreme missed the fit window on every book, and September went negative on every book. Live S55 fit +25.41 to +6.13 and September +2.33 to -3.36. C2 taker fit +39.32 to +16.85 and September +10.38 to -5.77. C2 maker fit +42.51 to +16.00 and September +7.93 to -8.61. The later window is not a result. Binance was not consulted. repeat_high stays unset."
+    },
+    {
+      "n": 68,
+      "round": 75,
+      "rule": "oi_corr",
+      "result": "No nominee. Skipping a fade when the correlation of the hourly return with the leave-one-out change in the other names' open interest was above 0.3 missed the fit window on every book. Live S55 fit +25.41 to +5.86 and September +2.33 to +2.61. C2 taker fit +39.32 to +12.95 and September +10.38 to +6.19. C2 maker fit +42.51 to +12.73 and September +7.93 to +4.73. September's rise on live S55 is not a result. The later window is not a result. Binance was not consulted. oi_corr stays unset."
+    },
+    {
+      "n": 69,
+      "round": 76,
+      "rule": "book_clock",
+      "result": "No nominee. Skipping a fade when at least 60% of the trailing 24-hour dollar volume printed while the leave-one-out book was moving the same way missed the fit window on every book. Live S55 fit +25.41 to +22.98 and September +2.33 to +7.31. C2 taker fit +39.32 to +29.75 and September +10.38 to +3.49. C2 maker fit +42.51 to +31.05 and September +7.93 to -2.57. September's rise on live S55 is not a result. The later window is not a result. Binance was not consulted. book_clock stays unset."
+    },
+    {
+      "n": 70,
+      "round": 77,
+      "rule": "vol_peak",
+      "result": "No nominee. Skipping a fade when the unique volume peak of the prior 24 hours was more than 6 hours before the unique price extreme cleared the live S55 fit window, +25.41 to +29.31, and missed September, +2.33 to -1.23. C2 taker fit +39.32 to +30.19. C2 maker fit +42.51 to +28.19 and September +7.93 to +11.70, which is not a result. The later window is not a result. Binance was not consulted. vol_peak stays unset."
+    },
+    {
+      "n": 71,
+      "round": 78,
+      "rule": "oi_peak",
+      "result": "No nominee. Skipping a fade when the unique open-interest peak of the prior 24 hours was more than 6 hours before the unique price extreme cleared the fit window on every book and missed September on every book. Live S55 fit +25.41 to +33.07 and September +2.33 to -4.36. C2 taker fit +39.32 to +46.39 and September +10.38 to +0.52. C2 maker fit +42.51 to +44.39 and September +7.93 to -5.42. The later window is not a result. Binance was not consulted. oi_peak stays unset."
+    },
+    {
+      "n": 72,
+      "round": 79,
+      "rule": "quiet_extreme",
+      "result": "No nominee. Skipping a fade when the unique high printed on less dollar volume than the unique low cleared the fit window on live S55, +25.41 to +26.78, and on the C2 taker blend, +39.32 to +40.42, and missed September on both. The C2 maker blend missed the fit window, +42.51 to +40.03. Live S55 September +2.33 to -2.78. The later window is not a result. Binance was not consulted. quiet_extreme stays off."
+    },
+    {
+      "n": 73,
+      "round": 80,
+      "rule": "wide_extreme",
+      "result": "No nominee. Skipping a fade when the open spread at the unique high was strictly above the open spread at the unique low missed the fit window on every book. Live S55 fit +25.41 to +3.23 and September +2.33 to -0.81. C2 taker fit +39.32 to +13.46 and September +10.38 to +0.11. C2 maker fit +42.51 to +13.90 and September +7.93 to -5.14. The later window is not a result. Binance was not consulted. wide_extreme stays off."
+    },
+    {
+      "n": 74,
+      "round": 81,
+      "rule": "late_range",
+      "result": "No nominee. Skipping a fade when the last six hours held more than half the 24-hour range missed the fit window on every book. Live S55 fit +25.41 to +11.24 and September +2.33 to -0.08. C2 taker fit +39.32 to +24.30 and September +10.38 to -4.45. C2 maker fit +42.51 to +22.61 and September +7.93 to -8.69. The later window is not a result. Binance was not consulted. late_range stays unset."
+    },
+    {
+      "n": 75,
+      "round": 82,
+      "rule": "hour_count",
+      "result": "No nominee. Skipping a fade when at least 16 of the last 24 hourly returns went with the day cleared the fit window on every book and missed September. Live S55 fit +25.41 to +29.78 and September +2.33 to -7.13. C2 taker fit +39.32 to +43.41 and September +10.38 to +2.05. C2 maker fit +42.51 to +47.05 and September +7.93 to -3.51. The later window is not a result. Binance was not consulted. hour_count stays unset."
+    },
+    {
+      "n": 76,
+      "round": 83,
+      "rule": "slow_half",
+      "result": "No nominee. Skipping a fade when the second 12-hour half was strictly smaller than the first, and both halves went with the day, missed the fit window on every book. Live S55 fit +25.41 to +25.31 and September +2.33 to -2.41. C2 taker fit +39.32 to +34.74 and September +10.38 to -4.47. C2 maker fit +42.51 to +37.83 and September +7.93 to -7.67. The later window is not a result. Binance was not consulted. slow_half stays unset."
+    },
+    {
+      "n": 77,
+      "round": 84,
+      "rule": "oi_flip",
+      "result": "No published change. Skipping a fade when open interest rose over the first 12 hours and fell over the second cleared live S55 on the fit window, +25.41 to +27.04, September +2.33 to +11.27, and October-December +51.84 to +68.53. Both C2 blends cleared the fit window and missed September. Taker September +10.38 to +10.75, short of one percentage point. Maker September +7.93 to +7.46. The public Binance candles have no open interest, so they cannot replay the rule or repair that miss. oi_flip stays unset."
+    },
+    {
+      "n": 78,
+      "round": 85,
+      "rule": "prior_flip",
+      "result": "No nominee. Skipping a fade when the prior day had the opposite sign missed the fit window on every book. Live S55 fit +25.41 to +1.20. September +2.33 to +2.87 is not a result, and the September drawdown widened from 5.78 to 7.59. C2 taker fit +39.32 to +6.16 and September +10.38 to -0.73. C2 maker fit +42.51 to +4.61 and September +7.93 to -6.59. The later window is not a result. Binance was not consulted. prior_flip stays off."
+    },
+    {
+      "n": 79,
+      "round": 86,
+      "rule": "oi_peak_sign",
+      "result": "No nominee. Skipping a fade when the unique hour of maximum open interest had a return against the day cleared the fit window on every book and missed September. Live S55 fit +25.41 to +29.73 and September +2.33 to -5.68. C2 taker fit +39.32 to +42.91 and September +10.38 to +3.46. C2 maker fit +42.51 to +43.49 and September +7.93 to +0.04. The later window is not a result. Binance was not consulted. oi_peak_sign stays off."
+    },
+    {
+      "n": 80,
+      "round": 87,
+      "rule": "book_share",
+      "result": "No nominee. Skipping a fade when a name's share of the book's open interest moved with the day cleared the live S55 fit window, +25.41 to +27.91, and missed September, +2.33 to +2.91, with the drawdown widening from 5.78 to 8.47. Both C2 blends missed the fit window. Taker +39.32 to +37.94 and September +10.38 to +0.31. Maker +42.51 to +36.91 and September +7.93 to -7.14. The later window is not a result. Binance was not consulted. book_share stays off."
+    },
+    {
+      "n": 81,
+      "round": 88,
+      "rule": "extreme_gap 18",
+      "result": "No nominee. Skipping a fade when the unique high and the unique low were more than 18 hours apart missed the fit window on every book. Live S55 fit +25.41 to +5.14 and September +2.33 to -3.56. C2 taker fit +39.32 to +17.02 and September +10.38 to -7.32. C2 maker fit +42.51 to +17.23 and September +7.93 to -9.78. The later window is not a result. Binance was not consulted. extreme_gap stays unset."
+    },
+    {
+      "n": 82,
+      "round": 89,
+      "rule": "oi_now",
+      "result": "No nominee. Skipping a fade when open interest was at its unique 24-hour high on this bar missed the fit window on every book. Live S55 fit +25.41 to +6.06. September +2.33 to +4.50 is not a result, and the fit drawdown widened from 12.38 to 17.63. C2 taker fit +39.32 to +17.02 and September +10.38 to +9.98. C2 maker fit +42.51 to +19.77 and September +7.93 to +7.80. The later window is not a result. Binance was not consulted. oi_now stays off."
+    },
+    {
+      "n": 83,
+      "round": 90,
+      "rule": "vol_rank 3",
+      "result": "No published change. Skipping a fade when dollar-volume rank moved at least three places with the day cleared live S55 on the fit window, +25.41 to +30.59, and September, +2.33 to +7.51, then missed October-December, +51.84 to +51.64, Sharpe 5.67 to 5.66. The C2 taker blend cleared the fit window, +39.32 to +39.61, and missed September, +10.38 to +10.10. The C2 maker blend cleared the fit window, +42.51 to +43.22, September, +7.93 to +9.01, and October-December, +59.46 to +65.96. One book clearing the later window does not publish the switch. vol_rank stays unset."
+    },
+    {
+      "n": 84,
+      "round": 91,
+      "rule": "half_back",
+      "result": "No nominee. Skipping a fade when the last hour gave back more than half of the prior hour missed the fit window on every book. Live S55 fit +25.41 to +25.06. C2 taker fit +39.32 to +39.20. C2 maker fit +42.51 to +42.44. September changes are not a result. The later window is not a result. Binance was not consulted. half_back stays off."
+    },
+    {
+      "n": 85,
+      "round": 92,
+      "rule": "quiet_range",
+      "result": "No nominee. Skipping a fade when the last hour's range was below the median of the prior 23 hours missed the fit window on every book. Live S55 fit +25.41 to +23.39. September +2.33 to +2.45 is not a result. C2 taker fit +39.32 to +38.66. September +10.38 to +11.77 is not a result. C2 maker fit +42.51 to +41.36 and September +7.93 to +7.69. The later window is not a result. Binance was not consulted. quiet_range stays off."
+    },
+    {
+      "n": 86,
+      "round": 93,
+      "rule": "other_move 0.03",
+      "result": "No nominee. Skipping a fade when another name's day was beyond 3% the other way missed the fit window on every book. Live S55 fit +25.41 to +5.93. September +2.33 to +12.93 is not a result. C2 taker fit +39.32 to +11.49 and September +10.38 to +7.50. C2 maker fit +42.51 to +13.97 and September +7.93 to +6.87. The later window is not a result. Binance was not consulted. other_move stays unset."
+    },
+    {
+      "n": 87,
+      "round": 94,
+      "rule": "us_morning",
+      "result": "No nominee. Skipping a fade during UTC hours 13 through 16 missed the fit window on every book. Live S55 fit +25.41 to +18.75. September +2.33 to +2.43 is not a result. C2 taker fit +39.32 to +33.21 and September +10.38 to +7.69. C2 maker fit +42.51 to +34.42 and September +7.93 to +6.71. The later window is not a result. Binance was not consulted. us_morning stays off."
+    },
+    {
+      "n": 88,
+      "round": 95,
+      "rule": "oi_dip",
+      "result": "No nominee. Skipping a fade when open interest rose over 24 hours and fell over the last hour cleared the fit window on every book and missed September. Live S55 fit +25.41 to +29.66 and September +2.33 to +2.76, short of one percentage point. C2 taker fit +39.32 to +40.86 and September +10.38 to +10.36. C2 maker fit +42.51 to +43.65 and September +7.93 to +7.28. The later window is not a result. Binance was not consulted. oi_dip stays off."
+    },
+    {
+      "n": 89,
+      "round": 96,
+      "rule": "oi_lead",
+      "result": "No nominee. Skipping a fade of the name with the unique largest open interest, or the unique smallest on a down day, missed the fit window on every book. Live S55 fit +25.41 to +19.89 and September +2.33 to -2.75. C2 taker fit +39.32 to +38.43 and September +10.38 to +1.13. C2 maker fit +42.51 to +37.75 and September +7.93 to -6.80. The later window is not a result. Binance was not consulted. oi_lead stays off."
+    },
+    {
+      "n": 90,
+      "round": 97,
+      "rule": "reject_wick",
+      "result": "No nominee. Skipping a fade when the wick was more than twice the body missed the fit window on every book. Live S55 fit +25.41 to +19.99. September +2.33 to +7.34 is not a result. C2 taker fit +39.32 to +37.58 and September +10.38 to +9.95. C2 maker fit +42.51 to +41.52 and September +7.93 to +7.92. The later window is not a result. Binance was not consulted. reject_wick stays off."
+    },
+    {
+      "n": 91,
+      "round": 98,
+      "rule": "quiet_hour",
+      "result": "No published change. Skipping a fade when dollar volume was below the day's median and the hour still went with the day cleared live S55 on the fit window, +25.41 to +29.44, and September, +2.33 to +6.59, then missed October-December, +51.84 to +49.09, Sharpe 5.67 to 5.25. Both C2 blends cleared the fit window and missed September. Taker +39.32 to +46.67 and September +10.38 to +4.76. Maker +42.51 to +46.41 and September +7.93 to +5.38. One book clearing September does not publish the switch. quiet_hour stays off."
+    },
+    {
+      "n": 92,
+      "round": 99,
+      "rule": "vol_slow",
+      "result": "No published change. Skipping a fade when the last two 4-hour blocks both went with the day and the recent block had less dollar volume cleared the fit window on every book. Live S55 September +2.33 to +2.46 is short of one percentage point, fit +25.41 to +33.34. C2 taker fit +39.32 to +41.10 and September +10.38 to +10.48, also short of one percentage point. C2 maker cleared the fit window, +42.51 to +44.33, and September, +7.93 to +9.16, then missed October-December, +59.46 to +54.66, Sharpe 6.43 to 6.09. One book clearing September does not publish the switch. vol_slow stays off."
+    },
+    {
+      "n": 93,
+      "round": 100,
+      "rule": "oi_give",
+      "result": "No nominee. Skipping a fade when a two-day inventory build was given back over the last day cleared the live S55 fit window, +25.41 to +32.81, and missed September, +2.33 to -1.71. The C2 taker blend cleared the fit window, +39.32 to +39.53, and missed September, +10.38 to +2.96. The C2 maker blend missed the fit window, +42.51 to +38.72, and September went from +7.93 to -3.43. The later window is not a result. Binance was not consulted. oi_give stays off."
+    },
+    {
+      "n": 94,
+      "round": 101,
+      "rule": "book_dip",
+      "result": "No nominee. Skipping a fade when a name's six-hour return went against a book median that went the other way missed the fit window on every book. Live S55 fit +25.41 to +25.38. C2 taker fit +39.32 to +39.13. C2 maker fit +42.51 to +38.56. September changes are not a result. The later window is not a result. Binance was not consulted. book_dip stays off."
+    },
+    {
+      "n": 95,
+      "round": 102,
+      "rule": "shrink_range",
+      "result": "No nominee. Skipping a fade when three hourly ranges each shrank left the fit return unchanged on every book. September stayed +2.33 on live S55 and +10.38 on the C2 taker blend. The C2 maker September rose from +7.93 to +7.94, short of one percentage point. The later window is not a result. Binance was not consulted. shrink_range stays off."
+    },
+    {
+      "n": 96,
+      "round": 103,
+      "rule": "week_flip",
+      "result": "Live S55 is a nominee and the later window clears: fit +25.41 to +29.29, September +2.33 to +13.20, later window +51.84 to +57.37 with Sharpe 5.67 to 5.72. Both C2 blends miss the fit window, taker +39.32 to +33.61 and maker +42.51 to +31.63. One book does not publish. Binance was not consulted. week_flip stays off."
+    },
+    {
+      "n": 97,
+      "round": 104,
+      "rule": "candle_flip",
+      "result": "All three books miss the fit window. Live S55 fit +25.41 to +13.83. C2 taker +39.32 to +32.41. C2 maker +42.51 to +32.91. September is not a result. Binance was not consulted. candle_flip stays off."
+    },
+    {
+      "n": 98,
+      "round": 105,
+      "rule": "yday_quiet",
+      "result": "No nominee. Live S55 fit +25.41 to +31.13, September +2.33 to +2.25 and Sharpe 0.90 to 0.89. C2 taker fit +39.32 to +39.47, September +10.38 to +5.86. C2 maker fit +42.51 to +38.75. The later window is not a result. Binance was not consulted. yday_quiet stays off."
+    },
+    {
+      "n": 99,
+      "round": 106,
+      "rule": "half_wick",
+      "result": "No nominee. All three books clear the fit window and miss September. Live S55 fit +25.41 to +26.46, September +2.33 to -5.15. C2 taker fit +39.32 to +40.06, September +10.38 to +3.29. C2 maker fit +42.51 to +42.83, September +7.93 to -2.84. The later window is not a result. Binance was not consulted. half_wick stays off."
+    },
+    {
+      "n": 100,
+      "round": 107,
+      "rule": "narrow_12",
+      "result": "No nominee. Live S55 fit +25.41 to +28.85, September +2.33 to +2.35, short of one point. C2 taker fit +39.32 to +39.91, September +10.38 to +10.27. C2 maker fit +42.51 to +42.32. The later window is not a result. Binance was not consulted. narrow_12 stays off."
+    },
+    {
+      "n": 101,
+      "round": 108,
+      "rule": "oi_hour",
+      "result": "All three books miss the fit window. Live S55 fit +25.41 to +18.59. C2 taker +39.32 to +28.04. C2 maker +42.51 to +29.58. September is not a result. Binance was not consulted. oi_hour stays off."
+    },
+    {
+      "n": 102,
+      "round": 109,
+      "rule": "wide_book",
+      "result": "All three books miss the fit window. Live S55 fit +25.41 to +16.16. C2 taker +39.32 to +30.68. C2 maker +42.51 to +33.82. September is not a result. Binance was not consulted. wide_book stays off."
+    },
+    {
+      "n": 103,
+      "round": 110,
+      "rule": "oi_quiet",
+      "result": "No nominee. All three books clear the fit window and miss September. Live S55 fit +25.41 to +34.74, September +2.33 to -0.47. C2 taker fit +39.32 to +44.41, September +10.38 to +7.45. C2 maker fit +42.51 to +45.29, September +7.93 to -0.18. The later window is not a result. Binance was not consulted. oi_quiet stays off."
+    },
+    {
+      "n": 104,
+      "round": 111,
+      "rule": "quiet_6",
+      "result": "Live S55 is a nominee and the later window clears: fit +25.41 to +27.87, September +2.33 to +7.55, later window +51.84 to +61.32 with Sharpe 5.67 to 5.72 and drawdown 7.08 to 7.38. Both C2 blends clear the fit window and miss September. Taker September +10.38 to +10.16. Maker September +7.93 to +8.29, short of one point. One book does not publish. Binance was not consulted. quiet_6 stays off."
+    },
+    {
+      "n": 105,
+      "round": 112,
+      "rule": "path_4",
+      "result": "No nominee. Live S55 fit +25.41 to +26.54, September +2.33 to +2.54, short of one point. C2 taker fit +39.32 to +30.63. C2 maker fit +42.51 to +32.28. Their September changes are not a result. The later window is not a result. Binance was not consulted. path_4 stays off."
+    },
+    {
+      "n": 106,
+      "round": 113,
+      "rule": "oi_flat",
+      "result": "No nominee. All three books clear the fit window and miss September. Live S55 fit +25.41 to +27.11, September +2.33 to +3.67 with Sharpe 0.90 to 1.19, but September drawdown 5.78 to 7.13 is outside the one-point allowance. C2 taker fit +39.32 to +40.33, September +10.38 to +10.99. C2 maker fit +42.51 to +42.99, September +7.93 to +8.22. The later window is not a result. Binance was not consulted. oi_flat stays off."
+    },
+    {
+      "n": 107,
+      "round": 114,
+      "rule": "break_6",
+      "result": "No nominee. The fit return does not fall. Live S55 fit stays +25.41 and September falls from +2.33 to +2.23. C2 taker fit +39.32 to +39.35, September +10.38 to +10.32. C2 maker fit +42.51 to +42.54, September +7.93 to +7.90. The later window is not a result. Binance was not consulted. break_6 stays off."
+    },
+    {
+      "n": 108,
+      "round": 115,
+      "rule": "oi_rise",
+      "result": "No nominee. All three books clear the fit window and miss September. Live S55 fit +25.41 to +37.36, September +2.33 to -2.54. C2 taker fit +39.32 to +55.35, September +10.38 to -5.50. C2 maker fit +42.51 to +54.31, September +7.93 to -8.68. The later window is not a result. Binance was not consulted. oi_rise stays off."
+    },
+    {
+      "n": 109,
+      "round": 116,
+      "rule": "high_close",
+      "result": "All three books miss the fit window. Live S55 fit +25.41 to +13.83. C2 taker +39.32 to +32.41. C2 maker +42.51 to +32.91. September is not a result. Binance was not consulted. high_close stays off."
+    },
+    {
+      "n": 110,
+      "round": 117,
+      "rule": "under_open",
+      "result": "All three books miss the fit window. Live S55 fit +25.41 to +25.38. C2 taker +39.32 to +39.13. C2 maker +42.51 to +38.56. September is not a result. Binance was not consulted. under_open stays off."
+    },
+    {
+      "n": 111,
+      "round": 118,
+      "rule": "quiet_push",
+      "result": "Live S55 is a nominee and the later window clears: fit +25.41 to +29.39, September +2.33 to +6.47, later window +51.84 to +74.33 with Sharpe 5.67 to 6.79. Both C2 blends miss the fit window, taker +39.32 to +38.99 and maker +42.51 to +38.79. One book does not publish. Binance was not consulted. quiet_push stays off."
+    },
+    {
+      "n": 112,
+      "round": 119,
+      "rule": "wick_4",
+      "result": "Live S55 and the taker blend miss the fit window: S55 +25.41 to +19.97, taker +39.32 to +37.77. The maker blend clears the fit window, +42.51 to +43.42, and misses September, +7.93 to -5.18. No nominee. Binance was not consulted. wick_4 stays off."
+    },
+    {
+      "n": 113,
+      "round": 120,
+      "rule": "held_hour",
+      "result": "All three books miss the fit window: S55 +25.41 to +22.59, taker +39.32 to +37.84, maker +42.51 to +41.07. No nominee. September is not a result. Binance was not consulted. held_hour stays off."
+    },
+    {
+      "n": 114,
+      "round": 121,
+      "rule": "open_at",
+      "result": "All three books miss the fit window: S55 +25.41 to +25.38, taker +39.32 to +39.26, maker +42.51 to +42.46. No nominee. September is not a result. Binance was not consulted. open_at stays off."
+    },
+    {
+      "n": 115,
+      "round": 122,
+      "rule": "both_wick",
+      "result": "Live S55 clears the fit window, +25.41 to +27.75, and misses September, +2.33 to +1.97 with Sharpe 0.90 to 0.79. Both C2 blends miss the fit window, taker +39.32 to +33.71 and maker +42.51 to +36.86. No nominee. Binance was not consulted. both_wick stays off."
+    },
+    {
+      "n": 116,
+      "round": 123,
+      "rule": "oi_pace",
+      "result": "Live S55 and the taker blend clear the fit window and miss September: S55 fit +25.41 to +30.92, September +2.33 to +0.84; taker fit +39.32 to +41.84, September +10.38 to +0.33. The maker blend misses the fit window, +42.51 to +40.26. No nominee. Binance was not consulted. oi_pace stays off."
+    },
+    {
+      "n": 117,
+      "round": 124,
+      "rule": "oi_vol",
+      "result": "Live S55 is a nominee and the later window clears: fit +25.41 to +27.59, September +2.33 to +6.88, later window +51.84 to +70.55 with Sharpe 5.67 to 6.79. Both C2 blends miss the fit window, taker +39.32 to +39.08 and maker +42.51 to +39.52. One book does not publish. Binance was not consulted. oi_vol stays off."
+    }
+  ]
+}

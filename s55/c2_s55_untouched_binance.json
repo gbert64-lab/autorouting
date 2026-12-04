@@ -1,0 +1,58 @@
+{
+  "can_nominate": false,
+  "repairs_kalshi_miss": false,
+  "venue": "binance_usdm_public_hourly_closes",
+  "fee_bp_per_side": 5,
+  "window_end": "2026-06-07",
+  "symbols": [
+    "SUIUSDT",
+    "XRPUSDT",
+    "LINKUSDT",
+    "NEARUSDT",
+    "ZECUSDT",
+    "ETHUSDT",
+    "BCHUSDT",
+    "SOLUSDT",
+    "AAVEUSDT"
+  ],
+  "silver": "no Binance USD-M perp",
+  "not_the_genome": "No open interest and no bid/ask, so the live book was not replayed.",
+  "books": {
+    "plain_daily_fade": {
+      "ret": -91.06,
+      "sh": -0.36,
+      "dd": 96.93,
+      "days": 1981
+    },
+    "gross_scale_to_two_shorts": {
+      "ret": -18.45,
+      "sh": 0.19,
+      "dd": 80.96,
+      "days": 1981
+    },
+    "fourth_slot_long": {
+      "ret": -46.39,
+      "sh": -0.17,
+      "dd": 70.91,
+      "days": 1983
+    },
+    "plain_hourly_from_daily_sign": {
+      "ret": -67.17,
+      "sh": 0.03,
+      "dd": 91.39,
+      "days": 1984
+    },
+    "close_only_8pct_trail": {
+      "ret": -78.13,
+      "sh": -0.1,
+      "dd": 91.85,
+      "days": 1984
+    },
+    "close_only_half_of_peak": {
+      "ret": -74.1,
+      "sh": -0.05,
+      "dd": 91.89,
+      "days": 1984
+    }
+  }
+}

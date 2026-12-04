@@ -1,0 +1,120 @@
+{
+  "exp1_oracle_and_transfer": {
+    "base_trn": {
+      "ret": 31.7,
+      "sh": 2.378,
+      "dd": 12.35
+    },
+    "base_oos": {
+      "ret": 67.29,
+      "sh": 6.772,
+      "dd": 4.18
+    },
+    "oracle_train_diagnostics": {
+      "actual_train_net_usd": 3169.6,
+      "perfect_entry_filter_usd": 8303.1,
+      "avoided_losers_usd": 5133.5,
+      "perfect_mfe_exit_usd": 15596.2
+    },
+    "overfit_coin_drop": {
+      "dropped_on_train": [
+        "KXBCHPERP",
+        "KXSOLPERP",
+        "KXXRPPERP",
+        "KXZECPERP"
+      ],
+      "trn": {
+        "ret": 77.46,
+        "sh": 6.013,
+        "dd": 4.89
+      },
+      "oos": {
+        "ret": 30.06,
+        "sh": 3.75,
+        "dd": 9.48
+      }
+    },
+    "single_overfit_winner": {
+      "params": {
+        "stop": 0.06,
+        "maxhold": 168,
+        "trail": null,
+        "vol_scale": false,
+        "trn_sh": 4.739,
+        "trn_ret": 76.11,
+        "trn_dd": 7.96
+      },
+      "oos": {
+        "ret": 73.37,
+        "sh": 6.858,
+        "dd": 4.02
+      }
+    }
+  },
+  "exp2_bagged_overfit": {
+    "n_pool": 48,
+    "n_bootstraps": 30,
+    "unique_models_in_bag": 5,
+    "single_overfit_cfg": [
+      0.08,
+      168,
+      null,
+      true
+    ],
+    "single_overfit_oos": {
+      "ret": 51.49,
+      "sh": 6.849,
+      "dd": 3.61
+    },
+    "bagged_30_overfit_oos": {
+      "ret": 49.83,
+      "sh": 7.236,
+      "dd": 3.27,
+      "beta": -0.484,
+      "alpha_t": 2.71
+    }
+  },
+  "exp3_purged_meta_labeling": {
+    "base_oos_trades": {
+      "n_trades": 48,
+      "n_active": 48,
+      "mean_trade_pct": 3.87,
+      "approx_ret_pct": 57.6,
+      "trade_dd_pct": 4.2,
+      "trade_t": 3.67
+    },
+    "raw_overfit_filter_oos": {
+      "n_trades": 48,
+      "n_active": 36,
+      "mean_trade_pct": 3.15,
+      "approx_ret_pct": 45.1,
+      "trade_dd_pct": 4.0,
+      "trade_t": 3.84
+    },
+    "shrunk_bagged_meta_sizer_oos": {
+      "n_trades": 48,
+      "n_active": 48,
+      "mean_trade_pct": 3.68,
+      "approx_ret_pct": 54.1,
+      "trade_dd_pct": 4.2,
+      "trade_t": 3.67
+    }
+  },
+  "exp4_online_bandit": {
+    "base_equal_slot": {
+      "approx_ret_pct": 57.6,
+      "trade_dd_pct": 4.2,
+      "trade_t": 3.67
+    },
+    "aggressive_chase_lam1": {
+      "approx_ret_pct": 72.2,
+      "trade_dd_pct": 6.0,
+      "trade_t": 4.08
+    },
+    "shrunk_bandit_lam025": {
+      "approx_ret_pct": 68.2,
+      "trade_dd_pct": 5.0,
+      "trade_t": 4.11
+    }
+  }
+}

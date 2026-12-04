@@ -1,0 +1,167 @@
+{
+  "results": {
+    "S55": {
+      "base": {
+        "fit": {
+          "ret": 25.41,
+          "dd": 12.38,
+          "sh": 2.64,
+          "days": 85
+        },
+        "val": {
+          "ret": 2.33,
+          "dd": 5.78,
+          "sh": 0.9,
+          "days": 30
+        },
+        "oos": {
+          "ret": 51.84,
+          "dd": 7.08,
+          "sh": 5.67,
+          "days": 63
+        }
+      },
+      "win_cool_6": {
+        "fit": {
+          "ret": 26.6,
+          "dd": 10.8,
+          "sh": 2.85,
+          "days": 85
+        },
+        "val": {
+          "ret": 8.9,
+          "dd": 6.31,
+          "sh": 2.7,
+          "days": 30
+        },
+        "oos": {
+          "ret": 77.38,
+          "dd": 6.88,
+          "sh": 6.99,
+          "days": 63
+        }
+      }
+    },
+    "C2_taker": {
+      "base": {
+        "fit": {
+          "ret": 39.32,
+          "dd": 7.63,
+          "sh": 4.61,
+          "days": 85
+        },
+        "val": {
+          "ret": 10.38,
+          "dd": 3.81,
+          "sh": 4.61,
+          "days": 30
+        },
+        "oos": {
+          "ret": 56.3,
+          "dd": 3.84,
+          "sh": 6.7,
+          "days": 63
+        }
+      },
+      "win_cool_6": {
+        "fit": {
+          "ret": 34.18,
+          "dd": 9.33,
+          "sh": 3.8,
+          "days": 85
+        },
+        "val": {
+          "ret": 10.07,
+          "dd": 3.73,
+          "sh": 5.03,
+          "days": 30
+        },
+        "oos": {
+          "ret": 59.9,
+          "dd": 4.49,
+          "sh": 6.36,
+          "days": 63
+        }
+      }
+    },
+    "C2_maker": {
+      "base": {
+        "fit": {
+          "ret": 42.51,
+          "dd": 6.71,
+          "sh": 4.95,
+          "days": 85
+        },
+        "val": {
+          "ret": 7.93,
+          "dd": 3.99,
+          "sh": 3.44,
+          "days": 30
+        },
+        "oos": {
+          "ret": 59.46,
+          "dd": 4.48,
+          "sh": 6.43,
+          "days": 63
+        }
+      },
+      "win_cool_6": {
+        "fit": {
+          "ret": 34.66,
+          "dd": 9.14,
+          "sh": 3.85,
+          "days": 85
+        },
+        "val": {
+          "ret": 8.91,
+          "dd": 3.43,
+          "sh": 4.76,
+          "days": 30
+        },
+        "oos": {
+          "ret": 69.76,
+          "dd": 4.99,
+          "sh": 7.0,
+          "days": 63
+        }
+      }
+    }
+  },
+  "verdict": {
+    "S55": {
+      "nominee_from_fit_and_val": "win_cool_6",
+      "meaningful_oos_change": true
+    },
+    "C2_taker": {
+      "nominee_from_fit_and_val": null,
+      "meaningful_oos_change": false
+    },
+    "C2_maker": {
+      "nominee_from_fit_and_val": null,
+      "meaningful_oos_change": false
+    }
+  },
+  "sensitivity_not_used_for_selection": {
+    "note": "Neighbors of the pre-registered 6h win cooldown, live S55 only. 3h and 12h miss the fit-return gate. 18h misses September.",
+    "cool_3": {
+      "fit_ret": 22.8,
+      "val_ret": 9.86,
+      "oos_ret": 77.38
+    },
+    "cool_6": {
+      "fit_ret": 26.6,
+      "val_ret": 8.9,
+      "oos_ret": 77.38
+    },
+    "cool_12": {
+      "fit_ret": 24.41,
+      "val_ret": 8.89,
+      "oos_ret": 76.17
+    },
+    "cool_18": {
+      "fit_ret": 28.32,
+      "val_ret": 3.22,
+      "oos_ret": 54.76
+    }
+  }
+}

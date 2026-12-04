@@ -1,0 +1,18 @@
+{
+  "purpose": "Creative mix-and-match: coin subsets (train-selected), paper-inspired carry/momentum, classic indicators, genome hybrids. Rank on train; confirm heldout/outside/sealed. No promote without DSR+sealed gates.",
+  "citations": [
+    "Crypto Carry: The Funding-Rate Cross-Section (cross-sectional long low-FR / short high-FR)",
+    "Hyperliquid FR carry + momentum mix (Ichikawa & Nakagawa 2026 SIG-FIN)",
+    "Classic: RSI/channel mean-reversion, Bollinger/vol-z, Donchian/breakout, vol-targeting"
+  ],
+  "coin_selection_rule": "All coin universes locked from TRAIN window only (2026-06-08..2026-09-30). Never from heldout attribution.",
+  "n_trials_dsr": 48,
+  "fee_bp": 12,
+  "windows": {
+    "train": {"start": "2026-06-08", "end": "2026-09-30"},
+    "heldout": {"start": "2026-10-01", "end": "2026-11-19"},
+    "outside": {"start": "2026-11-20", "end": "2026-11-30"},
+    "sealed": {"start": "2026-12-01", "end": "2026-12-02"}
+  },
+  "variants_note": "Concrete variant list is built deterministically in explore_mix.py::build_registry() and written to explore_mix_variants.json before scoring."
+}

@@ -1,0 +1,35 @@
+{
+  "name": "s55-v2-multi-regime-upgrade-study",
+  "purpose": "Pre-registered, low-N (8) architectural upgrade study on 2 full years (2025-01-01..2026-12-02) using bug-fixed fractional portfolio simulator sim_v2.py.",
+  "data_source": "/workspace/perps/parquet_2yr (OKX 1H candles + Hyperliquid real 1H funding/premium, 15 coins, 100% coverage). Proxy != Kalshi.",
+  "splits": {
+    "dev": {"start": "2025-01-01", "end": "2026-07-31", "days": 577, "role": "multi_regime_development_only"},
+    "sealed": {"start": "2026-08-01", "end": "2026-12-02", "days": 124, "role": "untouched_4mo_bull_plus_crash_oos"}
+  },
+  "fee_bp_primary": 12.0,
+  "fee_bp_stress": [6.0, 12.0, 20.0, 30.0],
+  "start_eq": 10000.0,
+  "n_trials_study": 8,
+  "n_trials_cumulative": 1000,
+  "variants": [
+    {"id": "V0_s55_raw_v2", "kind": "slots", "desc": "Frozen S55 signals on fixed sim_v2 (fractional, 6 equal slots, 1x cap)"},
+    {"id": "V1_s55_vol_slots", "kind": "slots", "desc": "Frozen S55 signals + inverse-vol slot sizing (30% ann target)"},
+    {"id": "V2_s55_risk_exit", "kind": "slots", "desc": "Frozen S55 signals + vol-sized slots + 3x ATR stop / 3.5x trail / 72h maxhold"},
+    {"id": "V3_s55_regime_gate", "kind": "slots", "desc": "Macro+coin trend regime gate: S55 shorts in downtrend, trend pullback longs in uptrend, vol slots + stops"},
+    {"id": "V4_s55_funding_sym", "kind": "slots", "desc": "Two-sided funding crowding: S55 short when funding elevated, capitulation long when funding negative"},
+    {"id": "V5_xs_carry_mom", "kind": "weights", "desc": "Dollar-neutral cross-sectional 7d funding carry + 7d risk-adj momentum (long top4 / short bot4, inv-vol)"},
+    {"id": "V6_cta_trend_carry", "kind": "weights", "desc": "Vol-targeted CTA time-series momentum (7d/30d) + funding carry tilt + 15% DD throttle"},
+    {"id": "V7_s55_v2_ensemble", "kind": "ensemble", "desc": "Equal-weight 3-sleeve portfolio: 1/3 V3_regime_gate + 1/3 V5_xs_neutral + 1/3 V6_cta_trend_carry"}
+  ],
+  "benchmarks": ["BM_ew_long", "BM_ew_short", "BM_btc_bh"],
+  "pass_gates": {
+    "dev_beats_v0_sharpe_and_dd": true,
+    "dev_alpha_t_min": 1.5,
+    "sealed_net_positive_12bp": true,
+    "sealed_beats_v0_sharpe": true,
+    "sealed_positive_20bp": true,
+    "sealed_boot_p_max": 0.10,
+    "sealed_dsr_study_min": 0.90,
+    "sealed_dsr_cum1000_note": "Reported alongside; real-venue paper verification still mandatory before live money."
+  }
+}

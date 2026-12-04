@@ -1,0 +1,14 @@
+{
+  "purpose": "External quant systems & research audit of S55, our process flaws, and the 2-year sim_v2 upgrade lab",
+  "reviews": [
+    {
+      "model": "grok-4.7-high",
+      "diagnosis": "S55 is a saturated structural short (beta -0.84; short on 45.9% of bars, long on 0.84%). Its two-year P&L is the -62% basket, then a -50% giveback in the Q3 rally.",
+      "process_fix": "Fractional sizing and a 24-month, 15-coin panel removed the forged history: BTC rounded to zero contracts, one ticker taking the whole $500 book, and a 29-day train plus a 50-day crash from the OKX funding cap. The no-pass gate call was right.",
+      "dev_failure": "V0-V7 had no cost-robust alpha on the 19-month window at daily cadence. V0's +43.9% is beta (alpha t +0.70, 58.9% DD). V5's neutral carry turned negative at 12bp on daily turnover. V6's +39.4% sealed followed -9.9% Dev. Sealed window is now burned.",
+      "next_move": "Retire S55. Pre-register one low-turnover dollar-neutral carry book with leverage capped below 3; promote only when Dev is positive after 12bp, beta near zero, and cumulative DSR clears. Paper-trade forward, small.",
+      "binding_bottleneck": "One real target venue's fee tier, lot size, minimum notional, and funding timestamp."
+    }
+  ],
+  "consensus": "NO_FULL_GATE_PASSER_YET — retire frozen S55 AST; move to low-turnover, real-venue-matched, forward-papered architecture."
+}

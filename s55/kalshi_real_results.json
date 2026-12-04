@@ -1,0 +1,1536 @@
+{
+  "note": "100% REAL Kalshi production /margin data (no OKX proxy for strategy returns). Tier-0 separate-account fees modeled.",
+  "legacy_s55_real_kalshi": {
+    "signal_rates_real_oi": {
+      "bars": 67324,
+      "entry_long_pct": 0.87,
+      "entry_short_pct": 14.99,
+      "exit_rule_pct": 0.53
+    },
+    "fee_12bp": {
+      "train": {
+        "net": 300.66,
+        "trades": 72,
+        "t_daily": 1.39,
+        "max_dd": 103.74,
+        "hit": 0.569,
+        "dsr_1000": 0.0412,
+        "long_net": 217.36,
+        "short_net": 83.31,
+        "fees": 21.41,
+        "funding": 4.48
+      },
+      "heldout": {
+        "net": 54.9,
+        "trades": 71,
+        "t_daily": 0.52,
+        "max_dd": 98.15,
+        "hit": 0.761,
+        "dsr_1000": 0.0029,
+        "long_net": -91.19,
+        "short_net": 146.09,
+        "fees": 13.03,
+        "funding": 5.31
+      },
+      "outside": {
+        "net": 139.14,
+        "trades": 6,
+        "t_daily": 0.87,
+        "max_dd": 56.54,
+        "hit": 0.333,
+        "dsr_1000": 0.0093,
+        "long_net": 128.02,
+        "short_net": 11.12,
+        "fees": 4.08,
+        "funding": 0.84
+      },
+      "full": {
+        "net": 724.09,
+        "trades": 166,
+        "t_daily": 1.58,
+        "max_dd": 240.65,
+        "hit": 0.614,
+        "dsr_1000": 0.0446,
+        "long_net": 309.56,
+        "short_net": 414.54,
+        "fees": 65.99,
+        "funding": 19.42
+      }
+    },
+    "fee_4bp": {
+      "train": {
+        "net": 305.42,
+        "trades": 73,
+        "t_daily": 1.45,
+        "max_dd": 99.55,
+        "hit": 0.575,
+        "dsr_1000": 0.0472,
+        "long_net": 218.51,
+        "short_net": 86.92,
+        "fees": 7.19,
+        "funding": 4.68
+      },
+      "heldout": {
+        "net": 118.99,
+        "trades": 67,
+        "t_daily": 1.11,
+        "max_dd": 95.48,
+        "hit": 0.776,
+        "dsr_1000": 0.0128,
+        "long_net": -82.93,
+        "short_net": 201.93,
+        "fees": 3.97,
+        "funding": 3.59
+      },
+      "outside": {
+        "net": 142.53,
+        "trades": 7,
+        "t_daily": 0.89,
+        "max_dd": 56.77,
+        "hit": 0.429,
+        "dsr_1000": 0.0099,
+        "long_net": 130.28,
+        "short_net": 12.25,
+        "fees": 1.36,
+        "funding": 0.85
+      },
+      "full": {
+        "net": 729.41,
+        "trades": 172,
+        "t_daily": 1.88,
+        "max_dd": 128.61,
+        "hit": 0.576,
+        "dsr_1000": 0.1462,
+        "long_net": 371.84,
+        "short_net": 357.57,
+        "fees": 18.82,
+        "funding": 11.38
+      }
+    },
+    "fee_2bp": {
+      "train": {
+        "net": 322.8,
+        "trades": 76,
+        "t_daily": 1.49,
+        "max_dd": 96.21,
+        "hit": 0.592,
+        "dsr_1000": 0.0525,
+        "long_net": 228.87,
+        "short_net": 93.93,
+        "fees": 3.64,
+        "funding": 4.76
+      },
+      "heldout": {
+        "net": 163.81,
+        "trades": 70,
+        "t_daily": 1.1,
+        "max_dd": 94.75,
+        "hit": 0.8,
+        "dsr_1000": 0.0188,
+        "long_net": -8.59,
+        "short_net": 172.4,
+        "fees": 1.8,
+        "funding": 3.08
+      },
+      "outside": {
+        "net": 143.24,
+        "trades": 6,
+        "t_daily": 0.89,
+        "max_dd": 56.77,
+        "hit": 0.667,
+        "dsr_1000": 0.0101,
+        "long_net": 130.7,
+        "short_net": 12.54,
+        "fees": 0.68,
+        "funding": 0.85
+      },
+      "full": {
+        "net": 793.8,
+        "trades": 171,
+        "t_daily": 1.67,
+        "max_dd": 248.16,
+        "hit": 0.614,
+        "dsr_1000": 0.0536,
+        "long_net": 341.37,
+        "short_net": 452.43,
+        "fees": 11.38,
+        "funding": 19.89
+      }
+    }
+  },
+  "sim_v2_real_kalshi": {
+    "K0_s55_real_8bp": {
+      "train": {
+        "label": "K0_s55_real_8bp_train",
+        "days": 115,
+        "end_eq": 14291.88,
+        "net_usd": 4291.88,
+        "ret_pct": 42.92,
+        "cagr_pct": 210.63,
+        "max_dd_pct": 10.77,
+        "calmar": 19.55,
+        "sharpe_ann": 3.523,
+        "sortino_ann": 4.975,
+        "t_daily": 1.98,
+        "psr": 0.0,
+        "dsr_study": 0.7315,
+        "dsr_cum1000": 0.0905,
+        "boot_p": 0.0125,
+        "signflip_p": 0.024,
+        "beta_mkt": -0.218,
+        "corr_mkt": -0.363,
+        "alpha_ann_pct": 159.29,
+        "alpha_t": 2.78,
+        "alpha_ir": 5.03,
+        "up_day_bps": -27.47,
+        "dn_day_bps": 100.57,
+        "quarters_pct": {
+          "2026Q2": 11.13,
+          "2026Q3": 28.6
+        },
+        "meta": {
+          "avg_gross_lev": 0.7392082811110496,
+          "avg_net_lev": -0.42026965444154485
+        }
+      },
+      "oos": {
+        "label": "K0_s55_real_8bp_oos",
+        "days": 63,
+        "end_eq": 14728.61,
+        "net_usd": 4728.61,
+        "ret_pct": 47.29,
+        "cagr_pct": 842.48,
+        "max_dd_pct": 6.15,
+        "calmar": 137.04,
+        "sharpe_ann": 5.304,
+        "sortino_ann": 14.174,
+        "t_daily": 2.2,
+        "psr": 0.0,
+        "dsr_study": 0.8699,
+        "dsr_cum1000": 0.2035,
+        "boot_p": 0.0,
+        "signflip_p": 0.022,
+        "beta_mkt": -0.544,
+        "corr_mkt": -0.721,
+        "alpha_ann_pct": 100.8,
+        "alpha_t": 1.32,
+        "alpha_ir": 3.263,
+        "up_day_bps": -78.82,
+        "dn_day_bps": 194.29,
+        "quarters_pct": {
+          "2026Q4": 47.29
+        },
+        "meta": {
+          "avg_gross_lev": 0.925924083535498,
+          "avg_net_lev": -0.6014518905595629
+        }
+      },
+      "full": {
+        "label": "K0_s55_real_8bp_full",
+        "days": 178,
+        "end_eq": 20347.25,
+        "net_usd": 10347.25,
+        "ret_pct": 103.47,
+        "cagr_pct": 329.15,
+        "max_dd_pct": 10.77,
+        "calmar": 30.56,
+        "sharpe_ann": 3.934,
+        "sortino_ann": 7.087,
+        "t_daily": 2.75,
+        "psr": 0.0,
+        "dsr_study": 0.9403,
+        "dsr_cum1000": 0.3454,
+        "boot_p": 0.0,
+        "signflip_p": 0.004,
+        "beta_mkt": -0.389,
+        "corr_mkt": -0.579,
+        "alpha_ann_pct": 165.89,
+        "alpha_t": 3.63,
+        "alpha_ir": 5.203,
+        "up_day_bps": -54.95,
+        "dn_day_bps": 143.48,
+        "quarters_pct": {
+          "2026Q2": 11.13,
+          "2026Q3": 28.69,
+          "2026Q4": 42.28
+        },
+        "meta": {
+          "avg_gross_lev": 0.8065770501882845,
+          "avg_net_lev": -0.508010190433114
+        }
+      }
+    },
+    "K1_s55_tier1_6bp": {
+      "train": {
+        "label": "K1_s55_tier1_6bp_train",
+        "days": 115,
+        "end_eq": 10821.71,
+        "net_usd": 821.71,
+        "ret_pct": 8.22,
+        "cagr_pct": 28.49,
+        "max_dd_pct": 21.63,
+        "calmar": 1.32,
+        "sharpe_ann": 0.98,
+        "sortino_ann": 1.129,
+        "t_daily": 0.55,
+        "psr": 0.0,
+        "dsr_study": 0.2228,
+        "dsr_cum1000": 0.0033,
+        "boot_p": 0.3325,
+        "signflip_p": 0.302,
+        "beta_mkt": -0.329,
+        "corr_mkt": -0.613,
+        "alpha_ann_pct": 90.28,
+        "alpha_t": 2.08,
+        "alpha_ir": 3.759,
+        "up_day_bps": -54.36,
+        "dn_day_bps": 78.71,
+        "quarters_pct": {
+          "2026Q2": 15.22,
+          "2026Q3": -6.08
+        },
+        "meta": {
+          "avg_gross_lev": 0.5427243051268675,
+          "avg_net_lev": -0.35872073433523033
+        }
+      },
+      "oos": {
+        "label": "K1_s55_tier1_6bp_oos",
+        "days": 63,
+        "end_eq": 13087.68,
+        "net_usd": 3087.68,
+        "ret_pct": 30.88,
+        "cagr_pct": 375.4,
+        "max_dd_pct": 5.79,
+        "calmar": 64.81,
+        "sharpe_ann": 4.952,
+        "sortino_ann": 9.907,
+        "t_daily": 2.06,
+        "psr": 0.0,
+        "dsr_study": 0.8216,
+        "dsr_cum1000": 0.1507,
+        "boot_p": 0.0,
+        "signflip_p": 0.036,
+        "beta_mkt": -0.433,
+        "corr_mkt": -0.778,
+        "alpha_ann_pct": 55.0,
+        "alpha_t": 1.08,
+        "alpha_ir": 2.665,
+        "up_day_bps": -70.86,
+        "dn_day_bps": 148.83,
+        "quarters_pct": {
+          "2026Q4": 30.88
+        },
+        "meta": {
+          "avg_gross_lev": 0.7197167401261724,
+          "avg_net_lev": -0.5667794320585224
+        }
+      },
+      "full": {
+        "label": "K1_s55_tier1_6bp_full",
+        "days": 178,
+        "end_eq": 14395.73,
+        "net_usd": 4395.73,
+        "ret_pct": 43.96,
+        "cagr_pct": 111.09,
+        "max_dd_pct": 21.63,
+        "calmar": 5.13,
+        "sharpe_ann": 2.546,
+        "sortino_ann": 3.417,
+        "t_daily": 1.78,
+        "psr": 0.0,
+        "dsr_study": 0.6733,
+        "dsr_cum1000": 0.066,
+        "boot_p": 0.075,
+        "signflip_p": 0.052,
+        "beta_mkt": -0.373,
+        "corr_mkt": -0.692,
+        "alpha_ann_pct": 91.6,
+        "alpha_t": 2.82,
+        "alpha_ir": 4.045,
+        "up_day_bps": -60.17,
+        "dn_day_bps": 107.58,
+        "quarters_pct": {
+          "2026Q2": 15.22,
+          "2026Q3": -6.04,
+          "2026Q4": 32.97
+        },
+        "meta": {
+          "avg_gross_lev": 0.6087338079162298,
+          "avg_net_lev": -0.43576669122979883
+        }
+      }
+    },
+    "K2_xs_ema7_2bp_mkr": {
+      "train": {
+        "label": "K2_xs_ema7_2bp_mkr_train",
+        "days": 115,
+        "end_eq": 11310.78,
+        "net_usd": 1310.78,
+        "ret_pct": 13.11,
+        "cagr_pct": 47.84,
+        "max_dd_pct": 4.08,
+        "calmar": 11.73,
+        "sharpe_ann": 3.222,
+        "sortino_ann": 5.019,
+        "t_daily": 1.81,
+        "psr": 0.0,
+        "dsr_study": 0.7113,
+        "dsr_cum1000": 0.0811,
+        "boot_p": 0.02,
+        "signflip_p": 0.044,
+        "beta_mkt": 0.068,
+        "corr_mkt": 0.309,
+        "alpha_ann_pct": 27.38,
+        "alpha_t": 1.28,
+        "alpha_ir": 2.317,
+        "up_day_bps": 26.12,
+        "dn_day_bps": -6.24,
+        "quarters_pct": {
+          "2026Q2": 1.9,
+          "2026Q3": 11.0
+        },
+        "meta": {
+          "trades": 778,
+          "turnover_usd": 83853.43,
+          "fees_usd": 16.77,
+          "funding_usd": 61.38,
+          "avg_gross_lev": 0.6085610214220338,
+          "avg_net_lev": 0.0003928659637501988
+        }
+      },
+      "oos": {
+        "label": "K2_xs_ema7_2bp_mkr_oos",
+        "days": 63,
+        "end_eq": 9834.61,
+        "net_usd": -165.39,
+        "ret_pct": -1.65,
+        "cagr_pct": -9.21,
+        "max_dd_pct": 5.46,
+        "calmar": -1.69,
+        "sharpe_ann": -0.839,
+        "sortino_ann": -1.465,
+        "t_daily": -0.35,
+        "psr": 0.0,
+        "dsr_study": 0.0502,
+        "dsr_cum1000": 0.0002,
+        "boot_p": 0.705,
+        "signflip_p": 0.624,
+        "beta_mkt": 0.084,
+        "corr_mkt": 0.457,
+        "alpha_ann_pct": 11.68,
+        "alpha_t": 0.49,
+        "alpha_ir": 1.203,
+        "up_day_bps": 24.04,
+        "dn_day_bps": -26.6,
+        "quarters_pct": {
+          "2026Q4": -1.65
+        },
+        "meta": {
+          "trades": 589,
+          "turnover_usd": 64937.31,
+          "fees_usd": 12.99,
+          "funding_usd": 114.59,
+          "avg_gross_lev": 0.7639337356260009,
+          "avg_net_lev": 0.0004039227791074671
+        }
+      },
+      "full": {
+        "label": "K2_xs_ema7_2bp_mkr_full",
+        "days": 178,
+        "end_eq": 11105.02,
+        "net_usd": 1105.02,
+        "ret_pct": 11.05,
+        "cagr_pct": 23.98,
+        "max_dd_pct": 5.52,
+        "calmar": 4.34,
+        "sharpe_ann": 1.859,
+        "sortino_ann": 3.042,
+        "t_daily": 1.3,
+        "psr": 0.0,
+        "dsr_study": 0.5083,
+        "dsr_cum1000": 0.0265,
+        "boot_p": 0.0725,
+        "signflip_p": 0.08,
+        "beta_mkt": 0.074,
+        "corr_mkt": 0.359,
+        "alpha_ann_pct": 19.84,
+        "alpha_t": 1.24,
+        "alpha_ir": 1.774,
+        "up_day_bps": 25.47,
+        "dn_day_bps": -14.19,
+        "quarters_pct": {
+          "2026Q2": 1.9,
+          "2026Q3": 11.01,
+          "2026Q4": -1.84
+        },
+        "meta": {
+          "trades": 1353,
+          "turnover_usd": 140909.24,
+          "fees_usd": 28.18,
+          "funding_usd": 191.1,
+          "avg_gross_lev": 0.6677796374968217,
+          "avg_net_lev": -0.000660654210840745
+        }
+      }
+    },
+    "K2b_xs_ema7_8bp_tkr": {
+      "train": {
+        "label": "K2b_xs_ema7_8bp_tkr_train",
+        "days": 115,
+        "end_eq": 11256.68,
+        "net_usd": 1256.68,
+        "ret_pct": 12.57,
+        "cagr_pct": 45.6,
+        "max_dd_pct": 4.24,
+        "calmar": 10.75,
+        "sharpe_ann": 3.101,
+        "sortino_ann": 4.82,
+        "t_daily": 1.74,
+        "psr": 0.0,
+        "dsr_study": 0.6863,
+        "dsr_cum1000": 0.0708,
+        "boot_p": 0.0275,
+        "signflip_p": 0.048,
+        "beta_mkt": 0.068,
+        "corr_mkt": 0.309,
+        "alpha_ann_pct": 25.87,
+        "alpha_t": 1.21,
+        "alpha_ir": 2.189,
+        "up_day_bps": 25.68,
+        "dn_day_bps": -6.64,
+        "quarters_pct": {
+          "2026Q2": 1.85,
+          "2026Q3": 10.52
+        },
+        "meta": {
+          "trades": 778,
+          "turnover_usd": 83656.51,
+          "fees_usd": 66.93,
+          "funding_usd": 61.22,
+          "avg_gross_lev": 0.6086094263205934,
+          "avg_net_lev": 0.0003953414315023637
+        }
+      },
+      "oos": {
+        "label": "K2b_xs_ema7_8bp_tkr_oos",
+        "days": 63,
+        "end_eq": 9791.46,
+        "net_usd": -208.54,
+        "ret_pct": -2.09,
+        "cagr_pct": -11.49,
+        "max_dd_pct": 5.64,
+        "calmar": -2.04,
+        "sharpe_ann": -1.071,
+        "sortino_ann": -1.873,
+        "t_daily": -0.45,
+        "psr": 0.0,
+        "dsr_study": 0.0412,
+        "dsr_cum1000": 0.0001,
+        "boot_p": 0.7575,
+        "signflip_p": 0.658,
+        "beta_mkt": 0.085,
+        "corr_mkt": 0.458,
+        "alpha_ann_pct": 9.21,
+        "alpha_t": 0.38,
+        "alpha_ir": 0.947,
+        "up_day_bps": 23.37,
+        "dn_day_bps": -27.32,
+        "quarters_pct": {
+          "2026Q4": -2.09
+        },
+        "meta": {
+          "trades": 590,
+          "turnover_usd": 64783.55,
+          "fees_usd": 51.83,
+          "funding_usd": 114.31,
+          "avg_gross_lev": 0.7641273253008145,
+          "avg_net_lev": 0.0005650710532070918
+        }
+      },
+      "full": {
+        "label": "K2b_xs_ema7_8bp_tkr_full",
+        "days": 178,
+        "end_eq": 11018.13,
+        "net_usd": 1018.13,
+        "ret_pct": 10.18,
+        "cagr_pct": 22.0,
+        "max_dd_pct": 5.67,
+        "calmar": 3.88,
+        "sharpe_ann": 1.723,
+        "sortino_ann": 2.822,
+        "t_daily": 1.2,
+        "psr": 0.0,
+        "dsr_study": 0.4693,
+        "dsr_cum1000": 0.0211,
+        "boot_p": 0.0875,
+        "signflip_p": 0.098,
+        "beta_mkt": 0.074,
+        "corr_mkt": 0.359,
+        "alpha_ann_pct": 18.23,
+        "alpha_t": 1.14,
+        "alpha_ir": 1.629,
+        "up_day_bps": 25.06,
+        "dn_day_bps": -14.67,
+        "quarters_pct": {
+          "2026Q2": 1.85,
+          "2026Q3": 10.6,
+          "2026Q4": -2.18
+        },
+        "meta": {
+          "trades": 1353,
+          "turnover_usd": 140357.92,
+          "fees_usd": 112.29,
+          "funding_usd": 190.21,
+          "avg_gross_lev": 0.6678367999635378,
+          "avg_net_lev": -0.0006603545327196694
+        }
+      }
+    },
+    "K3_cta_crypto_8bp": {
+      "train": {
+        "label": "K3_cta_crypto_8bp_train",
+        "days": 115,
+        "end_eq": 9955.91,
+        "net_usd": -44.09,
+        "ret_pct": -0.44,
+        "cagr_pct": -1.39,
+        "max_dd_pct": 6.18,
+        "calmar": -0.23,
+        "sharpe_ann": -0.071,
+        "sortino_ann": -0.098,
+        "t_daily": -0.04,
+        "psr": 0.0,
+        "dsr_study": 0.0902,
+        "dsr_cum1000": 0.0005,
+        "boot_p": 0.53,
+        "signflip_p": 0.548,
+        "beta_mkt": 0.128,
+        "corr_mkt": 0.647,
+        "alpha_ann_pct": -24.35,
+        "alpha_t": -1.58,
+        "alpha_ir": -2.857,
+        "up_day_bps": 23.12,
+        "dn_day_bps": -26.58,
+        "quarters_pct": {
+          "2026Q2": 0.0,
+          "2026Q3": -0.44
+        },
+        "meta": {
+          "trades": 575,
+          "turnover_usd": 161654.62,
+          "fees_usd": 129.32,
+          "funding_usd": -10.71,
+          "avg_gross_lev": 0.35819863938335517,
+          "avg_net_lev": 0.09423502138757256
+        }
+      },
+      "oos": {
+        "label": "K3_cta_crypto_8bp_oos",
+        "days": 63,
+        "end_eq": 10266.76,
+        "net_usd": 266.76,
+        "ret_pct": 2.67,
+        "cagr_pct": 16.48,
+        "max_dd_pct": 13.1,
+        "calmar": 1.26,
+        "sharpe_ann": 0.684,
+        "sortino_ann": 1.127,
+        "t_daily": 0.28,
+        "psr": 0.0,
+        "dsr_study": 0.155,
+        "dsr_cum1000": 0.0015,
+        "boot_p": 0.4425,
+        "signflip_p": 0.34,
+        "beta_mkt": -0.263,
+        "corr_mkt": -0.554,
+        "alpha_ann_pct": -45.69,
+        "alpha_t": -0.79,
+        "alpha_ir": -1.953,
+        "up_day_bps": -56.61,
+        "dn_day_bps": 61.43,
+        "quarters_pct": {
+          "2026Q4": 2.67
+        },
+        "meta": {
+          "trades": 539,
+          "turnover_usd": 119779.68,
+          "fees_usd": 95.82,
+          "funding_usd": -11.35,
+          "avg_gross_lev": 0.5291344285056823,
+          "avg_net_lev": -0.26568718736263025
+        }
+      },
+      "full": {
+        "label": "K3_cta_crypto_8bp_full",
+        "days": 178,
+        "end_eq": 10560.01,
+        "net_usd": 560.01,
+        "ret_pct": 5.6,
+        "cagr_pct": 11.82,
+        "max_dd_pct": 6.48,
+        "calmar": 1.82,
+        "sharpe_ann": 0.776,
+        "sortino_ann": 1.379,
+        "t_daily": 0.54,
+        "psr": 0.0,
+        "dsr_study": 0.229,
+        "dsr_cum1000": 0.0035,
+        "boot_p": 0.2375,
+        "signflip_p": 0.264,
+        "beta_mkt": -0.021,
+        "corr_mkt": -0.074,
+        "alpha_ann_pct": 13.1,
+        "alpha_t": 0.57,
+        "alpha_ir": 0.817,
+        "up_day_bps": -0.56,
+        "dn_day_bps": 7.56,
+        "quarters_pct": {
+          "2026Q2": 0.0,
+          "2026Q3": -0.42,
+          "2026Q4": 6.05
+        },
+        "meta": {
+          "trades": 1040,
+          "turnover_usd": 231581.04,
+          "fees_usd": 185.26,
+          "funding_usd": -19.23,
+          "avg_gross_lev": 0.37220675371024736,
+          "avg_net_lev": -0.02994801775221295
+        }
+      }
+    },
+    "K4_cta_multi_6bp": {
+      "train": {
+        "label": "K4_cta_multi_6bp_train",
+        "days": 115,
+        "end_eq": 9950.03,
+        "net_usd": -49.97,
+        "ret_pct": -0.5,
+        "cagr_pct": -1.58,
+        "max_dd_pct": 5.34,
+        "calmar": -0.3,
+        "sharpe_ann": -0.123,
+        "sortino_ann": -0.171,
+        "t_daily": -0.07,
+        "psr": 0.0,
+        "dsr_study": 0.0855,
+        "dsr_cum1000": 0.0004,
+        "boot_p": 0.5375,
+        "signflip_p": 0.568,
+        "beta_mkt": 0.105,
+        "corr_mkt": 0.619,
+        "alpha_ann_pct": -19.52,
+        "alpha_t": -1.46,
+        "alpha_ir": -2.642,
+        "up_day_bps": 19.23,
+        "dn_day_bps": -22.39,
+        "quarters_pct": {
+          "2026Q2": 0.0,
+          "2026Q3": -0.5
+        },
+        "meta": {
+          "trades": 544,
+          "turnover_usd": 144143.95,
+          "fees_usd": 86.49,
+          "funding_usd": -9.1,
+          "avg_gross_lev": 0.30889554045440104,
+          "avg_net_lev": 0.07829062463239189
+        }
+      },
+      "oos": {
+        "label": "K4_cta_multi_6bp_oos",
+        "days": 63,
+        "end_eq": 10601.16,
+        "net_usd": 601.16,
+        "ret_pct": 6.01,
+        "cagr_pct": 40.25,
+        "max_dd_pct": 10.67,
+        "calmar": 3.77,
+        "sharpe_ann": 0.964,
+        "sortino_ann": 1.401,
+        "t_daily": 0.4,
+        "psr": 0.0,
+        "dsr_study": 0.1856,
+        "dsr_cum1000": 0.0022,
+        "boot_p": 0.31,
+        "signflip_p": 0.314,
+        "beta_mkt": -0.392,
+        "corr_mkt": -0.456,
+        "alpha_ann_pct": -42.66,
+        "alpha_t": -0.42,
+        "alpha_ir": -1.044,
+        "up_day_bps": -64.55,
+        "dn_day_bps": 81.65,
+        "quarters_pct": {
+          "2026Q4": 6.01
+        },
+        "meta": {
+          "trades": 591,
+          "turnover_usd": 126357.69,
+          "fees_usd": 75.81,
+          "funding_usd": 13.38,
+          "avg_gross_lev": 0.568484829707518,
+          "avg_net_lev": -0.3391918551327025
+        }
+      },
+      "full": {
+        "label": "K4_cta_multi_6bp_full",
+        "days": 178,
+        "end_eq": 10535.81,
+        "net_usd": 535.81,
+        "ret_pct": 5.36,
+        "cagr_pct": 11.3,
+        "max_dd_pct": 10.96,
+        "calmar": 1.03,
+        "sharpe_ann": 0.524,
+        "sortino_ann": 0.639,
+        "t_daily": 0.37,
+        "psr": 0.0,
+        "dsr_study": 0.1768,
+        "dsr_cum1000": 0.002,
+        "boot_p": 0.265,
+        "signflip_p": 0.368,
+        "beta_mkt": -0.064,
+        "corr_mkt": -0.128,
+        "alpha_ann_pct": 16.63,
+        "alpha_t": 0.42,
+        "alpha_ir": 0.608,
+        "up_day_bps": -7.69,
+        "dn_day_bps": 16.13,
+        "quarters_pct": {
+          "2026Q2": 0.0,
+          "2026Q3": -0.49,
+          "2026Q4": 5.87
+        },
+        "meta": {
+          "trades": 1045,
+          "turnover_usd": 217793.46,
+          "fees_usd": 130.68,
+          "funding_usd": 1.53,
+          "avg_gross_lev": 0.34322323983629965,
+          "avg_net_lev": -0.04964513738834832
+        }
+      }
+    },
+    "K5_blend_s55_xs": {
+      "train": {
+        "label": "K5_blend_s55_xs_train",
+        "days": 115,
+        "end_eq": 12801.33,
+        "net_usd": 2801.33,
+        "ret_pct": 28.01,
+        "cagr_pct": 118.99,
+        "max_dd_pct": 6.17,
+        "calmar": 19.29,
+        "sharpe_ann": 4.334,
+        "sortino_ann": 6.144,
+        "t_daily": 2.43,
+        "psr": 0.0,
+        "dsr_study": 0.856,
+        "dsr_cum1000": 0.186,
+        "boot_p": 0.005,
+        "signflip_p": 0.006,
+        "beta_mkt": -0.088,
+        "corr_mkt": -0.264,
+        "alpha_ann_pct": 95.61,
+        "alpha_t": 2.95,
+        "alpha_ir": 5.335,
+        "up_day_bps": -3.12,
+        "dn_day_bps": 50.29,
+        "quarters_pct": {
+          "2026Q2": 6.52,
+          "2026Q3": 20.18
+        },
+        "meta": {
+          "avg_gross_lev": 0.6738846512665417,
+          "avg_net_lev": -0.20993839423889732
+        }
+      },
+      "oos": {
+        "label": "K5_blend_s55_xs_oos",
+        "days": 63,
+        "end_eq": 12281.61,
+        "net_usd": 2281.61,
+        "ret_pct": 22.82,
+        "cagr_pct": 228.94,
+        "max_dd_pct": 3.68,
+        "calmar": 62.18,
+        "sharpe_ann": 5.221,
+        "sortino_ann": 12.033,
+        "t_daily": 2.17,
+        "psr": 0.0,
+        "dsr_study": 0.8507,
+        "dsr_cum1000": 0.18,
+        "boot_p": 0.005,
+        "signflip_p": 0.022,
+        "beta_mkt": -0.275,
+        "corr_mkt": -0.624,
+        "alpha_ann_pct": 61.17,
+        "alpha_t": 1.35,
+        "alpha_ir": 3.324,
+        "up_day_bps": -31.58,
+        "dn_day_bps": 92.48,
+        "quarters_pct": {
+          "2026Q4": 22.82
+        },
+        "meta": {
+          "avg_gross_lev": 0.8449289095807495,
+          "avg_net_lev": -0.3005239838902277
+        }
+      },
+      "full": {
+        "label": "K5_blend_s55_xs_full",
+        "days": 178,
+        "end_eq": 15726.14,
+        "net_usd": 5726.14,
+        "ret_pct": 57.26,
+        "cagr_pct": 153.04,
+        "max_dd_pct": 6.17,
+        "calmar": 24.81,
+        "sharpe_ann": 4.335,
+        "sortino_ann": 7.745,
+        "t_daily": 3.03,
+        "psr": 0.0,
+        "dsr_study": 0.9705,
+        "dsr_cum1000": 0.4736,
+        "boot_p": 0.0,
+        "signflip_p": 0.0,
+        "beta_mkt": -0.198,
+        "corr_mkt": -0.495,
+        "alpha_ann_pct": 102.18,
+        "alpha_t": 3.72,
+        "alpha_ir": 5.332,
+        "up_day_bps": -21.03,
+        "dn_day_bps": 75.44,
+        "quarters_pct": {
+          "2026Q2": 6.52,
+          "2026Q3": 20.23,
+          "2026Q4": 22.79
+        },
+        "meta": {
+          "avg_gross_lev": 0.7371783438425531,
+          "avg_net_lev": -0.25433542232197737
+        }
+      }
+    },
+    "BM_kalshi_ew_long": {
+      "train": {
+        "label": "BM_kalshi_ew_long_train",
+        "days": 115,
+        "end_eq": 15628.96,
+        "net_usd": 5628.96,
+        "ret_pct": 56.29,
+        "cagr_pct": 312.59,
+        "max_dd_pct": 8.6,
+        "calmar": 36.36,
+        "sharpe_ann": 3.474,
+        "sortino_ann": 6.987,
+        "t_daily": 1.95,
+        "psr": 0.0,
+        "dsr_study": 0.7912,
+        "dsr_cum1000": 0.1262,
+        "boot_p": 0.0225,
+        "signflip_p": 0.032,
+        "beta_mkt": 0.76,
+        "corr_mkt": 0.984,
+        "alpha_ann_pct": 11.2,
+        "alpha_t": 0.79,
+        "alpha_ir": 1.434,
+        "up_day_bps": 190.03,
+        "dn_day_bps": -126.44,
+        "quarters_pct": {
+          "2026Q2": -3.68,
+          "2026Q3": 62.25
+        },
+        "meta": {
+          "trades": 100,
+          "turnover_usd": 31068.48,
+          "fees_usd": 24.85,
+          "funding_usd": -10.36,
+          "avg_gross_lev": 0.7247055249407098,
+          "avg_net_lev": 0.7247055249407098
+        }
+      },
+      "oos": {
+        "label": "BM_kalshi_ew_long_oos",
+        "days": 63,
+        "end_eq": 6317.27,
+        "net_usd": -3682.73,
+        "ret_pct": -36.83,
+        "cagr_pct": -93.01,
+        "max_dd_pct": 41.4,
+        "calmar": -2.25,
+        "sharpe_ann": -4.264,
+        "sortino_ann": -5.238,
+        "t_daily": -1.77,
+        "psr": 0.0,
+        "dsr_study": 0.0007,
+        "dsr_cum1000": 0.0,
+        "boot_p": 0.9975,
+        "signflip_p": 0.946,
+        "beta_mkt": 0.992,
+        "corr_mkt": 1.0,
+        "alpha_ann_pct": -4.08,
+        "alpha_t": -1.5,
+        "alpha_ir": -3.707,
+        "up_day_bps": 174.4,
+        "dn_day_bps": -288.28,
+        "quarters_pct": {
+          "2026Q4": -36.83
+        },
+        "meta": {
+          "trades": 55,
+          "turnover_usd": 18048.15,
+          "fees_usd": 14.44,
+          "funding_usd": -40.73,
+          "avg_gross_lev": 0.9737793038027188,
+          "avg_net_lev": 0.9737793038027188
+        }
+      },
+      "full": {
+        "label": "BM_kalshi_ew_long_full",
+        "days": 178,
+        "end_eq": 9793.51,
+        "net_usd": -206.49,
+        "ret_pct": -2.06,
+        "cagr_pct": -4.19,
+        "max_dd_pct": 41.34,
+        "calmar": -0.1,
+        "sharpe_ann": 0.165,
+        "sortino_ann": 0.224,
+        "t_daily": 0.12,
+        "psr": 0.0,
+        "dsr_study": 0.1179,
+        "dsr_cum1000": 0.0008,
+        "boot_p": 0.425,
+        "signflip_p": 0.468,
+        "beta_mkt": 0.849,
+        "corr_mkt": 0.983,
+        "alpha_ann_pct": -18.92,
+        "alpha_t": -1.45,
+        "alpha_ir": -2.081,
+        "up_day_bps": 184.9,
+        "dn_day_bps": -188.78,
+        "quarters_pct": {
+          "2026Q2": -3.68,
+          "2026Q3": 62.37,
+          "2026Q4": -37.38
+        },
+        "meta": {
+          "trades": 144,
+          "turnover_usd": 30636.25,
+          "fees_usd": 24.51,
+          "funding_usd": -73.79,
+          "avg_gross_lev": 0.8176426391303698,
+          "avg_net_lev": 0.8176426391303698
+        }
+      }
+    },
+    "BM_kalshi_ew_short": {
+      "train": {
+        "label": "BM_kalshi_ew_short_train",
+        "days": 115,
+        "end_eq": 6033.3,
+        "net_usd": -3966.7,
+        "ret_pct": -39.67,
+        "cagr_pct": -79.89,
+        "max_dd_pct": 43.34,
+        "calmar": -1.84,
+        "sharpe_ann": -3.412,
+        "sortino_ann": -3.938,
+        "t_daily": -1.92,
+        "psr": 0.0,
+        "dsr_study": 0.0004,
+        "dsr_cum1000": 0.0,
+        "boot_p": 0.9775,
+        "signflip_p": 0.966,
+        "beta_mkt": -0.766,
+        "corr_mkt": -0.981,
+        "alpha_ann_pct": -9.09,
+        "alpha_t": -0.58,
+        "alpha_ir": -1.05,
+        "up_day_bps": -191.18,
+        "dn_day_bps": 128.32,
+        "quarters_pct": {
+          "2026Q2": 3.22,
+          "2026Q3": -41.55
+        },
+        "meta": {
+          "trades": 252,
+          "turnover_usd": 29293.0,
+          "fees_usd": 23.43,
+          "funding_usd": -1.4,
+          "avg_gross_lev": 0.7341440292705506,
+          "avg_net_lev": -0.7341440292705506
+        }
+      },
+      "oos": {
+        "label": "BM_kalshi_ew_short_oos",
+        "days": 63,
+        "end_eq": 14776.53,
+        "net_usd": 4776.53,
+        "ret_pct": 47.77,
+        "cagr_pct": 860.38,
+        "max_dd_pct": 7.96,
+        "calmar": 108.09,
+        "sharpe_ann": 4.123,
+        "sortino_ann": 10.843,
+        "t_daily": 1.71,
+        "psr": 0.0,
+        "dsr_study": 0.7087,
+        "dsr_cum1000": 0.0799,
+        "boot_p": 0.005,
+        "signflip_p": 0.066,
+        "beta_mkt": -1.006,
+        "corr_mkt": -0.997,
+        "alpha_ann_pct": -3.53,
+        "alpha_t": -0.32,
+        "alpha_ir": -0.791,
+        "up_day_bps": -178.86,
+        "dn_day_bps": 290.07,
+        "quarters_pct": {
+          "2026Q4": 47.77
+        },
+        "meta": {
+          "trades": 275,
+          "turnover_usd": 47719.85,
+          "fees_usd": 38.18,
+          "funding_usd": 16.03,
+          "avg_gross_lev": 0.9721857762518041,
+          "avg_net_lev": -0.9721857762518041
+        }
+      },
+      "full": {
+        "label": "BM_kalshi_ew_short_full",
+        "days": 178,
+        "end_eq": 9128.23,
+        "net_usd": -871.77,
+        "ret_pct": -8.72,
+        "cagr_pct": -17.06,
+        "max_dd_pct": 43.44,
+        "calmar": -0.39,
+        "sharpe_ann": -0.122,
+        "sortino_ann": -0.184,
+        "t_daily": -0.08,
+        "psr": 0.0,
+        "dsr_study": 0.0831,
+        "dsr_cum1000": 0.0004,
+        "boot_p": 0.5625,
+        "signflip_p": 0.524,
+        "beta_mkt": -0.852,
+        "corr_mkt": -0.982,
+        "alpha_ann_pct": 21.14,
+        "alpha_t": 1.54,
+        "alpha_ir": 2.211,
+        "up_day_bps": -185.06,
+        "dn_day_bps": 190.14,
+        "quarters_pct": {
+          "2026Q2": 3.22,
+          "2026Q3": -41.51,
+          "2026Q4": 51.18
+        },
+        "meta": {
+          "trades": 469,
+          "turnover_usd": 45081.03,
+          "fees_usd": 36.06,
+          "funding_usd": 8.74,
+          "avg_gross_lev": 0.8220289950038864,
+          "avg_net_lev": -0.8220289950038864
+        }
+      }
+    },
+    "BM_kalshi_btc": {
+      "train": {
+        "label": "BM_kalshi_btc_train",
+        "days": 115,
+        "end_eq": 12931.98,
+        "net_usd": 2931.98,
+        "ret_pct": 29.32,
+        "cagr_pct": 126.16,
+        "max_dd_pct": 11.94,
+        "calmar": 10.57,
+        "sharpe_ann": 2.329,
+        "sortino_ann": 4.903,
+        "t_daily": 1.31,
+        "psr": 0.0,
+        "dsr_study": 0.5408,
+        "dsr_cum1000": 0.032,
+        "boot_p": 0.105,
+        "signflip_p": 0.104,
+        "beta_mkt": 0.585,
+        "corr_mkt": 0.865,
+        "alpha_ann_pct": -18.99,
+        "alpha_t": -0.55,
+        "alpha_ir": -0.989,
+        "up_day_bps": 138.79,
+        "dn_day_bps": -105.0,
+        "quarters_pct": {
+          "2026Q2": -7.51,
+          "2026Q3": 39.82
+        },
+        "meta": {
+          "trades": 5,
+          "turnover_usd": 23212.27,
+          "fees_usd": 10.45,
+          "funding_usd": -269.84,
+          "avg_gross_lev": 0.9925703055049174,
+          "avg_net_lev": 0.9925703055049174
+        }
+      },
+      "oos": {
+        "label": "BM_kalshi_btc_oos",
+        "days": 63,
+        "end_eq": 6779.24,
+        "net_usd": -3220.76,
+        "ret_pct": -32.21,
+        "cagr_pct": -89.48,
+        "max_dd_pct": 33.43,
+        "calmar": -2.68,
+        "sharpe_ann": -5.88,
+        "sortino_ann": -6.945,
+        "t_daily": -2.44,
+        "psr": 0.0,
+        "dsr_study": 0.0,
+        "dsr_cum1000": 0.0,
+        "boot_p": 0.9975,
+        "signflip_p": 0.986,
+        "beta_mkt": 0.535,
+        "corr_mkt": 0.847,
+        "alpha_ann_pct": -86.13,
+        "alpha_t": -1.76,
+        "alpha_ir": -4.345,
+        "up_day_bps": 67.22,
+        "dn_day_bps": -174.96,
+        "quarters_pct": {
+          "2026Q4": -32.21
+        },
+        "meta": {
+          "trades": 5,
+          "turnover_usd": 16983.82,
+          "fees_usd": 7.64,
+          "funding_usd": -196.94,
+          "avg_gross_lev": 0.9834608218857334,
+          "avg_net_lev": 0.9834608218857334
+        }
+      },
+      "full": {
+        "label": "BM_kalshi_btc_full",
+        "days": 178,
+        "end_eq": 8906.38,
+        "net_usd": -1093.62,
+        "ret_pct": -10.94,
+        "cagr_pct": -21.14,
+        "max_dd_pct": 33.67,
+        "calmar": -0.63,
+        "sharpe_ann": -0.427,
+        "sortino_ann": -0.663,
+        "t_daily": -0.3,
+        "psr": 0.0,
+        "dsr_study": 0.0553,
+        "dsr_cum1000": 0.0002,
+        "boot_p": 0.5825,
+        "signflip_p": 0.594,
+        "beta_mkt": 0.572,
+        "corr_mkt": 0.862,
+        "alpha_ann_pct": -34.71,
+        "alpha_t": -1.24,
+        "alpha_ir": -1.772,
+        "up_day_bps": 115.33,
+        "dn_day_bps": -129.84,
+        "quarters_pct": {
+          "2026Q2": -7.51,
+          "2026Q3": 39.89,
+          "2026Q4": -31.16
+        },
+        "meta": {
+          "trades": 9,
+          "turnover_usd": 19445.35,
+          "fees_usd": 8.75,
+          "funding_usd": -530.22,
+          "avg_gross_lev": 0.9953115547652696,
+          "avg_net_lev": 0.9953115547652696
+        }
+      }
+    }
+  },
+  "wick_audit_83d": {
+    "by_market": {
+      "KXSILVERPERP": {
+        "bars_1h": 1981,
+        "days": 82.5,
+        "scale": 10.0,
+        "pure_local_excursions_ge_100bp": 13,
+        "pure_local_excursions_ge_150bp": 10,
+        "pure_local_excursions_ge_250bp": 5,
+        "vacuums": {
+          "75": {
+            "n_events_83d": 17,
+            "gross_next1h_bp": 151.2,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 3.5999999999999996,
+            "est_net_usd_83d_500clip": 125.47
+          },
+          "100": {
+            "n_events_83d": 11,
+            "gross_next1h_bp": 183.0,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 3.5999999999999996,
+            "est_net_usd_83d_500clip": 98.66
+          },
+          "150": {
+            "n_events_83d": 10,
+            "gross_next1h_bp": 240.6,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 3.5999999999999996,
+            "est_net_usd_83d_500clip": 118.5
+          },
+          "200": {
+            "n_events_83d": 7,
+            "gross_next1h_bp": 286.6,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 3.5999999999999996,
+            "est_net_usd_83d_500clip": 99.05
+          }
+        }
+      },
+      "KXGOLDPERP": {
+        "bars_1h": 1985,
+        "days": 82.7,
+        "scale": 1000.0,
+        "pure_local_excursions_ge_100bp": 18,
+        "pure_local_excursions_ge_150bp": 8,
+        "pure_local_excursions_ge_250bp": 3,
+        "vacuums": {
+          "75": {
+            "n_events_83d": 21,
+            "gross_next1h_bp": 96.6,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 3.5999999999999996,
+            "est_net_usd_83d_500clip": 97.69
+          },
+          "100": {
+            "n_events_83d": 15,
+            "gross_next1h_bp": 129.4,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 3.5999999999999996,
+            "est_net_usd_83d_500clip": 94.35
+          },
+          "150": {
+            "n_events_83d": 8,
+            "gross_next1h_bp": 186.8,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 3.5999999999999996,
+            "est_net_usd_83d_500clip": 73.27
+          },
+          "200": {
+            "n_events_83d": 4,
+            "gross_next1h_bp": 242.9,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 3.5999999999999996,
+            "est_net_usd_83d_500clip": 47.86
+          }
+        }
+      },
+      "KXETHPERP": {
+        "bars_1h": 1984,
+        "days": 82.7,
+        "scale": 1000.0,
+        "pure_local_excursions_ge_100bp": 6,
+        "pure_local_excursions_ge_150bp": 6,
+        "pure_local_excursions_ge_250bp": 4,
+        "vacuums": {
+          "75": {
+            "n_events_83d": 6,
+            "gross_next1h_bp": 141.8,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 6.0,
+            "est_net_usd_83d_500clip": 40.73
+          },
+          "100": {
+            "n_events_83d": 5,
+            "gross_next1h_bp": 154.1,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 6.0,
+            "est_net_usd_83d_500clip": 37.02
+          },
+          "150": {
+            "n_events_83d": 5,
+            "gross_next1h_bp": 203.1,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 6.0,
+            "est_net_usd_83d_500clip": 49.28
+          },
+          "200": {
+            "n_events_83d": 4,
+            "gross_next1h_bp": 252.5,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 6.0,
+            "est_net_usd_83d_500clip": 49.3
+          }
+        }
+      },
+      "KXBTCPERP": {
+        "bars_1h": 1982,
+        "days": 82.6,
+        "scale": 10000.0,
+        "pure_local_excursions_ge_100bp": 3,
+        "pure_local_excursions_ge_150bp": 1,
+        "pure_local_excursions_ge_250bp": 0,
+        "vacuums": {
+          "75": {
+            "n_events_83d": 5,
+            "gross_next1h_bp": 105.5,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 6.0,
+            "est_net_usd_83d_500clip": 24.88
+          },
+          "100": {
+            "n_events_83d": 5,
+            "gross_next1h_bp": 130.2,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 6.0,
+            "est_net_usd_83d_500clip": 31.06
+          },
+          "150": {
+            "n_events_83d": 1,
+            "gross_next1h_bp": 140.9,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 6.0,
+            "est_net_usd_83d_500clip": 6.75
+          },
+          "200": {
+            "n_events_83d": 0,
+            "gross_next1h_bp": 0.0,
+            "hit_pct": 0.0,
+            "tier0_rt_bp": 6.0,
+            "est_net_usd_83d_500clip": 0.0
+          }
+        }
+      },
+      "KXSOLPERP": {
+        "bars_1h": 1982,
+        "days": 82.6,
+        "scale": 10.0,
+        "pure_local_excursions_ge_100bp": 10,
+        "pure_local_excursions_ge_150bp": 10,
+        "pure_local_excursions_ge_250bp": 9,
+        "vacuums": {
+          "75": {
+            "n_events_83d": 3,
+            "gross_next1h_bp": 120.9,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 6.0,
+            "est_net_usd_83d_500clip": 17.23
+          },
+          "100": {
+            "n_events_83d": 3,
+            "gross_next1h_bp": 145.8,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 6.0,
+            "est_net_usd_83d_500clip": 20.96
+          },
+          "150": {
+            "n_events_83d": 2,
+            "gross_next1h_bp": 189.3,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 6.0,
+            "est_net_usd_83d_500clip": 18.33
+          },
+          "200": {
+            "n_events_83d": 2,
+            "gross_next1h_bp": 237.4,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 6.0,
+            "est_net_usd_83d_500clip": 23.14
+          }
+        }
+      },
+      "KXNEARPERP": {
+        "bars_1h": 1978,
+        "days": 82.4,
+        "scale": 1.0,
+        "pure_local_excursions_ge_100bp": 14,
+        "pure_local_excursions_ge_150bp": 14,
+        "pure_local_excursions_ge_250bp": 14,
+        "vacuums": {
+          "75": {
+            "n_events_83d": 10,
+            "gross_next1h_bp": 186.7,
+            "hit_pct": 90.0,
+            "tier0_rt_bp": 6.0,
+            "est_net_usd_83d_500clip": 90.35
+          },
+          "100": {
+            "n_events_83d": 8,
+            "gross_next1h_bp": 195.2,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 6.0,
+            "est_net_usd_83d_500clip": 75.67
+          },
+          "150": {
+            "n_events_83d": 8,
+            "gross_next1h_bp": 245.4,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 6.0,
+            "est_net_usd_83d_500clip": 95.77
+          },
+          "200": {
+            "n_events_83d": 8,
+            "gross_next1h_bp": 295.8,
+            "hit_pct": 100.0,
+            "tier0_rt_bp": 6.0,
+            "est_net_usd_83d_500clip": 115.92
+          }
+        }
+      }
+    },
+    "silver_multi_date_trade_verify": [
+      {
+        "hour_end_utc": "2026-10-20T15:00:00+00:00",
+        "side": "BUY",
+        "excursion_vs_okx_bp": -612.2,
+        "trades_in_hour": 500,
+        "ext_ge_120bp_prints": 0,
+        "ext_on_book_usd": 0.0,
+        "ext_block_prints": 0
+      },
+      {
+        "hour_end_utc": "2026-11-19T22:00:00+00:00",
+        "side": "SELL",
+        "excursion_vs_okx_bp": 288.4,
+        "trades_in_hour": 500,
+        "ext_ge_120bp_prints": 0,
+        "ext_on_book_usd": 0.0,
+        "ext_block_prints": 0
+      },
+      {
+        "hour_end_utc": "2026-09-17T10:00:00+00:00",
+        "side": "BUY",
+        "excursion_vs_okx_bp": -278.3,
+        "trades_in_hour": 198,
+        "ext_ge_120bp_prints": 1,
+        "ext_on_book_usd": 18.66,
+        "ext_block_prints": 0
+      },
+      {
+        "hour_end_utc": "2026-11-30T18:00:00+00:00",
+        "side": "BUY",
+        "excursion_vs_okx_bp": -267.0,
+        "trades_in_hour": 500,
+        "ext_ge_120bp_prints": 0,
+        "ext_on_book_usd": 0.0,
+        "ext_block_prints": 0
+      },
+      {
+        "hour_end_utc": "2026-11-27T15:00:00+00:00",
+        "side": "BUY",
+        "excursion_vs_okx_bp": -244.1,
+        "trades_in_hour": 500,
+        "ext_ge_120bp_prints": 5,
+        "ext_on_book_usd": 4970.36,
+        "ext_block_prints": 0
+      }
+    ]
+  }
+}

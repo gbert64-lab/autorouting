@@ -1,0 +1,89 @@
+{
+  "n": 10000,
+  "n_trials_dsr": 10000,
+  "discovery_window": {
+    "start": "2026-09-01",
+    "end": "2026-09-30"
+  },
+  "benchmark_nets": {
+    "train": 123.59,
+    "heldout": 325.95,
+    "outside": 74.82,
+    "sealed": 3.56,
+    "discovery": 123.59
+  },
+  "proxy_dist": {
+    "mean": -1825.3126946461327,
+    "p50": -1030.8301961401362,
+    "p90": 389.79789629723984,
+    "max": 2338.7873777834398,
+    "min": -13776.742841305982
+  },
+  "discovery_fullsim_topN_dist": {
+    "n": 500,
+    "mean": 262.72608,
+    "std": 221.23718409772027,
+    "p50": 289.44,
+    "p90": 552.12,
+    "max": 742.07,
+    "min": -142.49,
+    "frac_gt_bench_discovery": 0.782
+  },
+  "train_dist": {
+    "mean": 262.72608,
+    "std": 221.23718409772027,
+    "p50": 289.44,
+    "p90": 552.12,
+    "max": 742.07,
+    "min": -142.49,
+    "frac_gt_bench_train": 0.782
+  },
+  "n_confirmed_topK": 100,
+  "n_survivors_heldout_and_outside": 0,
+  "n_deep": 0,
+  "best_survivor": null,
+  "best_survivor_nets": null,
+  "any_full_gate_pass": false,
+  "portfolio_top5_train": {
+    "heldout": -108.35,
+    "outside": 42.31,
+    "sealed": 0.0
+  },
+  "factor_mean_train": {
+    "entry": {
+      "raw": 320.8728125,
+      "funding_gate": null,
+      "funding_z": null,
+      "funding_run": null,
+      "vol_hi": 330.43218749999994,
+      "vol_lo": null,
+      "spread_tight": 266.6515625,
+      "oi_up": 333.15999999999997,
+      "oi_down": null,
+      "prem_fade": null,
+      "prem_chase": 224.34203125,
+      "ret24_mom": 210.19358108108108,
+      "ret24_fade": null,
+      "session_us": null,
+      "session_asia": null
+    },
+    "side": {
+      "both": 32.46452702702702,
+      "short_only": null,
+      "long_only": 359.54059659090905
+    },
+    "cool": {
+      "6": 258.80890625,
+      "12": 246.146875,
+      "18": 251.68890625,
+      "24": 252.7446875,
+      "36": 281.975,
+      "48": 268.45616666666666,
+      "72": 286.17216666666667,
+      "96": 257.30033333333336
+    }
+  },
+  "promote": false,
+  "verdict": "FAIL_AMBITIOUS100X_NO_PROMOTE",
+  "note": "OKX PROXY \u2260 Kalshi. Train ranking is discovery only. DSR n_trials=10000."
+}

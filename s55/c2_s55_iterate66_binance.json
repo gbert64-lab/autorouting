@@ -1,0 +1,46 @@
+{
+  "rule": "skip_futures_open",
+  "hour_new_york": 18,
+  "can_nominate": false,
+  "reason": "The maker book missed October-December, and the other two books missed September. This file cannot reopen that gate or move the hour.",
+  "venue": "binance_usdm_public_hourly_klines_via_data.binance.vision",
+  "fee_taker_bp_per_side": 5.0,
+  "window_end": "2026-06-07",
+  "symbols_returned": [
+    "AAVEUSDT",
+    "BCHUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "NEARUSDT",
+    "SOLUSDT",
+    "SUIUSDT",
+    "XRPUSDT",
+    "ZECUSDT"
+  ],
+  "symbols_missing": [],
+  "silver": "no Binance USD-M perp; left out",
+  "not_the_genome": "Public multi-year klines have no open interest and no bid/ask. The genome was not replayed.",
+  "premise": {
+    "futures_open_hours": 16984,
+    "other_hours": 390599,
+    "futures_open_mean_bp": 3.24,
+    "other_mean_bp": 0.71,
+    "welch_t": 3.06,
+    "note": "Hours and names are dependent. The t statistic is a scale, not a license to retune."
+  },
+  "fade": {
+    "base_net": {
+      "ret": -99.47,
+      "sh": -1.02,
+      "dd": 99.52,
+      "hours": 47591
+    },
+    "flat_during_hour_18_net": {
+      "ret": -99.75,
+      "sh": -1.24,
+      "dd": 99.78,
+      "hours": 47591
+    },
+    "holiday_note": "Flattening one hour of a rising sample is a short holiday. It cannot nominate and it cannot move the hour."
+  }
+}
