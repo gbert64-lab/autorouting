@@ -1,5 +1,5 @@
 {
-  "count": 90,
+  "count": 91,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -542,6 +542,12 @@
       "round": 97,
       "rule": "reject_wick",
       "result": "No nominee. Skipping a fade when the wick was more than twice the body missed the fit window on every book. Live S55 fit +25.41 to +19.99. September +2.33 to +7.34 is not a result. C2 taker fit +39.32 to +37.58 and September +10.38 to +9.95. C2 maker fit +42.51 to +41.52 and September +7.93 to +7.92. The later window is not a result. Binance was not consulted. reject_wick stays off."
+    },
+    {
+      "n": 91,
+      "round": 98,
+      "rule": "quiet_hour",
+      "result": "No published change. Skipping a fade when dollar volume was below the day's median and the hour still went with the day cleared live S55 on the fit window, +25.41 to +29.44, and September, +2.33 to +6.59, then missed October-December, +51.84 to +49.09, Sharpe 5.67 to 5.25. Both C2 blends cleared the fit window and missed September. Taker +39.32 to +46.67 and September +10.38 to +4.76. Maker +42.51 to +46.41 and September +7.93 to +5.38. One book clearing September does not publish the switch. quiet_hour stays off."
     }
   ]
 }
