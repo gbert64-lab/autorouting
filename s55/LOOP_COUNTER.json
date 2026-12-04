@@ -1,5 +1,5 @@
 {
-  "count": 82,
+  "count": 83,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -494,6 +494,12 @@
       "round": 89,
       "rule": "oi_now",
       "result": "No nominee. Skipping a fade when open interest was at its unique 24-hour high on this bar missed the fit window on every book. Live S55 fit +25.41 to +6.06. September +2.33 to +4.50 is not a result, and the fit drawdown widened from 12.38 to 17.63. C2 taker fit +39.32 to +17.02 and September +10.38 to +9.98. C2 maker fit +42.51 to +19.77 and September +7.93 to +7.80. The later window is not a result. Binance was not consulted. oi_now stays off."
+    },
+    {
+      "n": 83,
+      "round": 90,
+      "rule": "vol_rank 3",
+      "result": "No published change. Skipping a fade when dollar-volume rank moved at least three places with the day cleared live S55 on the fit window, +25.41 to +30.59, and September, +2.33 to +7.51, then missed October-December, +51.84 to +51.64, Sharpe 5.67 to 5.66. The C2 taker blend cleared the fit window, +39.32 to +39.61, and missed September, +10.38 to +10.10. The C2 maker blend cleared the fit window, +42.51 to +43.22, September, +7.93 to +9.01, and October-December, +59.46 to +65.96. One book clearing the later window does not publish the switch. vol_rank stays unset."
     }
   ]
 }
