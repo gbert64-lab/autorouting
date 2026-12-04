@@ -1,5 +1,5 @@
 {
-  "count": 96,
+  "count": 97,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -578,6 +578,12 @@
       "round": 103,
       "rule": "week_flip",
       "result": "Live S55 is a nominee and the later window clears: fit +25.41 to +29.29, September +2.33 to +13.20, later window +51.84 to +57.37 with Sharpe 5.67 to 5.72. Both C2 blends miss the fit window, taker +39.32 to +33.61 and maker +42.51 to +31.63. One book does not publish. Binance was not consulted. week_flip stays off."
+    },
+    {
+      "n": 97,
+      "round": 104,
+      "rule": "candle_flip",
+      "result": "All three books miss the fit window. Live S55 fit +25.41 to +13.83. C2 taker +39.32 to +32.41. C2 maker +42.51 to +32.91. September is not a result. Binance was not consulted. candle_flip stays off."
     }
   ]
 }
