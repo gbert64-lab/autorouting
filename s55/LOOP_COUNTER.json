@@ -1,5 +1,5 @@
 {
-  "count": 91,
+  "count": 92,
   "target": 117,
   "note": "Each completed research loop adds one. The watcher relaunches until count reaches the target.",
   "log": [
@@ -548,6 +548,12 @@
       "round": 98,
       "rule": "quiet_hour",
       "result": "No published change. Skipping a fade when dollar volume was below the day's median and the hour still went with the day cleared live S55 on the fit window, +25.41 to +29.44, and September, +2.33 to +6.59, then missed October-December, +51.84 to +49.09, Sharpe 5.67 to 5.25. Both C2 blends cleared the fit window and missed September. Taker +39.32 to +46.67 and September +10.38 to +4.76. Maker +42.51 to +46.41 and September +7.93 to +5.38. One book clearing September does not publish the switch. quiet_hour stays off."
+    },
+    {
+      "n": 92,
+      "round": 99,
+      "rule": "vol_slow",
+      "result": "No published change. Skipping a fade when the last two 4-hour blocks both went with the day and the recent block had less dollar volume cleared the fit window on every book. Live S55 September +2.33 to +2.46 is short of one percentage point, fit +25.41 to +33.34. C2 taker fit +39.32 to +41.10 and September +10.38 to +10.48, also short of one percentage point. C2 maker cleared the fit window, +42.51 to +44.33, and September, +7.93 to +9.16, then missed October-December, +59.46 to +54.66, Sharpe 6.43 to 6.09. One book clearing September does not publish the switch. vol_slow stays off."
     }
   ]
 }
