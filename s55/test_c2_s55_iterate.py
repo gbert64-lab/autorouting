@@ -116,6 +116,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.oi_give is False
     assert cfg.book_dip is False
     assert cfg.shrink_range is False
+    assert cfg.week_flip is False
 
 
 def test_rounds_keep_frozen_books():
@@ -1393,3 +1394,28 @@ def test_rounds_keep_frozen_books():
     assert r102["activity"]["base"]["S55_trades"] == 107
     assert r102["activity"]["base"]["C2_taker_trades"] == 694
     assert r102["activity"]["base"]["C2_maker_trades"] == 685
+    r103 = json.loads((ROOT / "c2_s55_iterate103.json").read_text())
+    assert r103["week_flip"] is True
+    assert r103["hours"] == 168
+    assert r103["verdict"]["S55"]["nominee_from_fit_and_val"] == "wf"
+    assert r103["verdict"]["S55"]["meaningful_oos_change"] is True
+    s103b = r103["results"]["S55"]["base"]
+    s103 = r103["results"]["S55"]["wf"]
+    assert s103["fit"]["ret"] > s103b["fit"]["ret"]
+    assert s103["val"]["ret"] >= s103b["val"]["ret"] + 1.0
+    assert s103["val"]["sh"] >= s103b["val"]["sh"]
+    assert s103["val"]["dd"] <= s103b["val"]["dd"] + 1.0
+    assert s103["oos"]["ret"] >= s103b["oos"]["ret"] + 1.0
+    assert s103["oos"]["sh"] >= s103b["oos"]["sh"]
+    assert s103["oos"]["dd"] <= s103b["oos"]["dd"] + 1.0
+    for book in ("C2_taker", "C2_maker"):
+        assert r103["verdict"][book]["nominee_from_fit_and_val"] is None
+        assert r103["verdict"][book]["meaningful_oos_change"] is False
+        assert r103["results"][book]["wf"]["fit"]["ret"] < r103["results"][book]["base"]["fit"]["ret"]
+    assert r103["activity"]["wf"]["S55_skips"] > 0
+    assert r103["activity"]["wf"]["S55_trades"] < r103["activity"]["base"]["S55_trades"]
+    assert r103["activity"]["wf"]["C2_taker_trades"] < r103["activity"]["base"]["C2_taker_trades"]
+    assert r103["activity"]["wf"]["C2_maker_trades"] < r103["activity"]["base"]["C2_maker_trades"]
+    assert r103["activity"]["base"]["S55_trades"] == 107
+    assert r103["activity"]["base"]["C2_taker_trades"] == 694
+    assert r103["activity"]["base"]["C2_maker_trades"] == 685
