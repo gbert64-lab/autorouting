@@ -154,6 +154,7 @@ class ChampConfig:
     vol_rank: int | None = None  # if set, skip a short when this name's dollar-volume rank is at least this many places better than it was 24 hours ago, and the day is up. Rank 1 is the busiest name. Skip a long when the rank is at least this many places worse, and the day is down. At least six names have positive volume now and 24 hours ago. A rank of dollar volume, not a share of open interest.
     half_back: bool = False  # if set, skip a short when the prior hour was strictly up, this hour is strictly down, this hour retraced more than half of that prior hour, and the day is up. Skip a long on the mirror when the day is down. Both hourly returns are finite.
     quiet_range: bool = False  # if set, skip a short when this hour's high-low range is strictly below the median range of the prior 23 hours, and the day is up. Skip a long on the same test when the day is down. At least 12 of those prior hours have a strictly positive range. A quiet last hour, not the unique quietest volume hour.
+    other_move: float | None = None  # if set, skip a short when at least one other name's day is strictly below the negative of this return, and this day is up. Skip a long when at least one other name's day is strictly above this return, and this day is down. At least six other names have a finite day return.
 
 
 def _ny_cash_open(ts) -> bool:
@@ -304,6 +305,7 @@ def run_champ_slots(
     n_vrank_skip = 0
     n_half_skip = 0
     n_qrange_skip = 0
+    n_other_skip = 0
     week_ret = None
     absorb_quiet = None
     absorb_flow = None
@@ -1030,6 +1032,29 @@ def run_champ_slots(
             quiet = enough & np.isfinite(med) & np.isfinite(span_q[t]) & (span_q[t] < med) & np.isfinite(day_q[t])
             qrange_short[t] = quiet & (day_q[t] > 0)
             qrange_long[t] = quiet & (day_q[t] < 0)
+    other_short = None
+    if cfg.other_move is not None:
+        day_o = np.asarray(panel["ret24"], dtype=float)
+        hurdle = float(cfg.other_move)
+        other_short = np.zeros(day_o.shape, dtype=bool)
+        other_long = np.zeros(day_o.shape, dtype=bool)
+        n_o = day_o.shape[1]
+        for t in range(day_o.shape[0]):
+            row = day_o[t]
+            finite = np.isfinite(row)
+            if int(finite.sum()) < 7:
+                continue
+            for j in range(n_o):
+                if not finite[j]:
+                    continue
+                others = np.concatenate((row[:j], row[j + 1 :]))
+                good = others[np.isfinite(others)]
+                if good.size < 6:
+                    continue
+                if row[j] > 0 and np.any(good < -hurdle):
+                    other_short[t, j] = True
+                if row[j] < 0 and np.any(good > hurdle):
+                    other_long[t, j] = True
     book_lead = None
     abs_ac48 = None
     if cfg.abs_ac is not None:
@@ -2014,6 +2039,11 @@ def run_champ_slots(
                     ):
                         l_on = s_on = False
                         n_qrange_skip += 1
+                    if l_on != s_on and cfg.other_move is not None and (
+                        (s_on and bool(other_short[i, j])) or (l_on and bool(other_long[i, j]))
+                    ):
+                        l_on = s_on = False
+                        n_other_skip += 1
                     if l_on != s_on:
                         sc = float(score_sig[i, j]) if np.isfinite(score_sig[i, j]) else 0.0
                         pend_open.append((j, 1 if l_on else -1, sc, 1 if entry_is_maker(cfg, l_on) else 0))
@@ -2029,7 +2059,7 @@ def run_champ_slots(
         "sign_skips": n_sign_skip, "early_vol_skips": n_early_vol_skip, "slope_skips": n_slope_skip,
         "coskew_skips": n_coskew_skip, "widen_skips": n_widen_skip, "catch_skips": n_catch_skip,
         "week_skips": n_week_skip, "lead_skips": n_lead_skip, "cluster_skips": n_cluster_skip,
-        "absorb_skips": n_absorb_skip, "lead6_skips": n_lead6_skip, "dow_skips": n_dow_skip, "brk_skips": n_brk_skip, "xs_skips": n_xs_skip, "season_skips": n_season_skip, "svol_skips": n_svol_skip, "oirun_skips": n_oirun_skip, "oihalf_skips": n_oihalf_skip, "vollead_skips": n_vollead_skip, "vollevel_skips": n_vollevel_skip, "volcommon_skips": n_volcommon_skip, "flow_skips": n_flow_skip, "dip_skips": n_dip_skip, "span_skips": n_span_skip, "match_skips": n_match_skip, "thin_skips": n_thin_skip, "against_skips": n_against_skip, "down_skips": n_down_skip, "hhi_skips": n_hhi_skip, "repeat_skips": n_repeat_skip, "oicorr_skips": n_oicorr_skip, "clock_skips": n_clock_skip, "peak_skips": n_peak_skip, "oipeak_skips": n_oipeak_skip, "qext_skips": n_qext_skip, "wext_skips": n_wext_skip, "late_skips": n_late_skip, "hcnt_skips": n_hcnt_skip, "slow_skips": n_slow_skip, "flip_skips": n_flip_skip, "pday_skips": n_pday_skip, "psign_skips": n_psign_skip, "bshare_skips": n_bshare_skip, "gap_skips": n_gap_skip, "now_skips": n_now_skip, "vrank_skips": n_vrank_skip, "half_skips": n_half_skip, "qrange_skips": n_qrange_skip,
+        "absorb_skips": n_absorb_skip, "lead6_skips": n_lead6_skip, "dow_skips": n_dow_skip, "brk_skips": n_brk_skip, "xs_skips": n_xs_skip, "season_skips": n_season_skip, "svol_skips": n_svol_skip, "oirun_skips": n_oirun_skip, "oihalf_skips": n_oihalf_skip, "vollead_skips": n_vollead_skip, "vollevel_skips": n_vollevel_skip, "volcommon_skips": n_volcommon_skip, "flow_skips": n_flow_skip, "dip_skips": n_dip_skip, "span_skips": n_span_skip, "match_skips": n_match_skip, "thin_skips": n_thin_skip, "against_skips": n_against_skip, "down_skips": n_down_skip, "hhi_skips": n_hhi_skip, "repeat_skips": n_repeat_skip, "oicorr_skips": n_oicorr_skip, "clock_skips": n_clock_skip, "peak_skips": n_peak_skip, "oipeak_skips": n_oipeak_skip, "qext_skips": n_qext_skip, "wext_skips": n_wext_skip, "late_skips": n_late_skip, "hcnt_skips": n_hcnt_skip, "slow_skips": n_slow_skip, "flip_skips": n_flip_skip, "pday_skips": n_pday_skip, "psign_skips": n_psign_skip, "bshare_skips": n_bshare_skip, "gap_skips": n_gap_skip, "now_skips": n_now_skip, "vrank_skips": n_vrank_skip, "half_skips": n_half_skip, "qrange_skips": n_qrange_skip, "other_skips": n_other_skip,
         "oi_skips": n_oi_skip, "oi_drop_skips": n_oidrop_skip, "spread_skips": n_spread_skip, "hour_skips": n_hour_skip,
         "weekend_skips": n_weekend_skip, "monday_skips": n_monday_skip, "cash_open_skips": n_cash_open_skip, "macro_skips": n_macro_skip, "futures_skips": n_futures_skip,
         "stop_cools": n_stop_cool, "small_move_skips": n_small_skip,
