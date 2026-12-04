@@ -137,6 +137,7 @@ def test_overlay_defaults_match_frozen_books():
     assert cfg.open_at is False
     assert cfg.both_wick is False
     assert cfg.oi_pace is False
+    assert cfg.oi_vol is False
 
 
 def test_rounds_keep_frozen_books():
@@ -1783,3 +1784,28 @@ def test_rounds_keep_frozen_books():
     assert r123["activity"]["base"]["S55_trades"] == 107
     assert r123["activity"]["base"]["C2_taker_trades"] == 694
     assert r123["activity"]["base"]["C2_maker_trades"] == 685
+    r124 = json.loads((ROOT / "c2_s55_iterate124.json").read_text())
+    assert r124["oi_vol"] is True
+    assert r124["hours"] == 1
+    assert r124["verdict"]["S55"]["nominee_from_fit_and_val"] == "iv"
+    assert r124["verdict"]["S55"]["meaningful_oos_change"] is True
+    s124b = r124["results"]["S55"]["base"]
+    s124 = r124["results"]["S55"]["iv"]
+    assert s124["fit"]["ret"] > s124b["fit"]["ret"]
+    assert s124["val"]["ret"] >= s124b["val"]["ret"] + 1.0
+    assert s124["val"]["sh"] >= s124b["val"]["sh"]
+    assert s124["val"]["dd"] <= s124b["val"]["dd"] + 1.0
+    assert s124["oos"]["ret"] >= s124b["oos"]["ret"] + 1.0
+    assert s124["oos"]["sh"] >= s124b["oos"]["sh"]
+    assert s124["oos"]["dd"] <= s124b["oos"]["dd"] + 1.0
+    for book in ("C2_taker", "C2_maker"):
+        assert r124["verdict"][book]["nominee_from_fit_and_val"] is None
+        assert r124["verdict"][book]["meaningful_oos_change"] is False
+        assert r124["results"][book]["iv"]["fit"]["ret"] < r124["results"][book]["base"]["fit"]["ret"]
+    assert r124["activity"]["iv"]["S55_skips"] > 0
+    assert r124["activity"]["iv"]["S55_trades"] < r124["activity"]["base"]["S55_trades"]
+    assert r124["activity"]["iv"]["C2_taker_trades"] > r124["activity"]["base"]["C2_taker_trades"]
+    assert r124["activity"]["iv"]["C2_maker_trades"] > r124["activity"]["base"]["C2_maker_trades"]
+    assert r124["activity"]["base"]["S55_trades"] == 107
+    assert r124["activity"]["base"]["C2_taker_trades"] == 694
+    assert r124["activity"]["base"]["C2_maker_trades"] == 685
