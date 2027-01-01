@@ -193,6 +193,7 @@ class EscherLoopTests(unittest.TestCase):
         best = (ESCHER / "runs" / result["run_id"] / "best" / "complex.py").read_text()
         self.assertIn("_escher_extract_", best)
         self.assertIn("def decide", target.read_text())
+        self.assertNotIn("json", best.split("def decide", 1)[0])
 
     def test_text_clean_improves_a_non_python_file(self) -> None:
         target = self.tmp / "notes.ts"

@@ -93,6 +93,15 @@ def _search_files(target: Path, work: Path, kind: str, policy: dict) -> list[Pat
     return files
 
 
+def _load_apply_path(op_path: Path):
+    spec = importlib.util.spec_from_file_location("escher_shadow_operators", op_path)
+    if spec is None or spec.loader is None:
+        return apply_operator
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.apply_operator
+
+
 def _load_apply(work: Path, kind: str):
     root = work if kind == "folder" else work.parent
     op_path = root / "operators.py"
@@ -184,6 +193,9 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
     parent_harness = baseline_harness
 
     apply_fn = apply_operator
+    operators_file = policy.get("operators_file")
+    if operators_file:
+        apply_fn = _load_apply_path(Path(operators_file))
     kept = 0
     tried = 0
     barren = 0

@@ -278,7 +278,7 @@ class _ExtractBlock(ast.NodeTransformer):
             if assigned & later_loads:
                 continue
             helper_name = f"_escher_extract_{node.name}_{index}"
-            params = sorted(_loaded_names(stmt) - assigned)
+            params = sorted((_loaded_names(stmt) - assigned) & _function_locals(node))
             helper = ast.FunctionDef(
                 name=helper_name,
                 args=ast.arguments(
@@ -303,6 +303,63 @@ class _ExtractBlock(ast.NodeTransformer):
             self.changed += 1
             return node
         return node
+
+
+def _function_locals(fn: ast.AST) -> set[str]:
+    names = set()
+    if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        for arg in list(fn.args.posonlyargs) + list(fn.args.args) + list(fn.args.kwonlyargs):
+            names.add(arg.arg)
+        if fn.args.vararg:
+            names.add(fn.args.vararg.arg)
+        if fn.args.kwarg:
+            names.add(fn.args.kwarg.arg)
+    for child in ast.walk(fn):
+        if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Store):
+            names.add(child.id)
+    return names
+
+
+def _line_indent(line: str) -> str:
+    return line[: len(line) - len(line.lstrip(" "))]
+
+
+def _extract_block_source(source: str, split_at: int) -> str | None:
+    tree = ast.parse(source)
+    lines = source.splitlines(keepends=True)
+    for node in tree.body:
+        if not isinstance(node, ast.FunctionDef) or _cyclo(node) < split_at:
+            continue
+        for index, stmt in enumerate(node.body):
+            if not isinstance(stmt, (ast.If, ast.For, ast.While, ast.With)):
+                continue
+            if _has_escape(stmt):
+                continue
+            assigned = _assigned_names(stmt)
+            later_loads = set()
+            for later in node.body[index + 1 :]:
+                later_loads |= _loaded_names(later)
+            if assigned & later_loads:
+                continue
+            start = stmt.lineno - 1
+            end = stmt.end_lineno
+            block = lines[start:end]
+            if not block:
+                continue
+            indent = _line_indent(block[0])
+            helper_name = f"_escher_extract_{node.name}_{index}"
+            params = sorted((_loaded_names(stmt) - assigned) & _function_locals(node))
+            call = f"{indent}{helper_name}({', '.join(params)})\n"
+            helper = [f"\ndef {helper_name}({', '.join(params)}):\n"]
+            for line in block:
+                helper.append("    " + line[len(indent) :] if line.startswith(indent) else "    " + line)
+            if not helper[-1].endswith("\n"):
+                helper[-1] += "\n"
+            new_lines = lines[:start] + [call] + lines[end:]
+            if new_lines and not new_lines[-1].endswith("\n"):
+                new_lines[-1] += "\n"
+            return "".join(new_lines + helper)
+    return None
 
 
 def text_clean(source: str) -> str | None:
@@ -340,7 +397,7 @@ def apply_operator(name: str, source: str, split_at: int = 8) -> str | None:
     if name == "split_complex":
         return _apply(source, _SplitComplex(split_at))
     if name == "extract_block":
-        return _apply(source, _ExtractBlock(split_at))
+        return _extract_block_source(source, split_at)
     if name == "text_clean":
         return text_clean(source)
     raise KeyError(name)

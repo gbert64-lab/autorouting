@@ -91,10 +91,43 @@ def run_meta(run_dir: Path) -> dict:
                 stop_reason = "barren"
                 break
 
+    live_ops = (HERE / "operators.py").read_text()
+    shadow_ops = run_dir / "shadow_operators.py"
+    needle = "params = sorted((_loaded_names(stmt) - assigned) & _function_locals(node))"
+    op_candidate = live_ops.replace(needle, needle + "[:8]", 1)
+    ops_score = baseline
+    ops_kept = False
+    if op_candidate != live_ops:
+        shadow_ops.write_text(op_candidate)
+        op_policy = dict(current)
+        op_policy["operators_file"] = str(shadow_ops)
+        op_policy["policy_version"] = "escher-operators-param-cap"
+        ops_score = _holdout_score(op_policy)
+        ops_kept = ops_score > best_score
+        rows.append({
+            "round": rounds_run,
+            "policy_version": "escher-operators-param-cap",
+            "holdout_gain": ops_score,
+            "result": "keep" if ops_kept else "revert",
+        })
+        with history.open("a") as fh:
+            fh.write(json.dumps({
+                "operator": "meta_operators",
+                "policy_version": "escher-operators-param-cap",
+                "holdout_gain": ops_score,
+                "baseline_gain": best_score,
+                "result": "keep" if ops_kept else "revert",
+            }, sort_keys=True) + "\n")
+        if ops_kept:
+            best_score = ops_score
+    if not ops_kept and shadow_ops.exists():
+        shadow_ops.write_text(live_ops)
+
     result = {
         "baseline_holdout_gain": baseline,
         "best_holdout_gain": best_score,
-        "reverted": best is None,
+        "reverted": best is None and not ops_kept,
+        "operators_kept": ops_kept,
         "rounds_run": rounds_run,
         "stop_reason": stop_reason,
         "tried": rows,
