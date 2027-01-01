@@ -362,6 +362,34 @@ def _extract_block_source(source: str, split_at: int) -> str | None:
     return None
 
 
+def _split_complex_source(source: str, split_at: int) -> str | None:
+    tree = ast.parse(source)
+    lines = source.splitlines(keepends=True)
+    for node in tree.body:
+        if not isinstance(node, ast.FunctionDef) or _cyclo(node) < split_at or len(node.body) < 3:
+            continue
+        last = node.body[-1]
+        if not isinstance(last, ast.If) or _has_escape(last):
+            continue
+        start = last.lineno - 1
+        end = last.end_lineno
+        block = lines[start:end]
+        if not block:
+            continue
+        indent = _line_indent(block[0])
+        helper_name = f"_escher_split_{node.name}"
+        params = sorted(_loaded_names(last) & _function_locals(node))
+        call = f"{indent}{helper_name}({', '.join(params)})\n"
+        helper = [f"\ndef {helper_name}({', '.join(params)}):\n"]
+        for line in block:
+            helper.append("    " + line[len(indent) :] if line.startswith(indent) else "    " + line)
+        new_lines = lines[:start] + [call] + lines[end:]
+        if new_lines and not new_lines[-1].endswith("\n"):
+            new_lines[-1] += "\n"
+        return "".join(new_lines + helper)
+    return None
+
+
 def text_clean(source: str) -> str | None:
     lines = source.splitlines()
     cleaned = [line.rstrip() for line in lines]
@@ -519,7 +547,7 @@ def apply_operator(name: str, source: str, split_at: int = 8) -> str | None:
     if name == "none_compare":
         return _none_compare_source(source)
     if name == "split_complex":
-        return _apply(source, _SplitComplex(split_at))
+        return _split_complex_source(source, split_at)
     if name == "extract_block":
         return _extract_block_source(source, split_at)
     if name == "text_clean":

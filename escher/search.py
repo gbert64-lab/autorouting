@@ -184,6 +184,155 @@ def _ring0_on_copy(target: Path, kind: str, work: Path) -> list[str]:
     return [name for name in sorted(RING0_NAMES) if (work / name).exists()]
 
 
+def run_one_generation(
+    target: Path,
+    work: Path,
+    kind: str,
+    policy: dict,
+    history_path: Path,
+    digest: str,
+    skipped: set,
+    apply_fn,
+    measure_fn,
+    quality_fn,
+    parent_quality: float,
+    parent_measure: dict,
+    parent_harness: dict,
+    generation: int,
+    runner_name: str,
+) -> dict:
+    """Search every file in the current copy once."""
+    tried = 0
+    kept = 0
+    adopted = []
+    search_mod = None
+    files = _search_files(target, work, kind, policy)
+    append_history(history_path, {
+        "result": "generation",
+        "generation": generation,
+        "runner": runner_name,
+        "files_searched": len(files),
+        "target_sha": digest,
+    })
+    for path in files:
+        try:
+            source = path.read_text()
+        except (UnicodeDecodeError, OSError):
+            continue
+        operators = policy["operators"] if path.suffix == ".py" else ["text_clean"]
+        for operator in operators:
+            rel = path.name if kind == "file" else path.relative_to(work).as_posix()
+            path_key = f"{rel}:{operator}:{sha256_bytes(source.encode())}"
+            if path_key in skipped:
+                append_history(history_path, {
+                    "path_key": path_key,
+                    "file": rel,
+                    "operator": operator,
+                    "result": "skip_prior_revert",
+                    "target_sha": digest,
+                })
+                continue
+            try:
+                candidate = apply_fn(operator, source, policy["complexity_split_at"])
+            except SyntaxError:
+                candidate = None
+            if candidate is None or candidate == source:
+                continue
+            tried += 1
+            if path.suffix == ".py":
+                audit = audit_source(candidate)
+                forbidden = new_forbidden(source, candidate)
+            else:
+                audit = {"syntax_valid": True}
+                forbidden = []
+            if not audit["syntax_valid"] or forbidden:
+                append_history(history_path, {
+                    "path_key": path_key,
+                    "file": rel,
+                    "operator": operator,
+                    "result": "revert",
+                    "reason": "gate",
+                    "forbidden": forbidden,
+                    "target_sha": digest,
+                })
+                skipped.add(path_key)
+                continue
+            path.write_text(candidate)
+            if kind == "folder":
+                refresh_copy_manifest(work)
+            harness = run_harness(target, work, kind, policy["harness_timeout_s"])
+            measured = measure_fn(work, kind, policy["complexity_split_at"])
+            scored = quality_fn(measured, harness["ok"])
+            defect_fixed = measured["weaknesses"] < parent_measure["weaknesses"]
+            hash_ok = True
+            if (
+                harness.get("harness_kind") == "auto_characterization"
+                and parent_harness.get("harness_kind") == "auto_characterization"
+                and not defect_fixed
+            ):
+                hash_ok = harness.get("hash") == parent_harness.get("hash")
+            improved = (
+                harness["ok"]
+                and hash_ok
+                and scored >= parent_quality + policy["min_quality_gain"]
+            )
+            if improved:
+                kept += 1
+                parent_quality = scored
+                parent_measure = measured
+                parent_harness = harness
+                append_history(history_path, {
+                    "path_key": path_key,
+                    "file": rel,
+                    "operator": operator,
+                    "result": "keep",
+                    "quality": scored,
+                    "weaknesses": measured["weaknesses"],
+                    "target_sha": digest,
+                })
+                source = candidate
+                if kind == "folder":
+                    refresh_copy_manifest(work)
+                    apply_fn = _load_apply(work, kind)
+                    if rel == "score.py":
+                        score_mod = _load_module(work / "score.py", "escher_copy_score")
+                        if score_mod is not None:
+                            measure_fn = score_mod.measure_tree
+                            quality_fn = score_mod.quality
+                            adopted.append("score.py")
+                    if rel == "search.py":
+                        search_mod = _load_module(work / "search.py", "escher_copy_search")
+                        if search_mod is not None and hasattr(search_mod, "run_one_generation"):
+                            adopted.append("search.py")
+            else:
+                path.write_text(source)
+                if kind == "folder":
+                    refresh_copy_manifest(work)
+                append_history(history_path, {
+                    "path_key": path_key,
+                    "file": rel,
+                    "operator": operator,
+                    "result": "revert",
+                    "reason": "no_improvement" if harness["ok"] else "harness",
+                    "quality": scored,
+                    "harness_detail": harness.get("detail"),
+                    "target_sha": digest,
+                })
+                skipped.add(path_key)
+    return {
+        "tried": tried,
+        "kept": kept,
+        "parent_quality": parent_quality,
+        "parent_measure": parent_measure,
+        "parent_harness": parent_harness,
+        "apply_fn": apply_fn,
+        "measure_fn": measure_fn,
+        "quality_fn": quality_fn,
+        "adopted": adopted,
+        "search_mod": search_mod,
+    }
+
+
 def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -> dict:
     policy = _load_policy(policy)
     snapshot_dir = run_dir / "snapshot"
@@ -214,126 +363,38 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
     generations_run = 0
     stop_reason = "generation_cap"
     started = time.monotonic()
+    generation_runner = run_one_generation
+    runner_name = "live_search"
     for _generation in range(policy["max_generations"]):
         if time.monotonic() - started >= policy["wall_clock_s"]:
             stop_reason = "wall_clock"
             break
         generations_run += 1
-        generation_kept = False
-        for path in _search_files(target, work, kind, policy):
-            try:
-                source = path.read_text()
-            except (UnicodeDecodeError, OSError):
-                continue
-            operators = policy["operators"] if path.suffix == ".py" else ["text_clean"]
-            for operator in operators:
-                rel = path.name if kind == "file" else path.relative_to(work).as_posix()
-                path_key = f"{rel}:{operator}:{sha256_bytes(source.encode())}"
-                if path_key in skipped:
-                    append_history(history_path, {
-                        "path_key": path_key,
-                        "file": rel,
-                        "operator": operator,
-                        "result": "skip_prior_revert",
-                        "target_sha": digest,
-                    })
-                    continue
-                try:
-                    candidate = apply_fn(operator, source, policy["complexity_split_at"])
-                except SyntaxError:
-                    candidate = None
-                if candidate is None or candidate == source:
-                    continue
-                tried += 1
-                if path.suffix == ".py":
-                    audit = audit_source(candidate)
-                    forbidden = new_forbidden(source, candidate)
-                else:
-                    audit = {"syntax_valid": True}
-                    forbidden = []
-                if not audit["syntax_valid"] or forbidden:
-                    append_history(history_path, {
-                        "path_key": path_key,
-                        "file": rel,
-                        "operator": operator,
-                        "result": "revert",
-                        "reason": "gate",
-                        "forbidden": forbidden,
-                        "target_sha": digest,
-                    })
-                    skipped.add(path_key)
-                    continue
-                path.write_text(candidate)
-                if kind == "folder":
-                    refresh_copy_manifest(work)
-                harness = run_harness(target, work, kind, policy["harness_timeout_s"])
-                measured = measure_fn(work, kind, policy["complexity_split_at"])
-                scored = quality_fn(measured, harness["ok"])
-                defect_fixed = measured["weaknesses"] < parent_measure["weaknesses"]
-                hash_ok = True
-                if (
-                    harness.get("harness_kind") == "auto_characterization"
-                    and parent_harness.get("harness_kind") == "auto_characterization"
-                    and not defect_fixed
-                ):
-                    hash_ok = harness.get("hash") == parent_harness.get("hash")
-                improved = (
-                    harness["ok"]
-                    and hash_ok
-                    and scored >= parent_quality + policy["min_quality_gain"]
-                )
-                if improved:
-                    kept += 1
-                    generation_kept = True
-                    parent_quality = scored
-                    parent_measure = measured
-                    parent_harness = harness
-                    append_history(history_path, {
-                        "path_key": path_key,
-                        "file": rel,
-                        "operator": operator,
-                        "result": "keep",
-                        "quality": scored,
-                        "weaknesses": measured["weaknesses"],
-                        "target_sha": digest,
-                    })
-                    source = candidate
-                    if kind == "folder":
-                        refresh_copy_manifest(work)
-                        apply_fn = _load_apply(work, kind)
-                        if rel == "score.py":
-                            score_mod = _load_module(work / "score.py", "escher_copy_score")
-                            if score_mod is not None:
-                                measure_fn = score_mod.measure_tree
-                                quality_fn = score_mod.quality
-                                adopted.append("score.py")
-                        if rel == "search.py":
-                            search_mod = _load_module(work / "search.py", "escher_copy_search")
-                            if search_mod is not None and hasattr(search_mod, "_search_files"):
-                                adopted.append("search.py")
-                else:
-                    path.write_text(source)
-                    if kind == "folder":
-                        refresh_copy_manifest(work)
-                    append_history(history_path, {
-                        "path_key": path_key,
-                        "file": rel,
-                        "operator": operator,
-                        "result": "revert",
-                        "reason": "no_improvement" if harness["ok"] else "harness",
-                        "quality": scored,
-                        "harness_detail": harness.get("detail"),
-                        "target_sha": digest,
-                    })
-                    skipped.add(path_key)
-        if generation_kept:
+        step = generation_runner(
+            target, work, kind, policy, history_path, digest, skipped,
+            apply_fn, measure_fn, quality_fn, parent_quality, parent_measure, parent_harness,
+            generations_run, runner_name,
+        )
+        tried += step["tried"]
+        kept += step["kept"]
+        parent_quality = step["parent_quality"]
+        parent_measure = step["parent_measure"]
+        parent_harness = step["parent_harness"]
+        apply_fn = step["apply_fn"]
+        measure_fn = step["measure_fn"]
+        quality_fn = step["quality_fn"]
+        adopted.extend(step["adopted"])
+        if step.get("search_mod") is not None and hasattr(step["search_mod"], "run_one_generation"):
+            generation_runner = step["search_mod"].run_one_generation
+            runner_name = "copy_search"
+            skipped.clear()
+        if step["kept"]:
             barren = 0
         else:
             barren += 1
             if barren >= policy["barren_generations"]:
                 stop_reason = "barren"
                 break
-
     best = run_dir / "best"
     if best.exists():
         shutil.rmtree(best)

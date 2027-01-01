@@ -71,7 +71,8 @@ class EscherLoopTests(unittest.TestCase):
         run_dir = ESCHER / "runs" / result["run_id"]
         self.assertFalse((run_dir / "packet.json").exists())
         history = (run_dir / "history.jsonl").read_text()
-        self.assertTrue(history == "" or "revert" in history or "skip_prior_revert" in history)
+        self.assertIn('"files_searched"', history)
+        self.assertNotIn('"result": "keep"', history)
 
     def test_non_python_file_is_left_unchanged(self) -> None:
         target = self._copy("notes.ts")
@@ -165,6 +166,8 @@ class EscherLoopTests(unittest.TestCase):
         self.assertGreaterEqual(result["kept"], 2)
         self.assertGreaterEqual(result["generations_run"], 2)
         self.assertIn(result["stop_reason"], {"barren", "generation_cap", "wall_clock"})
+        history = (ESCHER / "runs" / result["run_id"] / "history.jsonl").read_text()
+        self.assertIn('"files_searched"', history)
         best = (ESCHER / "runs" / result["run_id"] / "best" / "mutable_default.py").read_text()
         self.assertIn("bucket=None", best)
         self.assertIn("value is None", best)
