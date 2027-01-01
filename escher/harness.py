@@ -1,9 +1,10 @@
-"""Test harness, or a characterization harness when the target has no tests."""
+"""Test harness, or a characterization harness when the target has no usable tests."""
 from __future__ import annotations
 
 import ast
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -36,53 +37,93 @@ UNSAFE_MODULES = {
     "pathlib",
     "http",
 }
+RAN_RE = re.compile(r"Ran (\d+) tests?")
 
 
-def discover_tests(target: Path, work: Path, kind: str) -> list[str]:
-    roots = []
+def _is_test_file(path: Path) -> bool:
+    if path.suffix != ".py":
+        return False
+    return path.name.startswith("test_") or path.name.endswith("_test.py")
+
+
+def discover_test_starts(target: Path, work: Path, kind: str) -> list[Path]:
+    """Return directories unittest should discover from.
+
+    A tests/ folder is its own start directory, so discovery still works when
+    that folder is not a package.
+    """
     if kind == "file":
         parent = work.parent if work.is_file() else work
+        starts = []
         stem = target.stem
-        for candidate in (
-            parent / f"test_{stem}.py",
-            parent / f"{stem}_test.py",
-        ):
+        for candidate in (parent / f"test_{stem}.py", parent / f"{stem}_test.py"):
             if candidate.is_file():
-                roots.append(candidate.name)
+                starts.append(parent)
+                break
         tests_dir = parent / "tests"
-        if tests_dir.is_dir():
-            roots.append("tests")
-    else:
-        if any(work.rglob("test_*.py")) or any(work.rglob("*_test.py")):
-            roots.append(".")
-    return roots
+        if tests_dir.is_dir() and any(_is_test_file(p) for p in tests_dir.rglob("*.py")):
+            starts.append(tests_dir)
+        return starts
+    starts = []
+    seen = set()
+    for path in sorted(work.rglob("*.py")):
+        rel_parts = path.relative_to(work).parts
+        if "__pycache__" in rel_parts or "runs" in rel_parts or not _is_test_file(path):
+            continue
+        start = path.parent
+        if start not in seen:
+            seen.add(start)
+            starts.append(start)
+    return starts
 
 
-def run_tests(work: Path, kind: str, selectors: list[str], timeout_s: int) -> dict:
-    cwd = work.parent if kind == "file" else work
-    cmd = [sys.executable, "-m", "unittest"]
-    if selectors == ["."]:
-        cmd.extend(["discover", "-s", ".", "-p", "test*.py"])
-    elif selectors == ["tests"]:
-        cmd.extend(["discover", "-s", "tests", "-p", "test*.py"])
-    else:
-        cmd.extend(selectors)
-    try:
-        proc = subprocess.run(
-            cmd,
-            cwd=str(cwd),
-            capture_output=True,
-            text=True,
-            timeout=timeout_s,
-        )
-    except subprocess.TimeoutExpired:
-        return {"ok": False, "kind": "tests", "detail": "timeout"}
-    ok = proc.returncode == 0
-    tail = (proc.stderr or proc.stdout).strip().splitlines()
+def _parse_ran(text: str) -> int:
+    match = RAN_RE.search(text or "")
+    return int(match.group(1)) if match else 0
+
+
+def run_discovered(starts: list[Path], timeout_s: int) -> dict:
+    commands = []
+    details = []
+    tests_ran = 0
+    exit_code = 0
+    ok = True
+    for start in starts:
+        cmd = [sys.executable, "-m", "unittest", "discover", "-s", str(start), "-p", "test*.py"]
+        commands.append(" ".join(cmd))
+        try:
+            proc = subprocess.run(
+                cmd,
+                cwd=str(start),
+                capture_output=True,
+                text=True,
+                timeout=timeout_s,
+            )
+        except subprocess.TimeoutExpired:
+            return {
+                "ok": False,
+                "kind": "tests",
+                "harness_kind": "tests",
+                "detail": "timeout",
+                "command": commands,
+                "exit_code": None,
+                "tests_ran": tests_ran,
+            }
+        ran = _parse_ran(proc.stderr) or _parse_ran(proc.stdout)
+        tests_ran += ran
+        exit_code = proc.returncode if proc.returncode != 0 else exit_code
+        tail = (proc.stderr or proc.stdout).strip().splitlines()
+        details.append(tail[-1] if tail else f"exit {proc.returncode}")
+        if proc.returncode != 0:
+            ok = False
     return {
-        "ok": ok,
+        "ok": ok and tests_ran > 0,
         "kind": "tests",
-        "detail": tail[-1] if tail else f"exit {proc.returncode}",
+        "harness_kind": "tests",
+        "detail": "; ".join(details),
+        "command": commands,
+        "exit_code": exit_code,
+        "tests_ran": tests_ran,
     }
 
 
@@ -115,7 +156,6 @@ def safe_functions(source: str) -> list[dict]:
             continue
         if _function_unsafe(node):
             continue
-        required = []
         args = list(node.args.posonlyargs) + list(node.args.args)
         defaults = len(node.args.defaults)
         required_count = len(args) - defaults
@@ -192,10 +232,11 @@ def characterize_file(path: Path, timeout_s: int) -> dict:
     except subprocess.TimeoutExpired:
         return {"ok": False, "kind": "auto_characterization", "detail": "timeout", "hash": ""}
     if proc.returncode != 0:
+        err = (proc.stderr or "import failed").strip().splitlines()
         return {
             "ok": False,
             "kind": "auto_characterization",
-            "detail": (proc.stderr or "import failed").strip().splitlines()[-1],
+            "detail": err[-1] if err else "import failed",
             "hash": "",
         }
     payload = proc.stdout.strip()
@@ -209,14 +250,11 @@ def characterize_file(path: Path, timeout_s: int) -> dict:
     }
 
 
-def run_harness(target: Path, work: Path, kind: str, timeout_s: int) -> dict:
-    selectors = discover_tests(target, work, kind)
-    if selectors:
-        result = run_tests(work, kind, selectors, timeout_s)
-        result["harness_kind"] = "tests"
-        return result
+def characterize_target(work: Path, kind: str, timeout_s: int) -> dict:
     py_files = [work] if kind == "file" else sorted(
-        p for p in work.rglob("*.py") if "__pycache__" not in p.parts
+        p for p in work.rglob("*.py")
+        if "__pycache__" not in p.relative_to(work).parts
+        and "runs" not in p.relative_to(work).parts
     )
     if not py_files:
         return {
@@ -225,12 +263,18 @@ def run_harness(target: Path, work: Path, kind: str, timeout_s: int) -> dict:
             "harness_kind": "auto_characterization",
             "detail": "no Python files",
             "hash": hashlib.sha256(b"").hexdigest(),
+            "command": [],
+            "exit_code": 0,
+            "tests_ran": 0,
         }
     hashes = []
     for path in py_files:
         one = characterize_file(path, timeout_s)
         if not one["ok"]:
             one["harness_kind"] = "auto_characterization"
+            one.setdefault("command", [])
+            one.setdefault("exit_code", 1)
+            one.setdefault("tests_ran", 0)
             return one
         hashes.append(one["hash"])
     digest = hashlib.sha256("".join(hashes).encode()).hexdigest()
@@ -240,5 +284,24 @@ def run_harness(target: Path, work: Path, kind: str, timeout_s: int) -> dict:
         "harness_kind": "auto_characterization",
         "detail": f"{len(py_files)} Python files characterized",
         "hash": digest,
+        "command": [],
+        "exit_code": 0,
+        "tests_ran": 0,
         "review": "Characterization is not a correctness proof.",
     }
+
+
+def run_harness(target: Path, work: Path, kind: str, timeout_s: int) -> dict:
+    starts = discover_test_starts(target, work, kind)
+    if starts:
+        result = run_discovered(starts, timeout_s)
+        if result["tests_ran"] == 0:
+            fallback = characterize_target(work, kind, timeout_s)
+            fallback["fallback_from"] = "tests"
+            fallback["fallback_reason"] = result["detail"] or "NO TESTS RAN"
+            fallback["command"] = result["command"]
+            fallback["exit_code"] = result["exit_code"]
+            fallback["tests_ran"] = 0
+            return fallback
+        return result
+    return characterize_target(work, kind, timeout_s)

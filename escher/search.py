@@ -42,9 +42,7 @@ def _protected(target: Path, kind: str, work_file: Path, work_root: Path) -> boo
         return resolved.parent == ESCHER_ROOT and resolved.name in RING0_NAMES
     rel = work_file.relative_to(work_root)
     original = (target / rel).resolve()
-    return original.parent == ESCHER_ROOT and (
-        original.name in RING0_NAMES or original.name == "policy.py"
-    )
+    return original.parent == ESCHER_ROOT and original.name in RING0_NAMES
 
 
 def _python_files(target: Path, work: Path, kind: str, policy: dict) -> list[Path]:
@@ -54,7 +52,8 @@ def _python_files(target: Path, work: Path, kind: str, policy: dict) -> list[Pat
         return [work]
     files = []
     for path in sorted(work.rglob("*.py")):
-        if "__pycache__" in path.parts:
+        rel_parts = path.relative_to(work).parts
+        if "__pycache__" in rel_parts or "runs" in rel_parts:
             continue
         if path.stat().st_size > policy["max_file_bytes"]:
             continue
@@ -86,6 +85,34 @@ def target_digest(snapshot_dir: Path) -> str:
     return sha256_bytes(b"".join(blob))
 
 
+def _harness_view(harness: dict) -> dict:
+    return {
+        "kind": harness.get("harness_kind") or harness.get("kind"),
+        "ok": harness.get("ok"),
+        "detail": harness.get("detail"),
+        "command": harness.get("command"),
+        "exit_code": harness.get("exit_code"),
+        "tests_ran": harness.get("tests_ran"),
+        "fallback_from": harness.get("fallback_from"),
+        "fallback_reason": harness.get("fallback_reason"),
+    }
+
+
+def _ring0_skipped(target: Path, kind: str) -> list[str]:
+    if kind == "file":
+        resolved = target.resolve()
+        if resolved.parent == ESCHER_ROOT and resolved.name in RING0_NAMES:
+            return [resolved.name]
+        return []
+    skipped = []
+    if target.resolve() != ESCHER_ROOT:
+        return skipped
+    for name in sorted(RING0_NAMES):
+        if (target / name).exists():
+            skipped.append(name)
+    return skipped
+
+
 def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -> dict:
     policy = _load_policy(policy)
     snapshot_dir = run_dir / "snapshot"
@@ -110,11 +137,12 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
         for path in _python_files(target, work, kind, policy):
             source = path.read_text()
             for operator in policy["operators"]:
-                path_key = f"{path.name}:{operator}:{sha256_bytes(source.encode())}"
+                rel = path.name if kind == "file" else path.relative_to(work).as_posix()
+                path_key = f"{rel}:{operator}:{sha256_bytes(source.encode())}"
                 if path_key in skipped:
                     append_history(history_path, {
                         "path_key": path_key,
-                        "file": path.name,
+                        "file": rel,
                         "operator": operator,
                         "result": "skip_prior_revert",
                         "target_sha": digest,
@@ -132,7 +160,7 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
                 if not audit["syntax_valid"] or forbidden:
                     append_history(history_path, {
                         "path_key": path_key,
-                        "file": path.name,
+                        "file": rel,
                         "operator": operator,
                         "result": "revert",
                         "reason": "gate",
@@ -166,7 +194,7 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
                     parent_harness = harness
                     append_history(history_path, {
                         "path_key": path_key,
-                        "file": path.name,
+                        "file": rel,
                         "operator": operator,
                         "result": "keep",
                         "quality": scored,
@@ -178,11 +206,12 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
                     path.write_text(source)
                     append_history(history_path, {
                         "path_key": path_key,
-                        "file": path.name,
+                        "file": rel,
                         "operator": operator,
                         "result": "revert",
                         "reason": "no_improvement" if harness["ok"] else "harness",
                         "quality": scored,
+                        "harness_detail": harness.get("detail"),
                         "target_sha": digest,
                     })
                     skipped.add(path_key)
@@ -196,7 +225,11 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
         best.mkdir(parents=True, exist_ok=True)
         shutil.copy2(work, best / target.name)
     else:
-        shutil.copytree(work, best)
+        shutil.copytree(
+            work,
+            best,
+            ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "runs"),
+        )
 
     manifest = json.loads((snapshot_dir / "MANIFEST.json").read_text())
     before = {
@@ -209,7 +242,11 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
         after = {
             path.relative_to(best).as_posix(): path.read_bytes()
             for path in best.rglob("*")
-            if path.is_file()
+            if (
+                path.is_file()
+                and "__pycache__" not in path.relative_to(best).parts
+                and "runs" not in path.relative_to(best).parts
+            )
         }
     changed = before != after
     forward, inverse = _write_diff(before, after)
@@ -223,6 +260,9 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
         "weaknesses_before": baseline_measure["weaknesses"],
         "weaknesses_after": parent_measure["weaknesses"],
         "harness_kind": baseline_harness.get("harness_kind"),
+        "harness": _harness_view(baseline_harness),
+        "harness_after": _harness_view(parent_harness),
+        "ring0_skipped": _ring0_skipped(target, kind),
         "changed": changed,
         "reverted": not changed,
     }

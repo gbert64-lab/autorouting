@@ -92,7 +92,8 @@ def measure_tree(root: Path, kind: str, split_at: int) -> dict:
     for path in files:
         if path.suffix != ".py" or not path.is_file():
             continue
-        if "__pycache__" in path.parts:
+        rel_parts = () if kind == "file" or root.is_file() else path.relative_to(root).parts
+        if "__pycache__" in rel_parts or "runs" in rel_parts:
             continue
         try:
             measured = measure_source(path.read_text(), split_at)

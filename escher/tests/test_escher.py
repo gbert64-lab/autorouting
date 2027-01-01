@@ -100,6 +100,54 @@ class EscherLoopTests(unittest.TestCase):
         report = json.loads(proc.stdout)
         self.assertTrue(report["ok"])
 
+    def test_folder_discovers_tests_inside_a_tests_directory(self) -> None:
+        target = self.tmp / "pkg"
+        tests = target / "tests"
+        tests.mkdir(parents=True)
+        (target / "collect.py").write_text(
+            "def collect(item, bucket=[]):\n"
+            "    bucket.append(item)\n"
+            "    return list(bucket)\n"
+        )
+        (tests / "test_collect.py").write_text(
+            "import sys\n"
+            "import unittest\n"
+            "from pathlib import Path\n"
+            "sys.path.insert(0, str(Path(__file__).resolve().parents[1]))\n"
+            "import collect\n"
+            "class TestCollect(unittest.TestCase):\n"
+            "    def test_explicit_bucket(self):\n"
+            "        self.assertEqual(collect.collect('a', []), ['a'])\n"
+        )
+        before = (target / "collect.py").read_bytes()
+        proc = run_cli("run", "--target", str(target))
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        result = json.loads(proc.stdout.split("Winner written")[0])
+        self.assertEqual(result["harness_kind"], "tests")
+        self.assertTrue(result["harness"]["ok"])
+        self.assertGreaterEqual(result["harness"]["tests_ran"], 1)
+        self.assertGreater(result["quality_before"], 0.0)
+        self.assertFalse(result["reverted"])
+        self.assertEqual((target / "collect.py").read_bytes(), before)
+        best = ESCHER / "runs" / result["run_id"] / "best" / "collect.py"
+        self.assertIn("bucket=None", best.read_text())
+
+    def test_zero_collected_tests_fall_back_to_characterization(self) -> None:
+        target = self.tmp / "emptytests"
+        tests = target / "tests"
+        tests.mkdir(parents=True)
+        (target / "add.py").write_text("def add(left, right):\n    return left + right\n")
+        (tests / "test_nothing.py").write_text("VALUE = 1\n")
+        proc = run_cli("run", "--target", str(target))
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        result = json.loads(proc.stdout.split("No measurable")[0])
+        self.assertTrue(result["reverted"])
+        self.assertEqual(result["harness_kind"], "auto_characterization")
+        self.assertEqual(result["harness"]["fallback_from"], "tests")
+        self.assertEqual(result["harness"]["tests_ran"], 0)
+        self.assertIn("NO TESTS RAN", result["harness"]["fallback_reason"])
+        self.assertGreater(result["quality_before"], 0.0)
+
     def test_meta_reverts_policy_when_holdout_does_not_improve(self) -> None:
         before = (ESCHER / "policy.py").read_bytes()
         proc = run_cli("meta")

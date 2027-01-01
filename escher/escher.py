@@ -59,13 +59,26 @@ def cmd_run(target: Path | None) -> int:
         result["note"] = "Non-Python target copied and left unchanged."
     elif kind == "folder":
         result["note"] = "Python files were eligible. Non-Python files were copied and left unchanged."
+    if target == HERE:
+        self_dir = run_dir / "self_meta"
+        self_dir.mkdir()
+        meta_result = run_meta(self_dir)
+        result["self_lane"] = {
+            "ring0": "frozen",
+            "editable": ["policy.py"],
+            "meta": meta_result,
+        }
+        result["note"] = (
+            "Self-run: Ring 0 stayed frozen. Editable policy was eligible, "
+            "and Meta-RSI ran on a shadow copy."
+        )
     (run_dir / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))
-    if result.get("reverted"):
-        print("No measurable program improvement. Target bytes were left unchanged.")
-    else:
+    if result.get("packet"):
         print(f"Winner written under {run_dir / 'best'}. Status PENDING_DESK_AUDIT_AND_HUMAN_TAP.")
         print(f"Apply with: python3 escher/escher.py apply --run {run_id}")
+    else:
+        print("No measurable program improvement. Target bytes were left unchanged.")
     return 0
 
 

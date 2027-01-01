@@ -18,5 +18,5 @@ POLICY = {
         "unused_local",
         "split_complex",
     ],
-    "harness_timeout_s": 20,
+    "harness_timeout_s": 90,
 }
