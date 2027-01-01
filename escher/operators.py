@@ -385,15 +385,139 @@ def _apply(source: str, transformer: ast.NodeTransformer) -> str | None:
 OPERATORS: dict[str, Callable[..., str | None]] = {}
 
 
+def _offset(source: str, lineno: int, col: int) -> int:
+    lines = source.splitlines(keepends=True)
+    return sum(len(line) for line in lines[: lineno - 1]) + col
+
+
+def _mutable_default_source(source: str) -> str | None:
+    tree = ast.parse(source)
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        positional = list(node.args.posonlyargs) + list(node.args.args)
+        defaults = list(node.args.defaults)
+        offset = len(positional) - len(defaults)
+        chosen = None
+        for index, default in enumerate(defaults):
+            kind = _mutable_kind(default)
+            if kind is None:
+                continue
+            chosen = (positional[offset + index].arg, kind, default)
+            break
+        if chosen is None:
+            for arg, default in zip(node.args.kwonlyargs, node.args.kw_defaults):
+                if default is None:
+                    continue
+                kind = _mutable_kind(default)
+                if kind is None:
+                    continue
+                chosen = (arg.arg, kind, default)
+                break
+        if chosen is None:
+            continue
+        name, kind, default = chosen
+        start = _offset(source, default.lineno, default.col_offset)
+        end = _offset(source, default.end_lineno, default.end_col_offset)
+        body0 = node.body[0]
+        insert_at_line = body0.lineno
+        if (
+            isinstance(body0, ast.Expr)
+            and isinstance(body0.value, ast.Constant)
+            and isinstance(body0.value.value, str)
+            and len(node.body) > 1
+        ):
+            insert_at_line = node.body[1].lineno
+        lines = source.splitlines(keepends=True)
+        indent = _line_indent(lines[body0.lineno - 1])
+        guard = (
+            f"{indent}if {name} is None:\n"
+            f"{indent}    {name} = {kind}\n"
+        )
+        insert_at = sum(len(line) for line in lines[: insert_at_line - 1])
+        updated = source[:start] + "None" + source[end:]
+        if insert_at >= end:
+            insert_at += len("None") - (end - start)
+        elif insert_at > start:
+            return None
+        return updated[:insert_at] + guard + updated[insert_at:]
+    return None
+
+
+def _replace_node_source(source: str, node: ast.AST, new_text: str) -> str:
+    start = _offset(source, node.lineno, node.col_offset)
+    end = _offset(source, node.end_lineno, node.end_col_offset)
+    return source[:start] + new_text + source[end:]
+
+
+def _bare_except_source(source: str) -> str | None:
+    tree = ast.parse(source)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ExceptHandler) and node.type is None:
+            lines = source.splitlines(keepends=True)
+            line = lines[node.lineno - 1]
+            if "except:" not in line:
+                return None
+            lines[node.lineno - 1] = line.replace("except:", "except Exception:", 1)
+            return "".join(lines)
+    return None
+
+
+def _none_compare_source(source: str) -> str | None:
+    tree = ast.parse(source)
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Compare) or len(node.ops) != 1 or len(node.comparators) != 1:
+            continue
+        right = node.comparators[0]
+        if not isinstance(right, ast.Constant) or right.value is not None:
+            continue
+        segment = ast.get_source_segment(source, node)
+        if segment is None:
+            return None
+        if isinstance(node.ops[0], ast.Eq) and "==" in segment:
+            return _replace_node_source(source, node, segment.replace("==", "is", 1))
+        if isinstance(node.ops[0], ast.NotEq) and "!=" in segment:
+            return _replace_node_source(source, node, segment.replace("!=", "is not", 1))
+    return None
+
+
+def _unused_local_source(source: str) -> str | None:
+    tree = ast.parse(source)
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        loaded = {
+            child.id
+            for child in ast.walk(node)
+            if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Load)
+        }
+        for stmt in node.body:
+            if (
+                isinstance(stmt, ast.Assign)
+                and len(stmt.targets) == 1
+                and isinstance(stmt.targets[0], ast.Name)
+                and isinstance(stmt.value, (ast.Constant, ast.Name))
+                and stmt.targets[0].id not in loaded
+                and not stmt.targets[0].id.startswith("_")
+                and stmt.lineno == stmt.end_lineno
+            ):
+                lines = source.splitlines(keepends=True)
+                del lines[stmt.lineno - 1]
+                if not lines:
+                    return "pass\n"
+                return "".join(lines)
+    return None
+
+
 def apply_operator(name: str, source: str, split_at: int = 8) -> str | None:
     if name == "mutable_default":
-        return _apply(source, _MutableDefault())
+        return _mutable_default_source(source)
     if name == "bare_except":
-        return _apply(source, _BareExcept())
+        return _bare_except_source(source)
     if name == "unused_local":
-        return _apply(source, _UnusedLocal())
+        return _unused_local_source(source)
     if name == "none_compare":
-        return _apply(source, _NoneCompare())
+        return _none_compare_source(source)
     if name == "split_complex":
         return _apply(source, _SplitComplex(split_at))
     if name == "extract_block":

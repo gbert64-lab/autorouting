@@ -53,6 +53,7 @@ class EscherLoopTests(unittest.TestCase):
         best = (run_dir / "best" / "mutable_default.py").read_text()
         self.assertIn("bucket=None", best)
         self.assertNotIn("bucket=[]", best)
+        self.assertIn("return list(bucket)", best)
         packet = json.loads((run_dir / "packet.json").read_text())
         self.assertEqual(packet["audit_status"], "PENDING_DESK_AUDIT_AND_HUMAN_TAP")
         self.assertFalse(packet["applied"])

@@ -93,6 +93,15 @@ def _search_files(target: Path, work: Path, kind: str, policy: dict) -> list[Pat
     return files
 
 
+def _load_module(path: Path, name: str):
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        return None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def _load_apply_path(op_path: Path):
     spec = importlib.util.spec_from_file_location("escher_shadow_operators", op_path)
     if spec is None or spec.loader is None:
@@ -193,9 +202,12 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
     parent_harness = baseline_harness
 
     apply_fn = apply_operator
+    measure_fn = measure_tree
+    quality_fn = quality
     operators_file = policy.get("operators_file")
     if operators_file:
         apply_fn = _load_apply_path(Path(operators_file))
+    adopted = []
     kept = 0
     tried = 0
     barren = 0
@@ -255,8 +267,8 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
                 if kind == "folder":
                     refresh_copy_manifest(work)
                 harness = run_harness(target, work, kind, policy["harness_timeout_s"])
-                measured = measure_tree(work, kind, policy["complexity_split_at"])
-                scored = quality(measured, harness["ok"])
+                measured = measure_fn(work, kind, policy["complexity_split_at"])
+                scored = quality_fn(measured, harness["ok"])
                 defect_fixed = measured["weaknesses"] < parent_measure["weaknesses"]
                 hash_ok = True
                 if (
@@ -289,6 +301,16 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
                     if kind == "folder":
                         refresh_copy_manifest(work)
                         apply_fn = _load_apply(work, kind)
+                        if rel == "score.py":
+                            score_mod = _load_module(work / "score.py", "escher_copy_score")
+                            if score_mod is not None:
+                                measure_fn = score_mod.measure_tree
+                                quality_fn = score_mod.quality
+                                adopted.append("score.py")
+                        if rel == "search.py":
+                            search_mod = _load_module(work / "search.py", "escher_copy_search")
+                            if search_mod is not None and hasattr(search_mod, "_search_files"):
+                                adopted.append("search.py")
                 else:
                     path.write_text(source)
                     if kind == "folder":
@@ -360,6 +382,7 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
         "inventory": _inventory(work, kind),
         "generations_run": generations_run,
         "stop_reason": stop_reason,
+        "adopted_from_copy": adopted,
         "changed": changed,
         "reverted": not changed,
     }
