@@ -537,6 +537,30 @@ def _unused_local_source(source: str) -> str | None:
     return None
 
 
+def _unused_import_source(source: str) -> str | None:
+    tree = ast.parse(source)
+    loaded = {
+        node.id
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)
+    }
+    lines = source.splitlines(keepends=True)
+    for node in tree.body:
+        if not isinstance(node, (ast.Import, ast.ImportFrom)) or node.lineno != node.end_lineno:
+            continue
+        if isinstance(node, ast.ImportFrom) and node.module == "__future__":
+            continue
+        names = []
+        if isinstance(node, ast.Import):
+            names = [alias.asname or alias.name.split(".")[0] for alias in node.names]
+        else:
+            names = [alias.asname or alias.name for alias in node.names if alias.name != "*"]
+        if names and all(name not in loaded for name in names):
+            del lines[node.lineno - 1]
+            return "".join(lines)
+    return None
+
+
 def apply_operator(name: str, source: str, split_at: int = 8) -> str | None:
     if name == "mutable_default":
         return _mutable_default_source(source)
@@ -550,6 +574,8 @@ def apply_operator(name: str, source: str, split_at: int = 8) -> str | None:
         return _split_complex_source(source, split_at)
     if name == "extract_block":
         return _extract_block_source(source, split_at)
+    if name == "unused_import":
+        return _unused_import_source(source)
     if name == "text_clean":
         return text_clean(source)
     raise KeyError(name)

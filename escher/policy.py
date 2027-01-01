@@ -23,6 +23,7 @@ POLICY = {
         "none_compare",
         "split_complex",
         "extract_block",
+        "unused_import",
         "text_clean",
     ],
     "harness_timeout_s": 180,

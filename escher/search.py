@@ -50,8 +50,6 @@ def _python_files(target: Path, work: Path, kind: str, policy: dict) -> list[Pat
         if path.stat().st_size > policy["max_file_bytes"]:
             continue
         files.append(path)
-        if len(files) >= policy["max_files"]:
-            break
     return files
 
 

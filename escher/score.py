@@ -31,6 +31,7 @@ def measure_source(source: str, split_at: int) -> dict:
     bare = 0
     unused = 0
     none_equals = 0
+    unused_imports = _unused_imports(tree)
     high = 0
     total_cyclo = 0
     functions = 0
@@ -50,12 +51,13 @@ def measure_source(source: str, split_at: int) -> dict:
             right = node.comparators[0]
             if isinstance(right, ast.Constant) and right.value is None and isinstance(node.ops[0], (ast.Eq, ast.NotEq)):
                 none_equals += 1
-    weaknesses = mutable + bare + unused + none_equals + high
+    weaknesses = mutable + bare + unused + none_equals + unused_imports + high
     return {
         "mutable_defaults": mutable,
         "bare_excepts": bare,
         "unused_locals": unused,
         "none_equals": none_equals,
+        "unused_imports": unused_imports,
         "high_complexity": high,
         "weaknesses": weaknesses,
         "cyclomatic": total_cyclo,
@@ -70,6 +72,32 @@ def measure_source(source: str, split_at: int) -> dict:
         "functions": functions,
         "text_defects": 0,
     }
+
+
+def _unused_imports(tree: ast.AST) -> int:
+    loaded = {
+        node.id
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)
+    }
+    unused = 0
+    body = tree.body if isinstance(tree, ast.Module) else []
+    for node in body:
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                name = alias.asname or alias.name.split(".")[0]
+                if name not in loaded:
+                    unused += 1
+        elif isinstance(node, ast.ImportFrom):
+            if node.module == "__future__":
+                continue
+            for alias in node.names:
+                if alias.name == "*":
+                    continue
+                name = alias.asname or alias.name
+                if name not in loaded:
+                    unused += 1
+    return unused
 
 
 def _unused_locals(fn: ast.AST) -> int:
@@ -99,6 +127,7 @@ def measure_tree(root: Path, kind: str, split_at: int) -> dict:
         "bare_excepts": 0,
         "unused_locals": 0,
         "none_equals": 0,
+        "unused_imports": 0,
         "high_complexity": 0,
         "weaknesses": 0,
         "cyclomatic": 0,

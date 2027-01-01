@@ -211,6 +211,17 @@ class EscherLoopTests(unittest.TestCase):
         best = (ESCHER / "runs" / result["run_id"] / "best" / "notes.ts").read_text()
         self.assertEqual(best, "export const note = 1;\n")
 
+    def test_unused_import_is_removed_without_rewriting_the_file(self) -> None:
+        target = self.tmp / "imports.py"
+        target.write_text("import math\n\ndef add(left, right):\n    return left + right\n")
+        proc = run_cli("run", "--target", str(target))
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        result = json.loads(proc.stdout.split("Winner written")[0])
+        best = (ESCHER / "runs" / result["run_id"] / "best" / "imports.py").read_text()
+        self.assertNotIn("import math", best)
+        self.assertIn("return left + right", best)
+        self.assertIn("import math", target.read_text())
+
     def test_meta_reverts_policy_when_holdout_does_not_improve(self) -> None:
         before = (ESCHER / "policy.py").read_bytes()
         proc = run_cli("meta")
