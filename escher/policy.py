@@ -8,7 +8,11 @@ from __future__ import annotations
 POLICY = {
     "policy_version": "escher-v1-program",
     "min_quality_gain": 0.01,
-    "max_generations": 6,
+    "max_generations": 12,
+    "barren_generations": 3,
+    "wall_clock_s": 180,
+    "meta_rounds": 4,
+    "meta_barren_rounds": 2,
     "max_files": 80,
     "max_file_bytes": 200_000,
     "complexity_split_at": 8,
@@ -16,7 +20,8 @@ POLICY = {
         "mutable_default",
         "bare_except",
         "unused_local",
+        "none_compare",
         "split_complex",
     ],
-    "harness_timeout_s": 90,
+    "harness_timeout_s": 180,
 }

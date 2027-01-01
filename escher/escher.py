@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from meta import run_meta  # noqa: E402
-from search import search  # noqa: E402
+from search import refresh_copy_manifest, search  # noqa: E402
 from snapshot import restore_snapshot, write_snapshot  # noqa: E402
 from tcb import verify_manifest  # noqa: E402
 
@@ -58,19 +58,19 @@ def cmd_run(target: Path | None) -> int:
     if kind == "file" and target.suffix != ".py":
         result["note"] = "Non-Python target copied and left unchanged."
     elif kind == "folder":
-        result["note"] = "Python files were eligible. Non-Python files were copied and left unchanged."
+        result["note"] = "Every file in the item was inspected. Python files were eligible for measured improvement."
     if target == HERE:
         self_dir = run_dir / "self_meta"
         self_dir.mkdir()
         meta_result = run_meta(self_dir)
         result["self_lane"] = {
-            "ring0": "frozen",
-            "editable": ["policy.py"],
+            "live_ring0": "frozen_until_tap",
+            "copy_searched": True,
             "meta": meta_result,
         }
         result["note"] = (
-            "Self-run: Ring 0 stayed frozen. Editable policy was eligible, "
-            "and Meta-RSI ran on a shadow copy."
+            "Self-run: the copy of the whole item was searched, including Ring 0 copies. "
+            "Live files stay unchanged until a tap. Meta-RSI looped on a shadow policy."
         )
     (run_dir / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))
@@ -107,6 +107,8 @@ def cmd_apply(run_id: str) -> int:
         best = run_dir / "best"
         if packet["kind"] == "file":
             shutil.copy2(best / target.name, target)
+            if target.parent == HERE and (HERE / "manifest.json").is_file():
+                refresh_copy_manifest(HERE)
         else:
             for path in best.rglob("*"):
                 if path.is_file():

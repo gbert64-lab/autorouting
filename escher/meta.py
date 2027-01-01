@@ -27,51 +27,76 @@ def _holdout_score(policy: dict) -> float:
     return round(total, 4)
 
 
+def _candidates(base: dict, round_no: int) -> list[dict]:
+    out = []
+    stricter = dict(base)
+    stricter["policy_version"] = f"escher-r{round_no}-strict"
+    stricter["min_quality_gain"] = float(base["min_quality_gain"]) + 0.05
+    out.append(stricter)
+    wider = dict(base)
+    wider["policy_version"] = f"escher-r{round_no}-wider"
+    wider["barren_generations"] = int(base.get("barren_generations", 3)) + 1
+    wider["max_generations"] = int(base["max_generations"]) + 2
+    out.append(wider)
+    eager = dict(base)
+    eager["policy_version"] = f"escher-r{round_no}-eager"
+    eager["min_quality_gain"] = 0.0
+    out.append(eager)
+    return out
+
+
 def run_meta(run_dir: Path) -> dict:
     live = dict(POLICY)
     baseline = _holdout_score(live)
-    candidates = []
-    stricter = dict(live)
-    stricter["policy_version"] = "escher-v1-strict"
-    stricter["min_quality_gain"] = 50.0
-    candidates.append(stricter)
-    without_fix = dict(live)
-    without_fix["policy_version"] = "escher-v1-no-mutable"
-    without_fix["operators"] = [name for name in live["operators"] if name != "mutable_default"]
-    candidates.append(without_fix)
-    eager = dict(live)
-    eager["policy_version"] = "escher-v2-eager"
-    eager["min_quality_gain"] = 0.0
-    candidates.append(eager)
-
     history = run_dir / "history.jsonl"
+    current = dict(live)
     best = None
     best_score = baseline
     rows = []
-    for cand in candidates:
-        score = _holdout_score(cand)
-        improved = score > best_score
-        rows.append({
-            "policy_version": cand["policy_version"],
-            "holdout_gain": score,
-            "result": "keep" if improved else "revert",
-        })
-        with history.open("a") as fh:
-            fh.write(json.dumps({
-                "operator": "meta_policy",
+    barren = 0
+    rounds_run = 0
+    stop_reason = "round_cap"
+    for round_no in range(1, int(live.get("meta_rounds", 4)) + 1):
+        rounds_run = round_no
+        kept_this_round = False
+        for cand in _candidates(current, round_no):
+            score = _holdout_score(cand)
+            improved = score > best_score
+            row = {
+                "round": round_no,
                 "policy_version": cand["policy_version"],
                 "holdout_gain": score,
-                "baseline_gain": baseline,
                 "result": "keep" if improved else "revert",
-            }, sort_keys=True) + "\n")
-        if improved:
-            best = cand
-            best_score = score
+            }
+            rows.append(row)
+            with history.open("a") as fh:
+                fh.write(json.dumps({
+                    "operator": "meta_policy",
+                    "round": round_no,
+                    "policy_version": cand["policy_version"],
+                    "holdout_gain": score,
+                    "baseline_gain": best_score,
+                    "result": "keep" if improved else "revert",
+                }, sort_keys=True) + "\n")
+            if improved:
+                best = cand
+                best_score = score
+                current = dict(cand)
+                kept_this_round = True
+        if kept_this_round:
+            barren = 0
+        else:
+            barren += 1
+            if barren >= int(live.get("meta_barren_rounds", 2)):
+                stop_reason = "barren"
+                break
 
     result = {
         "baseline_holdout_gain": baseline,
         "best_holdout_gain": best_score,
         "reverted": best is None,
+        "rounds_run": rounds_run,
+        "stop_reason": stop_reason,
         "tried": rows,
     }
     shadow = run_dir / "shadow_policy.py"

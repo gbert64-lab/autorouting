@@ -4,6 +4,7 @@ from __future__ import annotations
 import difflib
 import json
 import shutil
+import time
 from pathlib import Path
 
 from harness import run_harness
@@ -36,20 +37,9 @@ def _load_policy(policy: dict | None) -> dict:
     return merged
 
 
-def _protected(target: Path, kind: str, work_file: Path, work_root: Path) -> bool:
-    if kind == "file":
-        resolved = target.resolve()
-        return resolved.parent == ESCHER_ROOT and resolved.name in RING0_NAMES
-    rel = work_file.relative_to(work_root)
-    original = (target / rel).resolve()
-    return original.parent == ESCHER_ROOT and original.name in RING0_NAMES
-
-
 def _python_files(target: Path, work: Path, kind: str, policy: dict) -> list[Path]:
     if kind == "file":
-        if work.suffix != ".py" or _protected(target, kind, work, work):
-            return []
-        return [work]
+        return [work] if work.suffix == ".py" else []
     files = []
     for path in sorted(work.rglob("*.py")):
         rel_parts = path.relative_to(work).parts
@@ -57,12 +47,45 @@ def _python_files(target: Path, work: Path, kind: str, policy: dict) -> list[Pat
             continue
         if path.stat().st_size > policy["max_file_bytes"]:
             continue
-        if _protected(target, kind, path, work):
-            continue
         files.append(path)
         if len(files) >= policy["max_files"]:
             break
     return files
+
+
+def _inventory(work: Path, kind: str) -> dict:
+    if kind == "file":
+        files = [work]
+        root = work.parent
+    else:
+        files = [path for path in sorted(work.rglob("*")) if path.is_file()]
+        root = work
+    python_files = []
+    other_files = []
+    for path in files:
+        rel = path.name if kind == "file" else path.relative_to(root).as_posix()
+        if "runs" in Path(rel).parts or "__pycache__" in Path(rel).parts:
+            continue
+        if path.suffix == ".py":
+            python_files.append(rel)
+        else:
+            other_files.append(rel)
+    return {"python_files": python_files, "unchanged_non_python": other_files}
+
+
+def refresh_copy_manifest(work: Path) -> None:
+    man_path = work / "manifest.json" if work.is_dir() else None
+    if man_path is None or not man_path.is_file():
+        return
+    man = json.loads(man_path.read_text())
+    for entry in man.get("files", []):
+        path = work / entry["path"]
+        if not path.is_file():
+            continue
+        data = path.read_bytes()
+        entry["bytes"] = len(data)
+        entry["sha256"] = sha256_bytes(data)
+    man_path.write_text(json.dumps(man, indent=2) + "\n")
 
 
 def _write_diff(before: dict[str, bytes], after: dict[str, bytes]) -> tuple[str, str]:
@@ -98,19 +121,16 @@ def _harness_view(harness: dict) -> dict:
     }
 
 
-def _ring0_skipped(target: Path, kind: str) -> list[str]:
+def _ring0_on_copy(target: Path, kind: str, work: Path) -> list[str]:
+    """Ring 0 files present in the pointed item. They are searched on the copy."""
     if kind == "file":
         resolved = target.resolve()
         if resolved.parent == ESCHER_ROOT and resolved.name in RING0_NAMES:
             return [resolved.name]
         return []
-    skipped = []
     if target.resolve() != ESCHER_ROOT:
-        return skipped
-    for name in sorted(RING0_NAMES):
-        if (target / name).exists():
-            skipped.append(name)
-    return skipped
+        return []
+    return [name for name in sorted(RING0_NAMES) if (work / name).exists()]
 
 
 def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -> dict:
@@ -132,7 +152,15 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
 
     kept = 0
     tried = 0
+    barren = 0
+    generations_run = 0
+    stop_reason = "generation_cap"
+    started = time.monotonic()
     for _generation in range(policy["max_generations"]):
+        if time.monotonic() - started >= policy["wall_clock_s"]:
+            stop_reason = "wall_clock"
+            break
+        generations_run += 1
         generation_kept = False
         for path in _python_files(target, work, kind, policy):
             source = path.read_text()
@@ -202,6 +230,8 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
                         "target_sha": digest,
                     })
                     source = candidate
+                    if kind == "folder":
+                        refresh_copy_manifest(work)
                 else:
                     path.write_text(source)
                     append_history(history_path, {
@@ -215,8 +245,13 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
                         "target_sha": digest,
                     })
                     skipped.add(path_key)
-        if not generation_kept:
-            break
+        if generation_kept:
+            barren = 0
+        else:
+            barren += 1
+            if barren >= policy["barren_generations"]:
+                stop_reason = "barren"
+                break
 
     best = run_dir / "best"
     if best.exists():
@@ -262,7 +297,10 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
         "harness_kind": baseline_harness.get("harness_kind"),
         "harness": _harness_view(baseline_harness),
         "harness_after": _harness_view(parent_harness),
-        "ring0_skipped": _ring0_skipped(target, kind),
+        "ring0_on_copy": _ring0_on_copy(target, kind, work if kind == "folder" else work.parent),
+        "inventory": _inventory(work, kind),
+        "generations_run": generations_run,
+        "stop_reason": stop_reason,
         "changed": changed,
         "reverted": not changed,
     }

@@ -30,6 +30,7 @@ def measure_source(source: str, split_at: int) -> dict:
     mutable = 0
     bare = 0
     unused = 0
+    none_equals = 0
     high = 0
     total_cyclo = 0
     functions = 0
@@ -45,11 +46,16 @@ def measure_source(source: str, split_at: int) -> dict:
             unused += _unused_locals(node)
         elif isinstance(node, ast.ExceptHandler) and node.type is None:
             bare += 1
-    weaknesses = mutable + bare + unused + high
+        elif isinstance(node, ast.Compare) and len(node.ops) == 1 and len(node.comparators) == 1:
+            right = node.comparators[0]
+            if isinstance(right, ast.Constant) and right.value is None and isinstance(node.ops[0], (ast.Eq, ast.NotEq)):
+                none_equals += 1
+    weaknesses = mutable + bare + unused + none_equals + high
     return {
         "mutable_defaults": mutable,
         "bare_excepts": bare,
         "unused_locals": unused,
+        "none_equals": none_equals,
         "high_complexity": high,
         "weaknesses": weaknesses,
         "cyclomatic": total_cyclo,
@@ -83,6 +89,7 @@ def measure_tree(root: Path, kind: str, split_at: int) -> dict:
         "mutable_defaults": 0,
         "bare_excepts": 0,
         "unused_locals": 0,
+        "none_equals": 0,
         "high_complexity": 0,
         "weaknesses": 0,
         "cyclomatic": 0,

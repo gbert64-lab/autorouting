@@ -151,6 +151,26 @@ def _cyclo(node: ast.AST) -> int:
     return score
 
 
+class _NoneCompare(ast.NodeTransformer):
+    def __init__(self) -> None:
+        self.changed = 0
+
+    def visit_Compare(self, node: ast.Compare) -> ast.AST:
+        self.generic_visit(node)
+        if len(node.ops) != 1 or len(node.comparators) != 1:
+            return node
+        right = node.comparators[0]
+        if not isinstance(right, ast.Constant) or right.value is not None:
+            return node
+        if isinstance(node.ops[0], ast.Eq):
+            node.ops = [ast.Is()]
+            self.changed += 1
+        elif isinstance(node.ops[0], ast.NotEq):
+            node.ops = [ast.IsNot()]
+            self.changed += 1
+        return node
+
+
 class _SplitComplex(ast.NodeTransformer):
     def __init__(self, split_at: int) -> None:
         self.split_at = split_at
@@ -224,6 +244,8 @@ def apply_operator(name: str, source: str, split_at: int = 8) -> str | None:
         return _apply(source, _BareExcept())
     if name == "unused_local":
         return _apply(source, _UnusedLocal())
+    if name == "none_compare":
+        return _apply(source, _NoneCompare())
     if name == "split_complex":
         return _apply(source, _SplitComplex(split_at))
     raise KeyError(name)

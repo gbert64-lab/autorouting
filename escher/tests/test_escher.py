@@ -21,7 +21,7 @@ def run_cli(*args: str) -> subprocess.CompletedProcess:
         cwd=str(REPO),
         capture_output=True,
         text=True,
-        timeout=60,
+        timeout=180,
     )
 
 
@@ -147,6 +147,27 @@ class EscherLoopTests(unittest.TestCase):
         self.assertEqual(result["harness"]["tests_ran"], 0)
         self.assertIn("NO TESTS RAN", result["harness"]["fallback_reason"])
         self.assertGreater(result["quality_before"], 0.0)
+
+    def test_loop_keeps_searching_after_a_keep(self) -> None:
+        target = self._copy("mutable_default.py")
+        target.write_text(
+            "def collect(item, bucket=[]):\n"
+            "    bucket.append(item)\n"
+            "    return list(bucket)\n"
+            "\n"
+            "def same(value):\n"
+            "    return value == None\n"
+        )
+        proc = run_cli("run", "--target", str(target))
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        result = json.loads(proc.stdout.split("Winner written")[0])
+        self.assertGreaterEqual(result["kept"], 2)
+        self.assertGreaterEqual(result["generations_run"], 2)
+        self.assertIn(result["stop_reason"], {"barren", "generation_cap", "wall_clock"})
+        best = (ESCHER / "runs" / result["run_id"] / "best" / "mutable_default.py").read_text()
+        self.assertIn("bucket=None", best)
+        self.assertIn("value is None", best)
+        self.assertIn("bucket=[]", target.read_text())
 
     def test_meta_reverts_policy_when_holdout_does_not_improve(self) -> None:
         before = (ESCHER / "policy.py").read_bytes()
