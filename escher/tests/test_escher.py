@@ -173,6 +173,115 @@ class EscherLoopTests(unittest.TestCase):
         self.assertIn("value is None", best)
         self.assertIn("bucket=[]", target.read_text())
 
+    def test_discovery_counts_bool_compares_and_leaves_integers_alone(self) -> None:
+        sys.path.insert(0, str(ESCHER))
+        from search import _discover
+        target = self.tmp / "scan"
+        target.mkdir()
+        (target / "flags.py").write_text(
+            "def ready(flag):\n"
+            "    return flag == True\n"
+            "\n"
+            "def zero(count):\n"
+            "    return count == 0\n"
+        )
+        found = _discover([target / "flags.py"], target, "folder", ["extract_block"])
+        self.assertEqual(found["true_compare"], 1)
+        self.assertIn("true_compare", found["uncovered"])
+        self.assertIn("high_complexity", found)
+
+    def test_extract_keeps_a_script_runnable_and_can_split_a_method(self) -> None:
+        target = self.tmp / "scripted"
+        tests = target / "tests"
+        tests.mkdir(parents=True)
+        (target / "scripted.py").write_text(
+            "class Worker:\n"
+            "    def decide(self, a, b, c, d, e, out):\n"
+            "        if a:\n"
+            "            if b:\n"
+            "                out.append(1)\n"
+            "        if c:\n"
+            "            out.append(2)\n"
+            "        if d:\n"
+            "            out.append(3)\n"
+            "        if e:\n"
+            "            out.append(4)\n"
+            "        if a and c:\n"
+            "            out.append(5)\n"
+            "        return out\n"
+            "\n"
+            "def main():\n"
+            "    print(Worker().decide(True, True, True, True, True, []))\n"
+            "\n"
+            "if __name__ == \"__main__\":\n"
+            "    main()\n"
+        )
+        (tests / "test_scripted.py").write_text(
+            "import sys\n"
+            "import unittest\n"
+            "from pathlib import Path\n"
+            "sys.path.insert(0, str(Path(__file__).resolve().parents[1]))\n"
+            "import scripted\n"
+            "class TestScripted(unittest.TestCase):\n"
+            "    def test_decide(self):\n"
+            "        self.assertEqual(\n"
+            "            scripted.Worker().decide(True, True, True, True, True, []),\n"
+            "            [1, 2, 3, 4, 5],\n"
+            "        )\n"
+        )
+        proc = run_cli("run", "--target", str(target))
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        result = json.loads(proc.stdout.split("Winner written")[0])
+        self.assertFalse(result["reverted"])
+        best_path = ESCHER / "runs" / result["run_id"] / "best" / "scripted.py"
+        best = best_path.read_text()
+        self.assertIn("_escher_extract_", best)
+        self.assertLess(best.index("def _escher_extract_"), best.index("if __name__"))
+        ran = subprocess.run([sys.executable, str(best_path)], capture_output=True, text=True, timeout=30)
+        self.assertEqual(ran.returncode, 0, ran.stderr)
+        self.assertIn("1", ran.stdout)
+
+    def test_extract_return_splits_a_returning_branch(self) -> None:
+        target = self.tmp / "returns"
+        tests = target / "tests"
+        tests.mkdir(parents=True)
+        (target / "choose.py").write_text(
+            "def choose(a, b, c, d, e, f, g):\n"
+            "    if a:\n"
+            "        if b:\n"
+            "            return 1\n"
+            "        return 2\n"
+            "    if c:\n"
+            "        return 3\n"
+            "    if d:\n"
+            "        return 4\n"
+            "    if e:\n"
+            "        return 5\n"
+            "    if f:\n"
+            "        return 6\n"
+            "    if g:\n"
+            "        return 7\n"
+            "    return 0\n"
+        )
+        (tests / "test_choose.py").write_text(
+            "import sys\n"
+            "import unittest\n"
+            "from pathlib import Path\n"
+            "sys.path.insert(0, str(Path(__file__).resolve().parents[1]))\n"
+            "import choose\n"
+            "class TestChoose(unittest.TestCase):\n"
+            "    def test_branches(self):\n"
+            "        self.assertEqual(choose.choose(True, True, False, False, False, False, False), 1)\n"
+            "        self.assertEqual(choose.choose(False, False, False, False, False, False, False), 0)\n"
+        )
+        proc = run_cli("run", "--target", str(target))
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        result = json.loads(proc.stdout.split("Winner written")[0])
+        self.assertFalse(result["reverted"])
+        best = (ESCHER / "runs" / result["run_id"] / "best" / "choose.py").read_text()
+        self.assertIn("_escher_extract_", best)
+        self.assertIn("return 0", (target / "choose.py").read_text())
+
     def test_extract_block_improves_a_complex_function(self) -> None:
         target = self.tmp / "complex.py"
         target.write_text(

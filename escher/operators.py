@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import textwrap
 from typing import Callable
 
 
@@ -305,6 +306,17 @@ class _ExtractBlock(ast.NodeTransformer):
         return node
 
 
+def _comprehension_targets(fn: ast.AST) -> set[str]:
+    names = set()
+    for child in ast.walk(fn):
+        if isinstance(child, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+            for generator in child.generators:
+                for node in ast.walk(generator.target):
+                    if isinstance(node, ast.Name):
+                        names.add(node.id)
+    return names
+
+
 def _function_locals(fn: ast.AST) -> set[str]:
     names = set()
     if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -314,21 +326,68 @@ def _function_locals(fn: ast.AST) -> set[str]:
             names.add(fn.args.vararg.arg)
         if fn.args.kwarg:
             names.add(fn.args.kwarg.arg)
+    bound = set(names)
     for child in ast.walk(fn):
         if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Store):
-            names.add(child.id)
-    return names
+            bound.add(child.id)
+        elif isinstance(child, ast.ExceptHandler) and child.name:
+            bound.add(child.name)
+    # Comprehension targets are not visible at the call site.
+    return (bound - _comprehension_targets(fn)) | names
 
 
 def _line_indent(line: str) -> str:
     return line[: len(line) - len(line.lstrip(" "))]
 
 
+def _searchable_functions(tree: ast.AST) -> list[ast.FunctionDef]:
+    """Top-level functions and methods. Nested functions stay in place."""
+    found: list[ast.FunctionDef] = []
+
+    def visit(node: ast.AST, nested: bool) -> None:
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, ast.FunctionDef):
+                if not nested and not child.name.startswith("_escher_"):
+                    found.append(child)
+                visit(child, True)
+            elif isinstance(child, ast.AsyncFunctionDef):
+                visit(child, True)
+            else:
+                visit(child, nested)
+
+    visit(tree, False)
+    found.sort(key=lambda fn: (-_cyclo(fn), fn.lineno))
+    return found
+
+
+def _insert_helper(lines: list[str], helper: list[str]) -> list[str]:
+    """Put a helper before a module main guard so a running script can call it."""
+    if lines and not lines[-1].endswith("\n"):
+        lines = list(lines)
+        lines[-1] += "\n"
+    insert_at = len(lines)
+    for index, line in enumerate(lines):
+        if line.startswith("if __name__"):
+            insert_at = index
+            break
+    helper_lines = list(helper)
+    if helper_lines and not helper_lines[0].startswith("\n"):
+        helper_lines.insert(0, "\n")
+    if helper_lines and not helper_lines[-1].endswith("\n"):
+        helper_lines[-1] += "\n"
+    placed = lines[:insert_at] + helper_lines
+    if insert_at < len(lines):
+        if placed and placed[-1].strip():
+            placed.append("\n")
+        placed.extend(lines[insert_at:])
+    return placed
+
+
 def _extract_block_source(source: str, split_at: int) -> str | None:
     tree = ast.parse(source)
     lines = source.splitlines(keepends=True)
-    for node in tree.body:
-        if not isinstance(node, ast.FunctionDef) or _cyclo(node) < split_at:
+    for node in _searchable_functions(tree):
+        if _cyclo(node) < split_at:
             continue
         for index, stmt in enumerate(node.body):
             if not isinstance(stmt, (ast.If, ast.For, ast.While, ast.With)):
@@ -347,7 +406,7 @@ def _extract_block_source(source: str, split_at: int) -> str | None:
             if not block:
                 continue
             indent = _line_indent(block[0])
-            helper_name = f"_escher_extract_{node.name}_{index}"
+            helper_name = f"_escher_extract_{node.name}_{node.lineno}_{index}"
             params = sorted((_loaded_names(stmt) - assigned) & _function_locals(node))
             call = f"{indent}{helper_name}({', '.join(params)})\n"
             helper = [f"\ndef {helper_name}({', '.join(params)}):\n"]
@@ -356,17 +415,15 @@ def _extract_block_source(source: str, split_at: int) -> str | None:
             if not helper[-1].endswith("\n"):
                 helper[-1] += "\n"
             new_lines = lines[:start] + [call] + lines[end:]
-            if new_lines and not new_lines[-1].endswith("\n"):
-                new_lines[-1] += "\n"
-            return "".join(new_lines + helper)
+            return "".join(_insert_helper(new_lines, helper))
     return None
 
 
 def _split_complex_source(source: str, split_at: int) -> str | None:
     tree = ast.parse(source)
     lines = source.splitlines(keepends=True)
-    for node in tree.body:
-        if not isinstance(node, ast.FunctionDef) or _cyclo(node) < split_at or len(node.body) < 3:
+    for node in _searchable_functions(tree):
+        if _cyclo(node) < split_at or len(node.body) < 3:
             continue
         last = node.body[-1]
         if not isinstance(last, ast.If) or _has_escape(last):
@@ -377,16 +434,14 @@ def _split_complex_source(source: str, split_at: int) -> str | None:
         if not block:
             continue
         indent = _line_indent(block[0])
-        helper_name = f"_escher_split_{node.name}"
+        helper_name = f"_escher_split_{node.name}_{node.lineno}"
         params = sorted(_loaded_names(last) & _function_locals(node))
         call = f"{indent}{helper_name}({', '.join(params)})\n"
         helper = [f"\ndef {helper_name}({', '.join(params)}):\n"]
         for line in block:
             helper.append("    " + line[len(indent) :] if line.startswith(indent) else "    " + line)
         new_lines = lines[:start] + [call] + lines[end:]
-        if new_lines and not new_lines[-1].endswith("\n"):
-            new_lines[-1] += "\n"
-        return "".join(new_lines + helper)
+        return "".join(_insert_helper(new_lines, helper))
     return None
 
 
@@ -561,6 +616,76 @@ def _unused_import_source(source: str) -> str | None:
     return None
 
 
+def _return_only_if(stmt: ast.AST) -> bool:
+    if not isinstance(stmt, ast.If):
+        return False
+    if isinstance(stmt.test, ast.Name) and stmt.test.id.startswith("_escher_flag"):
+        return False
+    if not any(isinstance(child, ast.Return) for child in ast.walk(stmt)):
+        return False
+    for child in ast.walk(stmt):
+        if isinstance(child, (ast.Assign, ast.AugAssign, ast.AnnAssign, ast.NamedExpr, ast.Break, ast.Continue, ast.Yield, ast.YieldFrom, ast.Raise, ast.Delete, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Global, ast.Nonlocal)):
+            return False
+    return _block_returns_or_ifs(stmt.body) and _block_returns_or_ifs(stmt.orelse)
+
+
+def _block_returns_or_ifs(body: list[ast.stmt]) -> bool:
+    for stmt in body:
+        if isinstance(stmt, ast.Return):
+            continue
+        if isinstance(stmt, ast.If) and _block_returns_or_ifs(stmt.body) and _block_returns_or_ifs(stmt.orelse):
+            continue
+        if isinstance(stmt, ast.Pass):
+            continue
+        return False
+    return True
+
+
+class _PackReturns(ast.NodeTransformer):
+    def visit_Return(self, node: ast.Return) -> ast.AST:
+        value = node.value if node.value is not None else ast.Constant(value=None)
+        return ast.Return(value=ast.Tuple(elts=[ast.Constant(value=True), value], ctx=ast.Load()))
+
+
+def _extract_return_source(source: str, split_at: int) -> str | None:
+    tree = ast.parse(source)
+    lines = source.splitlines(keepends=True)
+    for node in _searchable_functions(tree):
+        if _cyclo(node) < split_at:
+            continue
+        taken = _function_locals(node)
+        for index, stmt in enumerate(node.body):
+            if not _return_only_if(stmt):
+                continue
+            flag = f"_escher_flag_{node.lineno}_{index}"
+            value = f"_escher_value_{node.lineno}_{index}"
+            if flag in taken or value in taken:
+                continue
+            start = stmt.lineno - 1
+            end = stmt.end_lineno
+            block = lines[start:end]
+            if not block:
+                continue
+            indent = _line_indent(block[0])
+            helper_name = f"_escher_extract_{node.name}_{node.lineno}_{index}"
+            params = sorted(_loaded_names(stmt) & taken)
+            packed = _PackReturns().visit(ast.parse(textwrap.dedent("".join(block))).body[0])
+            ast.fix_missing_locations(packed)
+            helper_if = ast.unparse(packed)
+            helper = [f"\ndef {helper_name}({', '.join(params)}):\n"]
+            for line in helper_if.splitlines():
+                helper.append(f"    {line}\n")
+            helper.append("    return (False, None)\n")
+            call = (
+                f"{indent}{flag}, {value} = {helper_name}({', '.join(params)})\n"
+                f"{indent}if {flag}:\n"
+                f"{indent}    return {value}\n"
+            )
+            new_lines = lines[:start] + [call] + lines[end:]
+            return "".join(_insert_helper(new_lines, helper))
+    return None
+
+
 def apply_operator(name: str, source: str, split_at: int = 8) -> str | None:
     if name == "mutable_default":
         return _mutable_default_source(source)
@@ -574,6 +699,8 @@ def apply_operator(name: str, source: str, split_at: int = 8) -> str | None:
         return _split_complex_source(source, split_at)
     if name == "extract_block":
         return _extract_block_source(source, split_at)
+    if name == "extract_return":
+        return _extract_return_source(source, split_at)
     if name == "unused_import":
         return _unused_import_source(source)
     if name == "text_clean":

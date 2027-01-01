@@ -1,6 +1,7 @@
 """Search copies of a target, keep a measured improvement, revert the rest."""
 from __future__ import annotations
 
+import ast
 import difflib
 import json
 import shutil
@@ -13,7 +14,7 @@ import importlib.util
 
 from operators import apply_operator
 from policy import POLICY
-from score import measure_tree, quality
+from score import measure_source, measure_tree, quality
 from snapshot import copy_tree_from_snapshot
 from tcb import audit_source, new_forbidden, sha256_bytes
 
@@ -182,6 +183,67 @@ def _ring0_on_copy(target: Path, kind: str, work: Path) -> list[str]:
     return [name for name in sorted(RING0_NAMES) if (work / name).exists()]
 
 
+KIND_OPERATORS = {
+    "mutable_default": {"mutable_default"},
+    "bare_except": {"bare_except"},
+    "unused_local": {"unused_local"},
+    "none_compare": {"none_compare"},
+    "unused_import": {"unused_import"},
+    "high_complexity": {"split_complex", "extract_block", "extract_return"},
+    "text_defects": {"text_clean"},
+}
+
+
+def _is_bool_constant(node: ast.AST) -> bool:
+    return isinstance(node, ast.Constant) and (node.value is True or node.value is False)
+
+
+def _discover(files: list[Path], work: Path, kind: str, operators: list[str] | None = None) -> dict:
+    """Scan every searched file for weakness kinds, including kinds with no operator yet."""
+    counts = {
+        "mutable_default": 0,
+        "bare_except": 0,
+        "unused_local": 0,
+        "none_compare": 0,
+        "unused_import": 0,
+        "high_complexity": 0,
+        "true_compare": 0,
+        "text_defects": 0,
+    }
+    for path in files:
+        try:
+            source = path.read_text()
+        except (UnicodeDecodeError, OSError):
+            continue
+        if path.suffix != ".py":
+            counts["text_defects"] += sum(1 for line in source.splitlines() if line.rstrip() != line)
+            continue
+        try:
+            tree = ast.parse(source)
+        except SyntaxError:
+            continue
+        measured = measure_source(source, 8)
+        counts["mutable_default"] += measured["mutable_defaults"]
+        counts["bare_except"] += measured["bare_excepts"]
+        counts["unused_local"] += measured["unused_locals"]
+        counts["none_compare"] += measured["none_equals"]
+        counts["unused_import"] += measured.get("unused_imports", 0)
+        counts["high_complexity"] += measured["high_complexity"]
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Compare) or len(node.ops) != 1 or len(node.comparators) != 1:
+                continue
+            if not isinstance(node.ops[0], (ast.Eq, ast.NotEq)):
+                continue
+            if _is_bool_constant(node.left) or _is_bool_constant(node.comparators[0]):
+                counts["true_compare"] += 1
+    active = set(operators or [])
+    counts["uncovered"] = sorted(
+        name for name, count in counts.items()
+        if isinstance(count, int) and count and not (KIND_OPERATORS.get(name, set()) & active)
+    )
+    return counts
+
+
 def run_one_generation(
     target: Path,
     work: Path,
@@ -205,11 +267,18 @@ def run_one_generation(
     adopted = []
     search_mod = None
     files = _search_files(target, work, kind, policy)
+    discovered = _discover(files, work, kind, policy.get("operators"))
+    operators_for_run = list(policy["operators"])
+    for kind_name in discovered.get("uncovered", []):
+        for operator in sorted(KIND_OPERATORS.get(kind_name, set())):
+            if operator not in operators_for_run:
+                operators_for_run.append(operator)
     append_history(history_path, {
         "result": "generation",
         "generation": generation,
         "runner": runner_name,
         "files_searched": len(files),
+        "discovered": discovered,
         "target_sha": digest,
     })
     for path in files:
@@ -217,7 +286,7 @@ def run_one_generation(
             source = path.read_text()
         except (UnicodeDecodeError, OSError):
             continue
-        operators = policy["operators"] if path.suffix == ".py" else ["text_clean"]
+        operators = operators_for_run if path.suffix == ".py" else ["text_clean"]
         for operator in operators:
             rel = path.name if kind == "file" else path.relative_to(work).as_posix()
             path_key = f"{rel}:{operator}:{sha256_bytes(source.encode())}"

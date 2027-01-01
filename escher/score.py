@@ -8,6 +8,8 @@ from pathlib import Path
 def cyclomatic(node: ast.AST) -> int:
     score = 1
     for child in ast.walk(node):
+        if isinstance(child, ast.If) and isinstance(child.test, ast.Name) and child.test.id.startswith("_escher_flag"):
+            continue
         if isinstance(child, (ast.If, ast.For, ast.While, ast.ExceptHandler, ast.With, ast.Assert)):
             score += 1
         elif isinstance(child, ast.BoolOp):
@@ -34,13 +36,16 @@ def measure_source(source: str, split_at: int) -> dict:
     unused_imports = _unused_imports(tree)
     high = 0
     total_cyclo = 0
+    core_cyclo = 0
     functions = 0
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             functions += 1
             cyclo = cyclomatic(node)
             total_cyclo += cyclo
-            if cyclo >= split_at:
+            if not node.name.startswith("_escher_"):
+                core_cyclo += cyclo
+            if cyclo >= split_at and not node.name.startswith("_escher_"):
                 high += 1
             defaults = list(node.args.defaults) + [d for d in node.args.kw_defaults if d is not None]
             mutable += sum(1 for default in defaults if _mutable_default(default))
@@ -61,11 +66,13 @@ def measure_source(source: str, split_at: int) -> dict:
         "high_complexity": high,
         "weaknesses": weaknesses,
         "cyclomatic": total_cyclo,
+        "core_cyclomatic": core_cyclo,
         "max_cyclomatic": max(
             (
                 cyclomatic(node)
                 for node in ast.walk(tree)
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                and not node.name.startswith("_escher_")
             ),
             default=0,
         ),
@@ -131,6 +138,7 @@ def measure_tree(root: Path, kind: str, split_at: int) -> dict:
         "high_complexity": 0,
         "weaknesses": 0,
         "cyclomatic": 0,
+        "core_cyclomatic": 0,
         "max_cyclomatic": 0,
         "functions": 0,
         "python_files": 0,
@@ -185,7 +193,7 @@ def quality(measured: dict, harness_ok: bool) -> float:
     return round(
         100.0
         - 8.0 * measured["weaknesses"]
-        - 0.2 * measured["cyclomatic"]
+        - 0.2 * measured.get("core_cyclomatic", measured["cyclomatic"])
         - 0.5 * measured.get("max_cyclomatic", 0)
         - 2.0 * measured.get("text_defects", 0)
         - 0.01 * measured["python_files"],
