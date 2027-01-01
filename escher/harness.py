@@ -292,6 +292,28 @@ def characterize_target(work: Path, kind: str, timeout_s: int) -> dict:
 
 
 def run_harness(target: Path, work: Path, kind: str, timeout_s: int) -> dict:
+    if kind == "file" and work.suffix != ".py":
+        try:
+            work.read_text()
+        except (UnicodeDecodeError, OSError) as exc:
+            return {
+                "ok": False,
+                "kind": "text",
+                "harness_kind": "text",
+                "detail": str(exc),
+                "command": [],
+                "exit_code": 1,
+                "tests_ran": 0,
+            }
+        return {
+            "ok": True,
+            "kind": "text",
+            "harness_kind": "text",
+            "detail": "text file readable",
+            "command": [],
+            "exit_code": 0,
+            "tests_ran": 0,
+        }
     starts = discover_test_starts(target, work, kind)
     if starts:
         result = run_discovered(starts, timeout_s)

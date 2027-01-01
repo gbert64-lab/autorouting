@@ -225,6 +225,97 @@ class _SplitComplex(ast.NodeTransformer):
         return node
 
 
+def _assigned_names(node: ast.AST) -> set[str]:
+    names = set()
+    for child in ast.walk(node):
+        if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Store):
+            names.add(child.id)
+    return names
+
+
+def _loaded_names(node: ast.AST) -> set[str]:
+    names = set()
+    for child in ast.walk(node):
+        if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Load):
+            names.add(child.id)
+    return names
+
+
+def _has_escape(node: ast.AST) -> bool:
+    return any(
+        isinstance(child, (ast.Return, ast.Break, ast.Continue, ast.Yield, ast.YieldFrom))
+        for child in ast.walk(node)
+    )
+
+
+class _ExtractBlock(ast.NodeTransformer):
+    """Extract one safe nested block from a high-complexity function."""
+
+    def __init__(self, split_at: int) -> None:
+        self.split_at = split_at
+        self.changed = 0
+        self._helpers: list[ast.FunctionDef] = []
+
+    def visit_Module(self, node: ast.Module) -> ast.AST:
+        self.generic_visit(node)
+        if self._helpers:
+            node.body.extend(self._helpers)
+        return node
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> ast.AST:
+        if self.changed or _cyclo(node) < self.split_at:
+            return node
+        for index, stmt in enumerate(list(node.body)):
+            if not isinstance(stmt, (ast.If, ast.For, ast.While, ast.With)):
+                continue
+            if _has_escape(stmt):
+                continue
+            after = node.body[index + 1 :]
+            assigned = _assigned_names(stmt)
+            later_loads = set()
+            for later in after:
+                later_loads |= _loaded_names(later)
+            if assigned & later_loads:
+                continue
+            helper_name = f"_escher_extract_{node.name}_{index}"
+            params = sorted(_loaded_names(stmt) - assigned)
+            helper = ast.FunctionDef(
+                name=helper_name,
+                args=ast.arguments(
+                    posonlyargs=[],
+                    args=[ast.arg(arg=name) for name in params],
+                    kwonlyargs=[],
+                    kw_defaults=[],
+                    defaults=[],
+                ),
+                body=[stmt],
+                decorator_list=[],
+            )
+            call = ast.Expr(
+                value=ast.Call(
+                    func=ast.Name(id=helper_name, ctx=ast.Load()),
+                    args=[ast.Name(id=name, ctx=ast.Load()) for name in params],
+                    keywords=[],
+                )
+            )
+            node.body = list(node.body[:index]) + [call] + list(after)
+            self._helpers.append(helper)
+            self.changed += 1
+            return node
+        return node
+
+
+def text_clean(source: str) -> str | None:
+    lines = source.splitlines()
+    cleaned = [line.rstrip() for line in lines]
+    result = "\n".join(cleaned)
+    if source.endswith("\n") or cleaned:
+        result += "\n"
+    if result == source:
+        return None
+    return result
+
+
 def _apply(source: str, transformer: ast.NodeTransformer) -> str | None:
     tree = ast.parse(source)
     new_tree = transformer.visit(tree)
@@ -248,4 +339,8 @@ def apply_operator(name: str, source: str, split_at: int = 8) -> str | None:
         return _apply(source, _NoneCompare())
     if name == "split_complex":
         return _apply(source, _SplitComplex(split_at))
+    if name == "extract_block":
+        return _apply(source, _ExtractBlock(split_at))
+    if name == "text_clean":
+        return text_clean(source)
     raise KeyError(name)

@@ -9,6 +9,8 @@ from pathlib import Path
 
 from harness import run_harness
 from history import append_history, reverted_keys
+import importlib.util
+
 from operators import apply_operator
 from policy import POLICY
 from score import measure_tree, quality
@@ -70,7 +72,38 @@ def _inventory(work: Path, kind: str) -> dict:
             python_files.append(rel)
         else:
             other_files.append(rel)
-    return {"python_files": python_files, "unchanged_non_python": other_files}
+    return {"python_files": python_files, "non_python_files": other_files}
+
+
+def _search_files(target: Path, work: Path, kind: str, policy: dict) -> list[Path]:
+    files = _python_files(target, work, kind, policy)
+    if kind == "file":
+        if work.suffix != ".py":
+            files.append(work)
+        return files
+    for path in sorted(work.rglob("*")):
+        if not path.is_file() or path.suffix == ".py":
+            continue
+        rel_parts = path.relative_to(work).parts
+        if "__pycache__" in rel_parts or "runs" in rel_parts:
+            continue
+        if path.stat().st_size > policy["max_file_bytes"]:
+            continue
+        files.append(path)
+    return files
+
+
+def _load_apply(work: Path, kind: str):
+    root = work if kind == "folder" else work.parent
+    op_path = root / "operators.py"
+    if not (root / "search.py").is_file() or not op_path.is_file():
+        return apply_operator
+    spec = importlib.util.spec_from_file_location("escher_copy_operators", op_path)
+    if spec is None or spec.loader is None:
+        return apply_operator
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.apply_operator
 
 
 def refresh_copy_manifest(work: Path) -> None:
@@ -150,6 +183,7 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
     parent_measure = baseline_measure
     parent_harness = baseline_harness
 
+    apply_fn = apply_operator
     kept = 0
     tried = 0
     barren = 0
@@ -162,9 +196,13 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
             break
         generations_run += 1
         generation_kept = False
-        for path in _python_files(target, work, kind, policy):
-            source = path.read_text()
-            for operator in policy["operators"]:
+        for path in _search_files(target, work, kind, policy):
+            try:
+                source = path.read_text()
+            except (UnicodeDecodeError, OSError):
+                continue
+            operators = policy["operators"] if path.suffix == ".py" else ["text_clean"]
+            for operator in operators:
                 rel = path.name if kind == "file" else path.relative_to(work).as_posix()
                 path_key = f"{rel}:{operator}:{sha256_bytes(source.encode())}"
                 if path_key in skipped:
@@ -177,14 +215,18 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
                     })
                     continue
                 try:
-                    candidate = apply_operator(operator, source, policy["complexity_split_at"])
+                    candidate = apply_fn(operator, source, policy["complexity_split_at"])
                 except SyntaxError:
                     candidate = None
                 if candidate is None or candidate == source:
                     continue
                 tried += 1
-                audit = audit_source(candidate)
-                forbidden = new_forbidden(source, candidate)
+                if path.suffix == ".py":
+                    audit = audit_source(candidate)
+                    forbidden = new_forbidden(source, candidate)
+                else:
+                    audit = {"syntax_valid": True}
+                    forbidden = []
                 if not audit["syntax_valid"] or forbidden:
                     append_history(history_path, {
                         "path_key": path_key,
@@ -198,6 +240,8 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
                     skipped.add(path_key)
                     continue
                 path.write_text(candidate)
+                if kind == "folder":
+                    refresh_copy_manifest(work)
                 harness = run_harness(target, work, kind, policy["harness_timeout_s"])
                 measured = measure_tree(work, kind, policy["complexity_split_at"])
                 scored = quality(measured, harness["ok"])
@@ -232,8 +276,11 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
                     source = candidate
                     if kind == "folder":
                         refresh_copy_manifest(work)
+                        apply_fn = _load_apply(work, kind)
                 else:
                     path.write_text(source)
+                    if kind == "folder":
+                        refresh_copy_manifest(work)
                     append_history(history_path, {
                         "path_key": path_key,
                         "file": rel,

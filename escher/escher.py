@@ -56,7 +56,7 @@ def cmd_run(target: Path | None) -> int:
     result = search(run_dir, target, kind)
     result["run_id"] = run_id
     if kind == "file" and target.suffix != ".py":
-        result["note"] = "Non-Python target copied and left unchanged."
+        result["note"] = "Non-Python target searched for a measured text improvement."
     elif kind == "folder":
         result["note"] = "Every file in the item was inspected. Python files were eligible for measured improvement."
     if target == HERE:

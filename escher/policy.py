@@ -22,6 +22,8 @@ POLICY = {
         "unused_local",
         "none_compare",
         "split_complex",
+        "extract_block",
+        "text_clean",
     ],
     "harness_timeout_s": 180,
 }

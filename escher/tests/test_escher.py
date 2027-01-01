@@ -78,7 +78,7 @@ class EscherLoopTests(unittest.TestCase):
         proc = run_cli("run", "--target", str(target))
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(target.read_bytes(), before)
-        self.assertIn("Non-Python target copied and left unchanged.", proc.stdout)
+        self.assertIn("Non-Python target searched for a measured text improvement.", proc.stdout)
 
     def test_revert_after_apply_restores_snapshot(self) -> None:
         target = self._copy("mutable_default.py")
@@ -168,6 +168,43 @@ class EscherLoopTests(unittest.TestCase):
         self.assertIn("bucket=None", best)
         self.assertIn("value is None", best)
         self.assertIn("bucket=[]", target.read_text())
+
+    def test_extract_block_improves_a_complex_function(self) -> None:
+        target = self.tmp / "complex.py"
+        target.write_text(
+            "def decide(a, b, c, d, e, out):\n"
+            "    if a:\n"
+            "        if b:\n"
+            "            out.append(1)\n"
+            "    if c:\n"
+            "        out.append(2)\n"
+            "    if d:\n"
+            "        out.append(3)\n"
+            "    if e:\n"
+            "        out.append(4)\n"
+            "    if a and c:\n"
+            "        out.append(5)\n"
+            "    return out\n"
+        )
+        proc = run_cli("run", "--target", str(target))
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        result = json.loads(proc.stdout.split("Winner written")[0])
+        self.assertFalse(result["reverted"])
+        best = (ESCHER / "runs" / result["run_id"] / "best" / "complex.py").read_text()
+        self.assertIn("_escher_extract_", best)
+        self.assertIn("def decide", target.read_text())
+
+    def test_text_clean_improves_a_non_python_file(self) -> None:
+        target = self.tmp / "notes.ts"
+        target.write_text("export const note = 1;  \n")
+        before = target.read_bytes()
+        proc = run_cli("run", "--target", str(target))
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        result = json.loads(proc.stdout.split("Winner written")[0])
+        self.assertFalse(result["reverted"])
+        self.assertEqual(target.read_bytes(), before)
+        best = (ESCHER / "runs" / result["run_id"] / "best" / "notes.ts").read_text()
+        self.assertEqual(best, "export const note = 1;\n")
 
     def test_meta_reverts_policy_when_holdout_does_not_improve(self) -> None:
         before = (ESCHER / "policy.py").read_bytes()

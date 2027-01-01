@@ -59,7 +59,16 @@ def measure_source(source: str, split_at: int) -> dict:
         "high_complexity": high,
         "weaknesses": weaknesses,
         "cyclomatic": total_cyclo,
+        "max_cyclomatic": max(
+            (
+                cyclomatic(node)
+                for node in ast.walk(tree)
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            ),
+            default=0,
+        ),
         "functions": functions,
+        "text_defects": 0,
     }
 
 
@@ -93,8 +102,10 @@ def measure_tree(root: Path, kind: str, split_at: int) -> dict:
         "high_complexity": 0,
         "weaknesses": 0,
         "cyclomatic": 0,
+        "max_cyclomatic": 0,
         "functions": 0,
         "python_files": 0,
+        "text_defects": 0,
     }
     for path in files:
         if path.suffix != ".py" or not path.is_file():
@@ -108,8 +119,35 @@ def measure_tree(root: Path, kind: str, split_at: int) -> dict:
             continue
         totals["python_files"] += 1
         for key in measured:
-            totals[key] += measured[key]
+            if key == "max_cyclomatic":
+                totals[key] = max(totals[key], measured[key])
+            else:
+                totals[key] += measured[key]
+    if kind != "file" and root.is_dir():
+        for path in sorted(root.rglob("*")):
+            if not path.is_file() or path.suffix == ".py":
+                continue
+            rel_parts = path.relative_to(root).parts
+            if "__pycache__" in rel_parts or "runs" in rel_parts:
+                continue
+            try:
+                text = path.read_text()
+            except (UnicodeDecodeError, OSError):
+                continue
+            totals["text_defects"] += _text_defects(text)
+    elif kind == "file" and root.suffix != ".py":
+        try:
+            totals["text_defects"] += _text_defects(root.read_text())
+        except (UnicodeDecodeError, OSError):
+            pass
     return totals
+
+
+def _text_defects(text: str) -> int:
+    defects = sum(1 for line in text.splitlines() if line.rstrip() != line)
+    if text and not text.endswith("\n"):
+        defects += 1
+    return defects
 
 
 def quality(measured: dict, harness_ok: bool) -> float:
@@ -119,6 +157,8 @@ def quality(measured: dict, harness_ok: bool) -> float:
         100.0
         - 8.0 * measured["weaknesses"]
         - 0.2 * measured["cyclomatic"]
+        - 0.5 * measured.get("max_cyclomatic", 0)
+        - 2.0 * measured.get("text_defects", 0)
         - 0.01 * measured["python_files"],
         4,
     )
