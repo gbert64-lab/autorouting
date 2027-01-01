@@ -1,0 +1,116 @@
+"""Program-quality score. Trading PnL is not a score."""
+from __future__ import annotations
+
+import ast
+from pathlib import Path
+
+
+def cyclomatic(node: ast.AST) -> int:
+    score = 1
+    for child in ast.walk(node):
+        if isinstance(child, (ast.If, ast.For, ast.While, ast.ExceptHandler, ast.With, ast.Assert)):
+            score += 1
+        elif isinstance(child, ast.BoolOp):
+            score += max(0, len(child.values) - 1)
+        elif isinstance(child, ast.comprehension):
+            score += 1 + len(child.ifs)
+    return score
+
+
+def _mutable_default(default: ast.AST) -> bool:
+    if isinstance(default, (ast.List, ast.Dict, ast.Set)):
+        return True
+    if isinstance(default, ast.Call) and isinstance(default.func, ast.Name):
+        return default.func.id in {"list", "dict", "set"} and not default.args and not default.keywords
+    return False
+
+
+def measure_source(source: str, split_at: int) -> dict:
+    tree = ast.parse(source)
+    mutable = 0
+    bare = 0
+    unused = 0
+    high = 0
+    total_cyclo = 0
+    functions = 0
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            functions += 1
+            cyclo = cyclomatic(node)
+            total_cyclo += cyclo
+            if cyclo >= split_at:
+                high += 1
+            defaults = list(node.args.defaults) + [d for d in node.args.kw_defaults if d is not None]
+            mutable += sum(1 for default in defaults if _mutable_default(default))
+            unused += _unused_locals(node)
+        elif isinstance(node, ast.ExceptHandler) and node.type is None:
+            bare += 1
+    weaknesses = mutable + bare + unused + high
+    return {
+        "mutable_defaults": mutable,
+        "bare_excepts": bare,
+        "unused_locals": unused,
+        "high_complexity": high,
+        "weaknesses": weaknesses,
+        "cyclomatic": total_cyclo,
+        "functions": functions,
+    }
+
+
+def _unused_locals(fn: ast.AST) -> int:
+    assigned = []
+    loaded = set()
+    args = set()
+    if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        for arg in list(fn.args.args) + list(fn.args.kwonlyargs) + list(fn.args.posonlyargs):
+            args.add(arg.arg)
+        if fn.args.vararg:
+            args.add(fn.args.vararg.arg)
+        if fn.args.kwarg:
+            args.add(fn.args.kwarg.arg)
+    for node in ast.walk(fn):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
+            loaded.add(node.id)
+        elif isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            if isinstance(node.value, (ast.Constant, ast.Name)):
+                assigned.append(node.targets[0].id)
+    return sum(1 for name in assigned if name not in loaded and name not in args and not name.startswith("_"))
+
+
+def measure_tree(root: Path, kind: str, split_at: int) -> dict:
+    files = [root] if kind == "file" or root.is_file() else sorted(root.rglob("*.py"))
+    totals = {
+        "mutable_defaults": 0,
+        "bare_excepts": 0,
+        "unused_locals": 0,
+        "high_complexity": 0,
+        "weaknesses": 0,
+        "cyclomatic": 0,
+        "functions": 0,
+        "python_files": 0,
+    }
+    for path in files:
+        if path.suffix != ".py" or not path.is_file():
+            continue
+        if "__pycache__" in path.parts:
+            continue
+        try:
+            measured = measure_source(path.read_text(), split_at)
+        except (SyntaxError, UnicodeDecodeError):
+            continue
+        totals["python_files"] += 1
+        for key in measured:
+            totals[key] += measured[key]
+    return totals
+
+
+def quality(measured: dict, harness_ok: bool) -> float:
+    if not harness_ok:
+        return 0.0
+    return round(
+        100.0
+        - 8.0 * measured["weaknesses"]
+        - 0.2 * measured["cyclomatic"]
+        - 0.01 * measured["python_files"],
+        4,
+    )

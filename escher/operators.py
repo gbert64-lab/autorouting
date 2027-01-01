@@ -1,0 +1,229 @@
+"""General AST operators for Python program fixes."""
+from __future__ import annotations
+
+import ast
+from typing import Callable
+
+
+def _mutable_kind(default: ast.AST) -> str | None:
+    if isinstance(default, ast.List):
+        return "[]"
+    if isinstance(default, ast.Dict):
+        return "{}"
+    if isinstance(default, ast.Set):
+        return "set()"
+    if isinstance(default, ast.Call) and isinstance(default.func, ast.Name) and not default.args and not default.keywords:
+        if default.func.id == "list":
+            return "[]"
+        if default.func.id == "dict":
+            return "{}"
+        if default.func.id == "set":
+            return "set()"
+    return None
+
+
+class _MutableDefault(ast.NodeTransformer):
+    def __init__(self) -> None:
+        self.changed = 0
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> ast.AST:
+        self.generic_visit(node)
+        return self._fix(node)
+
+    def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> ast.AST:
+        self.generic_visit(node)
+        return self._fix(node)
+
+    def _fix(self, node: ast.AST) -> ast.AST:
+        args = node.args
+        positional = list(args.posonlyargs) + list(args.args)
+        defaults = list(args.defaults)
+        offset = len(positional) - len(defaults)
+        inserts = []
+        new_defaults = []
+        for index, default in enumerate(defaults):
+            kind = _mutable_kind(default)
+            if kind is None:
+                new_defaults.append(default)
+                continue
+            name = positional[offset + index].arg
+            new_defaults.append(ast.Constant(value=None))
+            inserts.append(_none_assign(name, kind))
+            self.changed += 1
+        args.defaults = new_defaults
+        kw_defaults = []
+        for arg, default in zip(args.kwonlyargs, args.kw_defaults):
+            if default is None:
+                kw_defaults.append(None)
+                continue
+            kind = _mutable_kind(default)
+            if kind is None:
+                kw_defaults.append(default)
+                continue
+            kw_defaults.append(ast.Constant(value=None))
+            inserts.append(_none_assign(arg.arg, kind))
+            self.changed += 1
+        args.kw_defaults = kw_defaults
+        if inserts:
+            node.body = inserts + list(node.body)
+        return node
+
+
+def _none_assign(name: str, kind: str) -> ast.If:
+    if kind == "[]":
+        value: ast.AST = ast.List(elts=[], ctx=ast.Load())
+    elif kind == "{}":
+        value = ast.Dict(keys=[], values=[])
+    else:
+        value = ast.Call(func=ast.Name(id="set", ctx=ast.Load()), args=[], keywords=[])
+    return ast.If(
+        test=ast.Compare(
+            left=ast.Name(id=name, ctx=ast.Load()),
+            ops=[ast.Is()],
+            comparators=[ast.Constant(value=None)],
+        ),
+        body=[
+            ast.Assign(
+                targets=[ast.Name(id=name, ctx=ast.Store())],
+                value=value,
+            )
+        ],
+        orelse=[],
+    )
+
+
+class _BareExcept(ast.NodeTransformer):
+    def __init__(self) -> None:
+        self.changed = 0
+
+    def visit_ExceptHandler(self, node: ast.ExceptHandler) -> ast.AST:
+        self.generic_visit(node)
+        if node.type is None:
+            node.type = ast.Name(id="Exception", ctx=ast.Load())
+            self.changed += 1
+        return node
+
+
+class _UnusedLocal(ast.NodeTransformer):
+    def __init__(self) -> None:
+        self.changed = 0
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> ast.AST:
+        self.generic_visit(node)
+        return self._fix(node)
+
+    def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> ast.AST:
+        self.generic_visit(node)
+        return self._fix(node)
+
+    def _fix(self, node: ast.AST) -> ast.AST:
+        loaded = {
+            child.id
+            for child in ast.walk(node)
+            if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Load)
+        }
+        new_body = []
+        for stmt in node.body:
+            if (
+                isinstance(stmt, ast.Assign)
+                and len(stmt.targets) == 1
+                and isinstance(stmt.targets[0], ast.Name)
+                and isinstance(stmt.value, (ast.Constant, ast.Name))
+                and stmt.targets[0].id not in loaded
+                and not stmt.targets[0].id.startswith("_")
+            ):
+                self.changed += 1
+                continue
+            new_body.append(stmt)
+        if not new_body:
+            new_body = [ast.Pass()]
+        node.body = new_body
+        return node
+
+
+def _cyclo(node: ast.AST) -> int:
+    score = 1
+    for child in ast.walk(node):
+        if isinstance(child, (ast.If, ast.For, ast.While, ast.ExceptHandler, ast.With)):
+            score += 1
+        elif isinstance(child, ast.BoolOp):
+            score += max(0, len(child.values) - 1)
+    return score
+
+
+class _SplitComplex(ast.NodeTransformer):
+    def __init__(self, split_at: int) -> None:
+        self.split_at = split_at
+        self.changed = 0
+        self._helpers: list[ast.FunctionDef] = []
+
+    def visit_Module(self, node: ast.Module) -> ast.AST:
+        self.generic_visit(node)
+        if self._helpers:
+            node.body.extend(self._helpers)
+        return node
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> ast.AST:
+        self.generic_visit(node)
+        if self.changed or _cyclo(node) < self.split_at or len(node.body) < 3:
+            return node
+        last = node.body[-1]
+        if not isinstance(last, ast.If):
+            return node
+        loaded = sorted({
+            child.id
+            for child in ast.walk(last)
+            if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Load)
+        })
+        helper_name = f"_escher_split_{node.name}"
+        helper = ast.FunctionDef(
+            name=helper_name,
+            args=ast.arguments(
+                posonlyargs=[],
+                args=[ast.arg(arg=name) for name in loaded],
+                kwonlyargs=[],
+                kw_defaults=[],
+                defaults=[],
+            ),
+            body=[last],
+            decorator_list=[],
+        )
+        call = ast.Expr(
+            value=ast.Call(
+                func=ast.Name(id=helper_name, ctx=ast.Load()),
+                args=[ast.Name(id=name, ctx=ast.Load()) for name in loaded],
+                keywords=[],
+            )
+        )
+        # A trailing if that returns must keep returning. Only split when the
+        # if does not return or break, so the helper call is equivalent.
+        if any(isinstance(child, (ast.Return, ast.Break, ast.Continue, ast.Yield)) for child in ast.walk(last)):
+            return node
+        node.body = list(node.body[:-1]) + [call]
+        self._helpers.append(helper)
+        self.changed += 1
+        return node
+
+
+def _apply(source: str, transformer: ast.NodeTransformer) -> str | None:
+    tree = ast.parse(source)
+    new_tree = transformer.visit(tree)
+    ast.fix_missing_locations(new_tree)
+    if getattr(transformer, "changed", 0) == 0:
+        return None
+    return ast.unparse(new_tree) + "\n"
+
+
+OPERATORS: dict[str, Callable[..., str | None]] = {}
+
+
+def apply_operator(name: str, source: str, split_at: int = 8) -> str | None:
+    if name == "mutable_default":
+        return _apply(source, _MutableDefault())
+    if name == "bare_except":
+        return _apply(source, _BareExcept())
+    if name == "unused_local":
+        return _apply(source, _UnusedLocal())
+    if name == "split_complex":
+        return _apply(source, _SplitComplex(split_at))
+    raise KeyError(name)

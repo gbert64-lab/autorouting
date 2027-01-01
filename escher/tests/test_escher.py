@@ -1,0 +1,118 @@
+"""Fixture tests for the desk Escher program loop."""
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ESCHER = Path(__file__).resolve().parents[1]
+REPO = ESCHER.parent
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+CLI = ESCHER / "escher.py"
+
+
+def run_cli(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(CLI), *args],
+        cwd=str(REPO),
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+
+class EscherLoopTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="escher-fixture-"))
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _copy(self, name: str) -> Path:
+        dest = self.tmp / name
+        shutil.copy2(FIXTURES / name, dest)
+        return dest
+
+    def test_mutable_default_is_found_and_history_records_the_path(self) -> None:
+        target = self._copy("mutable_default.py")
+        before = target.read_bytes()
+        proc = run_cli("run", "--target", str(target))
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        result = json.loads(proc.stdout.split("Winner written")[0])
+        self.assertFalse(result["reverted"])
+        self.assertGreater(result["quality_after"], result["quality_before"])
+        self.assertEqual(target.read_bytes(), before)
+        run_dir = ESCHER / "runs" / result["run_id"]
+        history = (run_dir / "history.jsonl").read_text()
+        self.assertIn("mutable_default", history)
+        self.assertIn('"result": "keep"', history)
+        best = (run_dir / "best" / "mutable_default.py").read_text()
+        self.assertIn("bucket=None", best)
+        self.assertNotIn("bucket=[]", best)
+        packet = json.loads((run_dir / "packet.json").read_text())
+        self.assertEqual(packet["audit_status"], "PENDING_DESK_AUDIT_AND_HUMAN_TAP")
+        self.assertFalse(packet["applied"])
+
+    def test_clear_file_reverts_and_leaves_target_bytes(self) -> None:
+        target = self._copy("already_clear.py")
+        before = target.read_bytes()
+        proc = run_cli("run", "--target", str(target))
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        self.assertIn("left unchanged", proc.stdout)
+        self.assertEqual(target.read_bytes(), before)
+        result_line = proc.stdout.split("No measurable")[0]
+        result = json.loads(result_line)
+        self.assertTrue(result["reverted"])
+        run_dir = ESCHER / "runs" / result["run_id"]
+        self.assertFalse((run_dir / "packet.json").exists())
+        history = (run_dir / "history.jsonl").read_text()
+        self.assertTrue(history == "" or "revert" in history or "skip_prior_revert" in history)
+
+    def test_non_python_file_is_left_unchanged(self) -> None:
+        target = self._copy("notes.ts")
+        before = target.read_bytes()
+        proc = run_cli("run", "--target", str(target))
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(target.read_bytes(), before)
+        self.assertIn("Non-Python target copied and left unchanged.", proc.stdout)
+
+    def test_revert_after_apply_restores_snapshot(self) -> None:
+        target = self._copy("mutable_default.py")
+        before = target.read_bytes()
+        proc = run_cli("run", "--target", str(target))
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        result = json.loads(proc.stdout.split("Winner written")[0])
+        applied = run_cli("apply", "--run", result["run_id"])
+        self.assertEqual(applied.returncode, 0, applied.stderr)
+        self.assertNotEqual(target.read_bytes(), before)
+        self.assertIn("bucket=None", target.read_text())
+        reverted = run_cli("revert", "--run", result["run_id"])
+        self.assertEqual(reverted.returncode, 0, reverted.stderr)
+        self.assertEqual(target.read_bytes(), before)
+
+    def test_ring0_verify_passes(self) -> None:
+        proc = run_cli("verify")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        report = json.loads(proc.stdout)
+        self.assertTrue(report["ok"])
+
+    def test_meta_reverts_policy_when_holdout_does_not_improve(self) -> None:
+        before = (ESCHER / "policy.py").read_bytes()
+        proc = run_cli("meta")
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        result = json.loads(proc.stdout)
+        self.assertTrue(result["reverted"])
+        self.assertEqual((ESCHER / "policy.py").read_bytes(), before)
+        run_dir = ESCHER / "runs" / result["run_id"]
+        history = (run_dir / "history.jsonl").read_text()
+        self.assertIn('"result": "revert"', history)
+        self.assertTrue((run_dir / "REVERTED.txt").is_file())
+        self.assertFalse((run_dir / "packet.json").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
