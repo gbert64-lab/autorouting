@@ -367,6 +367,41 @@ class EscherLoopTests(unittest.TestCase):
             self.assertIsNotNone(probe)
             self.assertRegex(probe, r"_escher_inner_scan_\d+\([^)]*child")
 
+    def test_folder_score_counts_each_file_peak(self) -> None:
+        sys.path.insert(0, str(ESCHER))
+        from score import measure_tree, quality
+
+        folder = self.tmp / "peaks"
+        folder.mkdir()
+        (folder / "worst.py").write_text(
+            "def worst(a, b, c, d, e, f, g, h):\n"
+            "    total = 0\n"
+            "    if a: total += 1\n"
+            "    if b: total += 1\n"
+            "    if c: total += 1\n"
+            "    if d: total += 1\n"
+            "    if e: total += 1\n"
+            "    if f: total += 1\n"
+            "    if g: total += 1\n"
+            "    if h: total += 1\n"
+            "    return total\n"
+        )
+        (folder / "mild.py").write_text(
+            "def mild(a, b, c):\n"
+            "    total = 0\n"
+            "    if a: total += 1\n"
+            "    if b: total += 1\n"
+            "    if c: total += 1\n"
+            "    return total\n"
+        )
+        before = quality(measure_tree(folder, "folder", 8), True)
+        (folder / "mild.py").write_text(
+            "def mild(a, b, c):\n"
+            "    return int(bool(a)) + int(bool(b)) + int(bool(c))\n"
+        )
+        after = quality(measure_tree(folder, "folder", 8), True)
+        self.assertGreater(after, before)
+
     def test_score_counts_flag_branches(self) -> None:
         sys.path.insert(0, str(ESCHER))
         from score import cyclomatic

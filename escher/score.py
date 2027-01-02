@@ -136,6 +136,7 @@ def measure_tree(root: Path, kind: str, split_at: int) -> dict:
         "cyclomatic": 0,
         "core_cyclomatic": 0,
         "max_cyclomatic": 0,
+        "max_cyclomatic_sum": 0,
         "functions": 0,
         "python_files": 0,
         "text_defects": 0,
@@ -154,6 +155,7 @@ def measure_tree(root: Path, kind: str, split_at: int) -> dict:
         for key in measured:
             if key == "max_cyclomatic":
                 totals[key] = max(totals[key], measured[key])
+                totals["max_cyclomatic_sum"] += measured[key]
             else:
                 totals[key] += measured[key]
     if kind != "file" and root.is_dir():
@@ -190,7 +192,7 @@ def quality(measured: dict, harness_ok: bool) -> float:
         100.0
         - 8.0 * measured["weaknesses"]
         - 0.2 * measured.get("core_cyclomatic", measured["cyclomatic"])
-        - 0.5 * measured.get("max_cyclomatic", 0)
+        - 0.5 * measured.get("max_cyclomatic_sum", measured.get("max_cyclomatic", 0))
         - 2.0 * measured.get("text_defects", 0)
         - 0.01 * measured["python_files"],
         4,

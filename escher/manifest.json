@@ -28,8 +28,8 @@
     },
     {
       "path": "score.py",
-      "bytes": 7018,
-      "sha256": "96a05c7ee4821b646695f7983897d7834fa90b6adeea0188ae30040652664180"
+      "bytes": 7149,
+      "sha256": "32275f049f91d6702451722fedecb855405e6b1b3046bb0cafbf09ae33539e23"
     },
     {
       "path": "harness.py",
