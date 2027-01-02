@@ -317,14 +317,34 @@ class _ExtractBlock(ast.NodeTransformer):
         return node
 
 
-def _comprehension_targets(fn: ast.AST) -> set[str]:
-    names = set()
-    for child in ast.walk(fn):
-        if isinstance(child, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
-            for generator in child.generators:
-                for node in ast.walk(generator.target):
-                    if isinstance(node, ast.Name):
-                        names.add(node.id)
+def _stored_outside_comprehensions(fn: ast.AST) -> set[str]:
+    """Names stored where a later call can still see them.
+
+    A comprehension target is local to that comprehension. The same name used
+    as a loop target or assignment in the function stays a function local.
+    """
+    names: set[str] = set()
+
+    def collect(node: ast.AST) -> None:
+        if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+            for generator in node.generators:
+                collect(generator.iter)
+                for cond in generator.ifs:
+                    collect(cond)
+            if isinstance(node, ast.DictComp):
+                collect(node.key)
+                collect(node.value)
+            else:
+                collect(node.elt)
+            return
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            names.add(node.id)
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            names.add(node.name)
+        for child in ast.iter_child_nodes(node):
+            collect(child)
+
+    collect(fn)
     return names
 
 
@@ -337,14 +357,8 @@ def _function_locals(fn: ast.AST) -> set[str]:
             names.add(fn.args.vararg.arg)
         if fn.args.kwarg:
             names.add(fn.args.kwarg.arg)
-    bound = set(names)
-    for child in ast.walk(fn):
-        if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Store):
-            bound.add(child.id)
-        elif isinstance(child, ast.ExceptHandler) and child.name:
-            bound.add(child.name)
-    # Comprehension targets are not visible at the call site.
-    return (bound - _comprehension_targets(fn)) | names
+    # Comprehension-only targets are not visible at the call site.
+    return names | _stored_outside_comprehensions(fn)
 
 
 def _line_indent(line: str) -> str:
@@ -1137,6 +1151,97 @@ def _extract_tail_source(source: str, split_at: int) -> str | None:
     return None if best is None else best[1]
 
 
+def _extract_inner_source(source: str, split_at: int) -> str | None:
+    tree = ast.parse(source)
+    lines = source.splitlines(keepends=True)
+    best = None
+    baseline = measure_source(source, split_at)
+    for fn in _split_targets(tree):
+        if _cyclo(fn) < split_at:
+            continue
+        locals_ = _function_locals(fn) | {arg.arg for arg in fn.args.args}
+        nested_nodes = set()
+        for child in ast.walk(fn):
+            if isinstance(child, ast.FunctionDef) and child is not fn:
+                nested_nodes.update(id(item) for item in ast.walk(child))
+        for node in ast.walk(fn):
+            if node is fn or not isinstance(node, ast.If) or id(node) in nested_nodes:
+                continue
+            if _cyclo(node) < 3:
+                continue
+            if any(isinstance(child, (ast.Break, ast.Continue, ast.Yield, ast.YieldFrom)) for child in ast.walk(node)):
+                continue
+            start = node.lineno - 1
+            end = node.end_lineno
+            block = lines[start:end]
+            if not block:
+                continue
+            indent = _line_indent(block[0])
+            returns = any(isinstance(child, ast.Return) for child in ast.walk(node))
+            assigned = _assigned_names(node)
+            later = set()
+            for stmt in fn.body:
+                if stmt.lineno > node.end_lineno:
+                    later |= _free_loads(stmt)
+            state = sorted(assigned & later)
+            if not returns:
+                for name in state:
+                    if node.orelse:
+                        if not (_block_assigns(node.body, name) and _block_assigns(node.orelse, name)):
+                            state = []
+                            break
+                    elif name not in _free_loads(node):
+                        state = []
+                        break
+            params = sorted(_free_loads(node) & locals_)
+            helper_name = f"_escher_inner_{fn.name}_{node.lineno}"
+            if returns:
+                flag = f"_escher_flag_{fn.lineno}_{node.lineno}"
+                value = f"_escher_value_{fn.lineno}_{node.lineno}"
+                try:
+                    packed = _PackLoopReturns([]).visit(ast.parse(textwrap.dedent("".join(block))))
+                except SyntaxError:
+                    continue
+                ast.fix_missing_locations(packed)
+                helper = [f"\ndef {helper_name}({', '.join(params)}):\n"]
+                for line in ast.unparse(packed).splitlines():
+                    helper.append(f"    {line}\n")
+                helper.append("    return (False, None)\n")
+                call = (
+                    f"{indent}{flag}, {value} = {helper_name}({', '.join(params)})\n"
+                    f"{indent}if {flag}:\n"
+                    f"{indent}    return {value}\n"
+                )
+            else:
+                trailer = None
+                call_left = ""
+                if len(state) == 1:
+                    trailer = f"    return {state[0]}\n"
+                    call_left = f"{state[0]} = "
+                elif state:
+                    trailer = f"    return {', '.join(state)}\n"
+                    call_left = f"{', '.join(state)} = "
+                helper = _render_helper(helper_name, params, block, indent, trailer)
+                call = f"{indent}{call_left}{helper_name}({', '.join(params)})\n"
+            candidate = "".join(_insert_helper(lines[:start] + [call] + lines[end:], helper))
+            try:
+                ast.parse(candidate)
+            except SyntaxError:
+                continue
+            measured = measure_source(candidate, split_at)
+            scored = quality({**measured, "python_files": 1, "text_defects": 0}, True)
+            before = quality({**baseline, "python_files": 1, "text_defects": 0}, True)
+            if scored < before + 0.01:
+                continue
+            new_fn = next((item for item in ast.walk(ast.parse(candidate)) if isinstance(item, ast.FunctionDef) and item.name == fn.name), None)
+            if new_fn is None or _cyclo(new_fn) >= _cyclo(fn):
+                continue
+            rank = (-scored, measured["high_complexity"], measured["max_cyclomatic"])
+            if best is None or rank < best[0]:
+                best = (rank, candidate)
+    return None if best is None else best[1]
+
+
 def _chain_until_high_drops(source: str, split_at: int, rewriter) -> str | None:
     baseline = measure_source(source, split_at)["high_complexity"]
     current = source
@@ -1147,12 +1252,93 @@ def _chain_until_high_drops(source: str, split_at: int, rewriter) -> str | None:
             break
         current = nxt
         changed = True
-        if measure_source(current, split_at)["high_complexity"] < baseline:
+        measured = measure_source(current, split_at)
+        if quality({**measured, "python_files": 1, "text_defects": 0}, True) >= quality({**measure_source(source, split_at), "python_files": 1, "text_defects": 0}, True) + 0.01:
             return current
-    return current if changed and measure_source(current, split_at)["high_complexity"] < baseline else None
+    if not changed:
+        return None
+    measured = measure_source(current, split_at)
+    if quality({**measured, "python_files": 1, "text_defects": 0}, True) >= quality({**measure_source(source, split_at), "python_files": 1, "text_defects": 0}, True) + 0.01:
+        return current
+    return None
+
+
+def _module_bound_names(tree: ast.AST) -> set[str]:
+    names = set(dir(__builtins__)) if not isinstance(__builtins__, dict) else set(__builtins__)
+    names.update({"__name__", "__file__", "__doc__"})
+    body = tree.body if isinstance(tree, ast.Module) else []
+    for node in body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(node.name)
+        elif isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    names.add(target.id)
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            names.add(node.target.id)
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                names.add(alias.asname or alias.name.split(".")[0])
+        elif isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                if alias.name != "*":
+                    names.add(alias.asname or alias.name)
+    return names
+
+
+def _helper_loads(fn: ast.AST) -> set[str]:
+    loaded: set[str] = set()
+
+    def collect(node: ast.AST) -> None:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node is not fn:
+            return
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
+            loaded.add(node.id)
+        for child in ast.iter_child_nodes(node):
+            collect(child)
+
+    collect(fn)
+    return loaded
+
+
+def _helpers_are_bound(source: str) -> bool:
+    """Reject a rewrite whose helper reads a name the call site never passed."""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return False
+    known = _module_bound_names(tree)
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        if not node.name.startswith("_escher_"):
+            continue
+        params = {arg.arg for arg in list(node.args.posonlyargs) + list(node.args.args) + list(node.args.kwonlyargs)}
+        if node.args.vararg:
+            params.add(node.args.vararg.arg)
+        if node.args.kwarg:
+            params.add(node.args.kwarg.arg)
+        stored = _stored_outside_comprehensions(node)
+        missing = _helper_loads(node) - params - stored - known
+        if missing:
+            return False
+    return True
 
 
 def apply_operator(name: str, source: str, split_at: int = 8) -> str | None:
+    candidate = _apply_operator(name, source, split_at)
+    if not candidate or candidate == source:
+        return candidate
+    try:
+        ast.parse(source)
+    except SyntaxError:
+        return candidate
+    if not _helpers_are_bound(candidate):
+        return None
+    return candidate
+
+
+def _apply_operator(name: str, source: str, split_at: int = 8) -> str | None:
     if name == "mutable_default":
         return _mutable_default_source(source)
     if name == "bare_except":
@@ -1177,6 +1363,8 @@ def apply_operator(name: str, source: str, split_at: int = 8) -> str | None:
         return _chain_until_high_drops(source, split_at, _split_function_source)
     if name == "extract_tail":
         return _chain_until_high_drops(source, split_at, _extract_tail_source)
+    if name == "extract_inner":
+        return _chain_until_high_drops(source, split_at, _extract_inner_source)
     if name == "unused_import":
         return _unused_import_source(source)
     if name == "text_clean":

@@ -331,6 +331,42 @@ class EscherLoopTests(unittest.TestCase):
         self.assertIn("return left + right", best)
         self.assertIn("import math", target.read_text())
 
+    def test_extract_inner_keeps_a_loop_target_that_a_comprehension_reuses(self) -> None:
+        sys.path.insert(0, str(ESCHER))
+        from operators import apply_operator
+
+        source = (
+            "def scan(rows):\n"
+            "    found = []\n"
+            "    for child in rows:\n"
+            "        if child and child > 0:\n"
+            "            found.append(child)\n"
+            "        elif child:\n"
+            "            found.append(0)\n"
+            "        if child and child < 0:\n"
+            "            found.append(-1)\n"
+            "        if child and child > 10:\n"
+            "            found.append(10)\n"
+            "    flags = [child for child in rows if child]\n"
+            "    return found, flags\n"
+        )
+        rewritten = apply_operator("extract_inner", source, 8)
+        self.assertIsNotNone(rewritten)
+        self.assertIn("_escher_inner_scan_", rewritten)
+        self.assertRegex(rewritten, r"_escher_inner_scan_\d+\([^)]*child")
+        namespace: dict = {}
+        exec(compile(rewritten, "scan.py", "exec"), namespace)
+        self.assertEqual(namespace["scan"]([2, -3, 0, 12]), ([2, 0, -1, 12, 10], [2, -3, 12]))
+        live = (ESCHER / "operators.py").read_text()
+        again = apply_operator("extract_inner", live, 8)
+        if again:
+            compile(again, "operators.py", "exec")
+            namespace = {}
+            exec(compile(again, "operators.py", "exec"), namespace)
+            probe = namespace["apply_operator"]("extract_inner", source, 8)
+            self.assertIsNotNone(probe)
+            self.assertRegex(probe, r"_escher_inner_scan_\d+\([^)]*child")
+
     def test_score_counts_flag_branches(self) -> None:
         sys.path.insert(0, str(ESCHER))
         from score import cyclomatic

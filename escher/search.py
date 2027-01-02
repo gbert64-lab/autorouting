@@ -189,7 +189,7 @@ KIND_OPERATORS = {
     "unused_local": {"unused_local"},
     "none_compare": {"none_compare"},
     "unused_import": {"unused_import"},
-    "high_complexity": {"split_complex", "extract_block", "extract_return", "extract_state", "extract_continue", "extract_loop_return", "split_function", "extract_tail"},
+    "high_complexity": {"split_complex", "extract_block", "extract_return", "extract_state", "extract_continue", "extract_loop_return", "split_function", "extract_tail", "extract_inner"},
     "text_defects": {"text_clean"},
 }
 
@@ -301,7 +301,7 @@ def run_one_generation(
                 continue
             try:
                 candidate = apply_fn(operator, source, policy["complexity_split_at"])
-            except SyntaxError:
+            except Exception:
                 candidate = None
             if candidate is None or candidate == source:
                 continue
@@ -371,6 +371,8 @@ def run_one_generation(
                         search_mod = _load_module(work / "search.py", "escher_copy_search")
                         if search_mod is not None and hasattr(search_mod, "run_one_generation"):
                             adopted.append("search.py")
+                    if rel in {"operators.py", "score.py", "search.py"}:
+                        skipped.clear()
             else:
                 path.write_text(source)
                 if kind == "folder":
