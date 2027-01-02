@@ -365,6 +365,36 @@ class EscherLoopTests(unittest.TestCase):
             self.assertIsNotNone(again)
             compile(again, "operators.py", "exec")
 
+    def test_extract_inner_keeps_a_local_the_branch_may_leave_unchanged(self) -> None:
+        sys.path.insert(0, str(ESCHER))
+        from operators import apply_operator
+
+        source = (
+            "def keep(flag, other, value):\n"
+            "    ok = True\n"
+            "    if flag and other and not value:\n"
+            "        ok = False\n"
+            "    if ok and flag:\n"
+            "        return 1\n"
+            "    if ok and other:\n"
+            "        return 2\n"
+            "    if ok and value:\n"
+            "        return 3\n"
+            "    if flag or other or value:\n"
+            "        return 4\n"
+            "    return 0\n"
+        )
+        rewritten = apply_operator("extract_inner", source, 8)
+        self.assertIsNotNone(rewritten)
+        original: dict = {}
+        namespace: dict = {}
+        exec(compile(source, "keep.py", "exec"), original)
+        exec(compile(rewritten, "keep.py", "exec"), namespace)
+        for flag in (False, True):
+            for other in (False, True):
+                for value in (False, True):
+                    self.assertEqual(namespace["keep"](flag, other, value), original["keep"](flag, other, value))
+
     def test_extract_inner_returns_locals_used_later_in_the_same_block(self) -> None:
         sys.path.insert(0, str(ESCHER))
         from operators import apply_operator

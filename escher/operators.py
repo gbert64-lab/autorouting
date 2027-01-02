@@ -1199,7 +1199,9 @@ def _extract_inner_source(source: str, split_at: int, lookahead: bool = True) ->
                         break
             if unsafe_state:
                 continue
-            params = sorted(_free_loads(node) & locals_)
+            # A name the block may leave unchanged has to come in with its prior value.
+            incoming = {name for name in state if not _definitely_assigned(node, name)}
+            params = sorted((_free_loads(node) | incoming) & locals_)
             helper_name = f"_escher_inner_{fn.name}_{node.lineno}"
             if returns:
                 flag = f"_escher_flag_{fn.lineno}_{node.lineno}"
@@ -1248,19 +1250,16 @@ def _extract_inner_source(source: str, split_at: int, lookahead: bool = True) ->
     found.sort(key=lambda item: item[0])
     if found[0][2] >= before + 0.01 or not lookahead:
         return found[0][1]
-    follow = None
-    for _rank, candidate, _scored in found:
+    # Check the closest losing rewrites first, and stop at the first follow-up
+    # that raises quality. Scanning every candidate made the harness time out.
+    for _rank, candidate, _scored in found[:6]:
         nxt = _extract_inner_source(candidate, split_at, lookahead=False)
         if not nxt:
             continue
         measured = measure_source(nxt, split_at)
         scored = quality({**measured, "python_files": 1, "text_defects": 0}, True)
-        if scored < before + 0.01:
-            continue
-        if follow is None or scored > follow[0]:
-            follow = (scored, candidate)
-    if follow is not None:
-        return follow[1]
+        if scored >= before + 0.01:
+            return candidate
     return found[0][1]
 
 
