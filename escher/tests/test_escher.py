@@ -365,6 +365,45 @@ class EscherLoopTests(unittest.TestCase):
             self.assertIsNotNone(again)
             compile(again, "operators.py", "exec")
 
+    def test_extract_inner_returns_locals_used_later_in_the_same_block(self) -> None:
+        sys.path.insert(0, str(ESCHER))
+        from operators import apply_operator
+
+        source = (
+            "def choose(flag, state):\n"
+            "    trailer = None\n"
+            "    call_left = ''\n"
+            "    if flag:\n"
+            "        if len(state) == 1:\n"
+            "            trailer = state[0]\n"
+            "            call_left = state[0]\n"
+            "        elif state:\n"
+            "            trailer = ','.join(state)\n"
+            "            call_left = trailer\n"
+            "        else:\n"
+            "            trailer = ''\n"
+            "            call_left = ''\n"
+            "        call_left = call_left + '!'\n"
+            "    elif state:\n"
+            "        trailer = state[0]\n"
+            "        call_left = trailer\n"
+            "    if trailer and call_left:\n"
+            "        return trailer + call_left\n"
+            "    if flag or state:\n"
+            "        return call_left\n"
+            "    return trailer\n"
+        )
+        rewritten = apply_operator("extract_inner", source, 8)
+        self.assertIsNotNone(rewritten)
+        namespace: dict = {}
+        exec(compile(rewritten, "choose.py", "exec"), namespace)
+        original: dict = {}
+        exec(compile(source, "choose.py", "exec"), original)
+        for flag, state in ((True, ["a"]), (True, ["a", "b"]), (True, []), (False, ["z"])):
+            self.assertEqual(namespace["choose"](flag, state), original["choose"](flag, state))
+        self.assertRegex(rewritten, r"_escher_inner_choose_\d+\([^)]*\)")
+        self.assertIn("trailer", rewritten.split("def choose", 1)[1].split("def _escher_inner", 1)[0])
+
     def test_extract_inner_chains_until_a_helper_drops_below_the_threshold(self) -> None:
         sys.path.insert(0, str(ESCHER))
         from operators import apply_operator

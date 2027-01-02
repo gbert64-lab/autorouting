@@ -1181,19 +1181,24 @@ def _extract_inner_source(source: str, split_at: int, lookahead: bool = True) ->
             returns = any(isinstance(child, ast.Return) for child in ast.walk(node))
             assigned = _assigned_names(node)
             later = set()
-            for stmt in fn.body:
-                if stmt.lineno > node.end_lineno:
-                    later |= _free_loads(stmt)
+            for other in ast.walk(fn):
+                if isinstance(other, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and other is not fn:
+                    continue
+                if isinstance(other, ast.stmt) and getattr(other, "lineno", 0) > (node.end_lineno or 0):
+                    later |= _free_loads(other)
             state = sorted(assigned & later)
+            unsafe_state = False
             if not returns:
                 for name in state:
                     if node.orelse:
                         if not (_block_assigns(node.body, name) and _block_assigns(node.orelse, name)):
-                            state = []
+                            unsafe_state = True
                             break
-                    elif name not in _free_loads(node):
-                        state = []
+                    elif not _block_assigns(node.body, name) and name not in _free_loads(node):
+                        unsafe_state = True
                         break
+            if unsafe_state:
+                continue
             params = sorted(_free_loads(node) & locals_)
             helper_name = f"_escher_inner_{fn.name}_{node.lineno}"
             if returns:
