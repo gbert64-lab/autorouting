@@ -190,3 +190,6 @@ yalc.lock
 
 test.json
 .repl_history
+escher/runs/
+__pycache__/
+*.pyc

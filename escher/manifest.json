@@ -1,0 +1,50 @@
+{
+  "form": "Ring 0 manifest for the desk Escher program loop. The loop does not edit these files.",
+  "files": [
+    {
+      "path": "escher.py",
+      "bytes": 7744,
+      "sha256": "d16b1efd3491f3aca14f3d3efb1c25c0df1173e70408ad1a4bb22a4744c8bb6e"
+    },
+    {
+      "path": "tcb.py",
+      "bytes": 2835,
+      "sha256": "737fd49fc4a5c481f7159624279d6358d7c3ae6f8fa7d0e57cd7fc9443e692f1"
+    },
+    {
+      "path": "snapshot.py",
+      "bytes": 3065,
+      "sha256": "585a6720385f05afda33eeb0e9180a36839efb5434431de0bd2ad88e594827af"
+    },
+    {
+      "path": "history.py",
+      "bytes": 900,
+      "sha256": "529beb2a394a61bbbbd2054da09f887b8c579444ef7ea2b83b7b38a9423ce2ff"
+    },
+    {
+      "path": "operators.py",
+      "bytes": 64223,
+      "sha256": "3f84bbd504090d075fe6ce01403db45050048ae686a9bf4d0b79ff772e8ac5f0"
+    },
+    {
+      "path": "score.py",
+      "bytes": 7149,
+      "sha256": "32275f049f91d6702451722fedecb855405e6b1b3046bb0cafbf09ae33539e23"
+    },
+    {
+      "path": "harness.py",
+      "bytes": 10220,
+      "sha256": "5346bd77102f3d5e95a0f3e7a50a4efcafde5ad57b8c4dac9f201794cb3d9627"
+    },
+    {
+      "path": "search.py",
+      "bytes": 21596,
+      "sha256": "36ccd2be7db501b197328f11a8ea82a6cfd20b0119f9c5bd2a46a5aad495c263"
+    },
+    {
+      "path": "meta.py",
+      "bytes": 6349,
+      "sha256": "5fba4965d6759cecc6e1c7a58ff5ea092ca028e186e34c379067b5eac8868aa9"
+    }
+  ]
+}
