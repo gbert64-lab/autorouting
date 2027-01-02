@@ -41,9 +41,8 @@ def measure_source(source: str, split_at: int) -> dict:
             functions += 1
             cyclo = cyclomatic(node)
             total_cyclo += cyclo
-            if not node.name.startswith("_escher_"):
-                core_cyclo += cyclo
-            if cyclo >= split_at and not node.name.startswith("_escher_"):
+            core_cyclo += cyclo
+            if cyclo >= split_at:
                 high += 1
             defaults = list(node.args.defaults) + [d for d in node.args.kw_defaults if d is not None]
             mutable += sum(1 for default in defaults if _mutable_default(default))
@@ -70,7 +69,6 @@ def measure_source(source: str, split_at: int) -> dict:
                 cyclomatic(node)
                 for node in ast.walk(tree)
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-                and not node.name.startswith("_escher_")
             ),
             default=0,
         ),

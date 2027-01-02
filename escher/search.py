@@ -189,7 +189,7 @@ KIND_OPERATORS = {
     "unused_local": {"unused_local"},
     "none_compare": {"none_compare"},
     "unused_import": {"unused_import"},
-    "high_complexity": {"split_complex", "extract_block", "extract_return", "extract_state", "extract_continue", "extract_loop_return"},
+    "high_complexity": {"split_complex", "extract_block", "extract_return", "extract_state", "extract_continue", "extract_loop_return", "split_function", "extract_tail"},
     "text_defects": {"text_clean"},
 }
 
@@ -418,20 +418,9 @@ def _still_open(best: Path, kind: str, policy: dict) -> dict:
         measured = measure_source(source, split_at)
         if measured["high_complexity"] <= 0:
             continue
-        rewrite = False
-        for operator in operators:
-            try:
-                candidate = apply_operator(operator, source, split_at)
-            except (SyntaxError, KeyError):
-                candidate = None
-            if candidate and candidate != source:
-                rewrite = True
-                break
-        if rewrite:
-            continue
         rel = path.name if kind == "file" else path.relative_to(best).as_posix()
         for node in ast.walk(tree):
-            if isinstance(node, ast.FunctionDef) and not node.name.startswith("_escher_"):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 cyclo = cyclomatic(node)
                 if cyclo >= split_at:
                     functions.append({"file": rel, "function": node.name, "cyclomatic": cyclo})

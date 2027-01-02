@@ -704,13 +704,13 @@ if __name__ == "__main__":
 #|    },
 #|    {
 #|      "path": "operators.py",
-#|      "bytes": 37865,
-#|      "sha256": "59ce5bb12f101e03b1339ef6ac0725082408528e73c88b03248bf32e8962863c"
+#|      "bytes": 46151,
+#|      "sha256": "304252401e221283c54579f157f6a8c4a4629c08e759a8190a31cf309dd2f3fa"
 #|    },
 #|    {
 #|      "path": "score.py",
-#|      "bytes": 7173,
-#|      "sha256": "2c303d143da21bf5f2ca1dc07044ac969b96a75474ca15673aec3b1e39a0fe6b"
+#|      "bytes": 7018,
+#|      "sha256": "96a05c7ee4821b646695f7983897d7834fa90b6adeea0188ae30040652664180"
 #|    },
 #|    {
 #|      "path": "harness.py",
@@ -719,8 +719,8 @@ if __name__ == "__main__":
 #|    },
 #|    {
 #|      "path": "search.py",
-#|      "bytes": 21798,
-#|      "sha256": "edbc549d81f8bdf3de015e2f7f6652f6d309af5e01375a3518193144aa65a0d2"
+#|      "bytes": 21447,
+#|      "sha256": "c60729525401cbcd78669282e949433e047409ee000e5a8ee47ab792224574c2"
 #|    },
 #|    {
 #|      "path": "meta.py",
@@ -915,6 +915,8 @@ if __name__ == "__main__":
 #|import ast
 #|import textwrap
 #|from typing import Callable
+#|
+#|from score import measure_source, quality
 #|
 #|
 #|def _mutable_kind(default: ast.AST) -> str | None:
@@ -1868,6 +1870,199 @@ if __name__ == "__main__":
 #|    return None
 #|
 #|
+#|def _split_targets(tree: ast.AST) -> list[ast.FunctionDef]:
+#|    """Module-level functions and methods. Nested functions keep their closure."""
+#|    found: list[ast.FunctionDef] = []
+#|
+#|    def visit(node: ast.AST, nested: bool) -> None:
+#|        for child in ast.iter_child_nodes(node):
+#|            if isinstance(child, ast.FunctionDef):
+#|                if not nested:
+#|                    found.append(child)
+#|                visit(child, True)
+#|            elif isinstance(child, ast.AsyncFunctionDef):
+#|                visit(child, True)
+#|            else:
+#|                visit(child, nested)
+#|
+#|    visit(tree, False)
+#|    found.sort(key=lambda fn: (-_cyclo(fn), fn.lineno))
+#|    return found
+#|
+#|
+#|def _stmt_has(stmt: ast.AST, kinds: tuple) -> bool:
+#|    return any(isinstance(child, kinds) for child in ast.walk(stmt))
+#|
+#|
+#|def _render_helper(name: str, params: list[str], block_lines: list[str], indent: str, trailer: str | None) -> list[str]:
+#|    helper = [f"\ndef {name}({', '.join(params)}):\n"]
+#|    for line in block_lines:
+#|        helper.append("    " + line[len(indent):] if line.startswith(indent) else "    " + line)
+#|    if helper and not helper[-1].endswith("\n"):
+#|        helper[-1] += "\n"
+#|    if trailer:
+#|        helper.append(trailer)
+#|    return helper
+#|
+#|
+#|def _split_function_source(source: str, split_at: int) -> str | None:
+#|    tree = ast.parse(source)
+#|    lines = source.splitlines(keepends=True)
+#|    for node in _split_targets(tree):
+#|        original = _cyclo(node)
+#|        if original < split_at or len(node.body) < 2:
+#|            continue
+#|        args = {arg.arg for arg in list(node.args.posonlyargs) + list(node.args.args) + list(node.args.kwonlyargs)}
+#|        best = None
+#|        for cut in range(1, len(node.body)):
+#|            candidate = _try_split_cut(source, lines, node, cut, split_at, original, args)
+#|            if candidate is None:
+#|                continue
+#|            measured = measure_source(candidate, split_at)
+#|            high = measured["high_complexity"]
+#|            worst = measured["max_cyclomatic"]
+#|            rank = (high, worst, -quality({**measured, "python_files": 1, "text_defects": 0}, True))
+#|            if best is None or rank < best[0]:
+#|                best = (rank, candidate)
+#|        if best is not None:
+#|            return best[1]
+#|    return None
+#|
+#|
+#|def _try_split_cut(source: str, lines: list[str], node: ast.FunctionDef, cut: int, split_at: int, original: int, args: set[str]) -> str | None:
+#|    prefix = node.body[:cut]
+#|    suffix = node.body[cut:]
+#|    if any(_stmt_has(stmt, (ast.Break, ast.Continue, ast.Yield, ast.YieldFrom)) for stmt in prefix):
+#|        return None
+#|    start = prefix[0].lineno - 1
+#|    end = prefix[-1].end_lineno
+#|    block = lines[start:end]
+#|    if not block:
+#|        return None
+#|    indent = _line_indent(block[0])
+#|    returns = any(_stmt_has(stmt, (ast.Return,)) for stmt in prefix)
+#|    live = set()
+#|    for stmt in suffix:
+#|        live |= _free_loads(stmt)
+#|    assigned = set()
+#|    needed = set()
+#|    for stmt in prefix:
+#|        assigned |= _assigned_names(stmt)
+#|        needed |= _free_loads(stmt)
+#|    state = sorted(assigned & live)
+#|    # Only arguments are bound before the prefix. Locals assigned inside it are returned, not passed in.
+#|    params = sorted(needed & args)
+#|    if returns and any(name not in args for name in state):
+#|        return None
+#|    helper_name = f"_escher_split_{node.name}_{node.lineno}_{cut}"
+#|    if returns:
+#|        flag = f"_escher_flag_{node.lineno}_{cut}"
+#|        value = f"_escher_value_{node.lineno}_{cut}"
+#|        try:
+#|            prefix_tree = ast.parse(textwrap.dedent("".join(block)))
+#|        except SyntaxError:
+#|            return None
+#|        packed = _PackLoopReturns(state).visit(prefix_tree)
+#|        ast.fix_missing_locations(packed)
+#|        helper = [f"\ndef {helper_name}({', '.join(params)}):\n"]
+#|        for line in ast.unparse(packed).splitlines():
+#|            helper.append(f"    {line}\n")
+#|        finish = ["False", "None"] + state
+#|        helper.append(f"    return ({', '.join(finish)})\n")
+#|        targets = [flag, value] + state
+#|        call = (
+#|            f"{indent}{', '.join(targets)} = {helper_name}({', '.join(params)})\n"
+#|            f"{indent}if {flag}:\n"
+#|            f"{indent}    return {value}\n"
+#|        )
+#|    else:
+#|        trailer = None
+#|        call_left = ""
+#|        if len(state) == 1:
+#|            trailer = f"    return {state[0]}\n"
+#|            call_left = f"{state[0]} = "
+#|        elif state:
+#|            trailer = f"    return {', '.join(state)}\n"
+#|            call_left = f"{', '.join(state)} = "
+#|        helper = _render_helper(helper_name, params, block, indent, trailer)
+#|        call = f"{indent}{call_left}{helper_name}({', '.join(params)})\n"
+#|    candidate = "".join(_insert_helper(lines[:start] + [call] + lines[end:], helper))
+#|    try:
+#|        new_tree = ast.parse(candidate)
+#|    except SyntaxError:
+#|        return None
+#|    pieces = [
+#|        item for item in ast.walk(new_tree)
+#|        if isinstance(item, ast.FunctionDef) and item.name in {node.name, helper_name}
+#|    ]
+#|    if len(pieces) < 2 or max(_cyclo(item) for item in pieces) >= original:
+#|        return None
+#|    return candidate
+#|
+#|
+#|def _extract_tail_source(source: str, split_at: int) -> str | None:
+#|    tree = ast.parse(source)
+#|    lines = source.splitlines(keepends=True)
+#|    best = None
+#|    baseline_high = measure_source(source, split_at)["high_complexity"]
+#|    for node in _split_targets(tree):
+#|        if _cyclo(node) < split_at or len(node.body) < 3:
+#|            continue
+#|        args = {arg.arg for arg in list(node.args.posonlyargs) + list(node.args.args) + list(node.args.kwonlyargs)}
+#|        assigned = set(args)
+#|        for cut in range(1, len(node.body)):
+#|            assigned |= _assigned_names(node.body[cut - 1])
+#|            prefix = node.body[:cut]
+#|            suffix = node.body[cut:]
+#|            if not any(_stmt_has(stmt, (ast.Return,)) for stmt in prefix):
+#|                continue
+#|            if any(_stmt_has(stmt, (ast.Break, ast.Continue, ast.Yield, ast.YieldFrom)) for stmt in suffix):
+#|                continue
+#|            start = suffix[0].lineno - 1
+#|            end = suffix[-1].end_lineno
+#|            block = lines[start:end]
+#|            if not block:
+#|                continue
+#|            indent = _line_indent(block[0])
+#|            needed = set()
+#|            for stmt in suffix:
+#|                needed |= _free_loads(stmt)
+#|            params = sorted(name for name in needed if name in assigned)
+#|            if any(name not in assigned and name not in args for name in needed if name in _function_locals(node)):
+#|                continue
+#|            helper_name = f"_escher_tail_{node.name}_{node.lineno}_{cut}"
+#|            helper = _render_helper(helper_name, params, block, indent, None)
+#|            if not any(isinstance(stmt, ast.Return) for stmt in suffix):
+#|                helper.append("    return None\n")
+#|            call = f"{indent}return {helper_name}({', '.join(params)})\n"
+#|            candidate = "".join(_insert_helper(lines[:start] + [call] + lines[end:], helper))
+#|            try:
+#|                ast.parse(candidate)
+#|            except SyntaxError:
+#|                continue
+#|            high = measure_source(candidate, split_at)["high_complexity"]
+#|            worst = measure_source(candidate, split_at)["max_cyclomatic"]
+#|            rank = (high, worst)
+#|            if best is None or rank < best[0]:
+#|                best = (rank, candidate)
+#|    return None if best is None else best[1]
+#|
+#|
+#|def _chain_until_high_drops(source: str, split_at: int, rewriter) -> str | None:
+#|    baseline = measure_source(source, split_at)["high_complexity"]
+#|    current = source
+#|    changed = False
+#|    for _ in range(6):
+#|        nxt = rewriter(current, split_at)
+#|        if not nxt or nxt == current:
+#|            break
+#|        current = nxt
+#|        changed = True
+#|        if measure_source(current, split_at)["high_complexity"] < baseline:
+#|            return current
+#|    return current if changed and measure_source(current, split_at)["high_complexity"] < baseline else None
+#|
+#|
 #|def apply_operator(name: str, source: str, split_at: int = 8) -> str | None:
 #|    if name == "mutable_default":
 #|        return _mutable_default_source(source)
@@ -1889,6 +2084,10 @@ if __name__ == "__main__":
 #|        return _extract_state_source(source, split_at, True)
 #|    if name == "extract_loop_return":
 #|        return _extract_loop_return_source(source, split_at)
+#|    if name == "split_function":
+#|        return _chain_until_high_drops(source, split_at, _split_function_source)
+#|    if name == "extract_tail":
+#|        return _chain_until_high_drops(source, split_at, _extract_tail_source)
 #|    if name == "unused_import":
 #|        return _unused_import_source(source)
 #|    if name == "text_clean":
@@ -1925,6 +2124,8 @@ if __name__ == "__main__":
 #|        "extract_state",
 #|        "extract_continue",
 #|        "extract_loop_return",
+#|        "split_function",
+#|        "extract_tail",
 #|        "unused_import",
 #|        "text_clean",
 #|    ],
@@ -2044,9 +2245,8 @@ if __name__ == "__main__":
 #|            functions += 1
 #|            cyclo = cyclomatic(node)
 #|            total_cyclo += cyclo
-#|            if not node.name.startswith("_escher_"):
-#|                core_cyclo += cyclo
-#|            if cyclo >= split_at and not node.name.startswith("_escher_"):
+#|            core_cyclo += cyclo
+#|            if cyclo >= split_at:
 #|                high += 1
 #|            defaults = list(node.args.defaults) + [d for d in node.args.kw_defaults if d is not None]
 #|            mutable += sum(1 for default in defaults if _mutable_default(default))
@@ -2073,7 +2273,6 @@ if __name__ == "__main__":
 #|                cyclomatic(node)
 #|                for node in ast.walk(tree)
 #|                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-#|                and not node.name.startswith("_escher_")
 #|            ),
 #|            default=0,
 #|        ),
@@ -2393,7 +2592,7 @@ if __name__ == "__main__":
 #|    "unused_local": {"unused_local"},
 #|    "none_compare": {"none_compare"},
 #|    "unused_import": {"unused_import"},
-#|    "high_complexity": {"split_complex", "extract_block", "extract_return", "extract_state", "extract_continue", "extract_loop_return"},
+#|    "high_complexity": {"split_complex", "extract_block", "extract_return", "extract_state", "extract_continue", "extract_loop_return", "split_function", "extract_tail"},
 #|    "text_defects": {"text_clean"},
 #|}
 #|
@@ -2622,20 +2821,9 @@ if __name__ == "__main__":
 #|        measured = measure_source(source, split_at)
 #|        if measured["high_complexity"] <= 0:
 #|            continue
-#|        rewrite = False
-#|        for operator in operators:
-#|            try:
-#|                candidate = apply_operator(operator, source, split_at)
-#|            except (SyntaxError, KeyError):
-#|                candidate = None
-#|            if candidate and candidate != source:
-#|                rewrite = True
-#|                break
-#|        if rewrite:
-#|            continue
 #|        rel = path.name if kind == "file" else path.relative_to(best).as_posix()
 #|        for node in ast.walk(tree):
-#|            if isinstance(node, ast.FunctionDef) and not node.name.startswith("_escher_"):
+#|            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
 #|                cyclo = cyclomatic(node)
 #|                if cyclo >= split_at:
 #|                    functions.append({"file": rel, "function": node.name, "cyclomatic": cyclo})

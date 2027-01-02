@@ -27,6 +27,8 @@ POLICY = {
         "extract_state",
         "extract_continue",
         "extract_loop_return",
+        "split_function",
+        "extract_tail",
         "unused_import",
         "text_clean",
     ],
