@@ -142,6 +142,13 @@ if __name__ == "__main__":
 #|    return 0 if report["ok"] else 2
 #|
 #|
+#|def _is_escher_lane(target: Path) -> bool:
+#|    """A folder that holds the program loop, including a staged copy of it."""
+#|    if not target.is_dir():
+#|        return False
+#|    return all((target / name).is_file() for name in ("escher.py", "operators.py", "search.py", "score.py", "meta.py"))
+#|
+#|
 #|def cmd_run(target: Path | None) -> int:
 #|    report = verify_manifest()
 #|    if not report["ok"]:
@@ -158,7 +165,8 @@ if __name__ == "__main__":
 #|    write_snapshot(target, run_dir / "snapshot")
 #|    search_policy = None
 #|    meta_result = None
-#|    if target == HERE:
+#|    self_lane = target == HERE or _is_escher_lane(target)
+#|    if self_lane:
 #|        self_dir = run_dir / "self_meta"
 #|        self_dir.mkdir()
 #|        meta_result = run_meta(self_dir)
@@ -173,7 +181,7 @@ if __name__ == "__main__":
 #|        result["note"] = "Non-Python target searched for a measured text improvement."
 #|    elif kind == "folder":
 #|        result["note"] = "Every file in the item was inspected. Python files were eligible for measured improvement."
-#|    if target == HERE:
+#|    if self_lane:
 #|        result["self_lane"] = {
 #|            "live_ring0": "frozen_until_tap",
 #|            "copy_searched": True,
@@ -684,8 +692,8 @@ if __name__ == "__main__":
 #|  "files": [
 #|    {
 #|      "path": "escher.py",
-#|      "bytes": 7403,
-#|      "sha256": "b8a8abc2d4a9470049c1bd293b7f27ca588a62b904d85fac9c503cdda9a64e0d"
+#|      "bytes": 7744,
+#|      "sha256": "d16b1efd3491f3aca14f3d3efb1c25c0df1173e70408ad1a4bb22a4744c8bb6e"
 #|    },
 #|    {
 #|      "path": "tcb.py",
@@ -704,13 +712,13 @@ if __name__ == "__main__":
 #|    },
 #|    {
 #|      "path": "operators.py",
-#|      "bytes": 46151,
-#|      "sha256": "304252401e221283c54579f157f6a8c4a4629c08e759a8190a31cf309dd2f3fa"
+#|      "bytes": 56365,
+#|      "sha256": "5999a54da8066a0860bf9262265d59e93dfb2b60852302776df7ef8050a5ae7a"
 #|    },
 #|    {
 #|      "path": "score.py",
-#|      "bytes": 7018,
-#|      "sha256": "96a05c7ee4821b646695f7983897d7834fa90b6adeea0188ae30040652664180"
+#|      "bytes": 7149,
+#|      "sha256": "32275f049f91d6702451722fedecb855405e6b1b3046bb0cafbf09ae33539e23"
 #|    },
 #|    {
 #|      "path": "harness.py",
@@ -719,8 +727,8 @@ if __name__ == "__main__":
 #|    },
 #|    {
 #|      "path": "search.py",
-#|      "bytes": 21447,
-#|      "sha256": "c60729525401cbcd78669282e949433e047409ee000e5a8ee47ab792224574c2"
+#|      "bytes": 21575,
+#|      "sha256": "6896b5858e3ab6abcaa2532e8de6ad0e1d24f69bff63fb313f6665d7b25193b9"
 #|    },
 #|    {
 #|      "path": "meta.py",
@@ -1228,14 +1236,34 @@ if __name__ == "__main__":
 #|        return node
 #|
 #|
-#|def _comprehension_targets(fn: ast.AST) -> set[str]:
-#|    names = set()
-#|    for child in ast.walk(fn):
-#|        if isinstance(child, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
-#|            for generator in child.generators:
-#|                for node in ast.walk(generator.target):
-#|                    if isinstance(node, ast.Name):
-#|                        names.add(node.id)
+#|def _stored_outside_comprehensions(fn: ast.AST) -> set[str]:
+#|    """Names stored where a later call can still see them.
+#|
+#|    A comprehension target is local to that comprehension. The same name used
+#|    as a loop target or assignment in the function stays a function local.
+#|    """
+#|    names: set[str] = set()
+#|
+#|    def collect(node: ast.AST) -> None:
+#|        if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+#|            for generator in node.generators:
+#|                collect(generator.iter)
+#|                for cond in generator.ifs:
+#|                    collect(cond)
+#|            if isinstance(node, ast.DictComp):
+#|                collect(node.key)
+#|                collect(node.value)
+#|            else:
+#|                collect(node.elt)
+#|            return
+#|        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+#|            names.add(node.id)
+#|        elif isinstance(node, ast.ExceptHandler) and node.name:
+#|            names.add(node.name)
+#|        for child in ast.iter_child_nodes(node):
+#|            collect(child)
+#|
+#|    collect(fn)
 #|    return names
 #|
 #|
@@ -1248,14 +1276,8 @@ if __name__ == "__main__":
 #|            names.add(fn.args.vararg.arg)
 #|        if fn.args.kwarg:
 #|            names.add(fn.args.kwarg.arg)
-#|    bound = set(names)
-#|    for child in ast.walk(fn):
-#|        if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Store):
-#|            bound.add(child.id)
-#|        elif isinstance(child, ast.ExceptHandler) and child.name:
-#|            bound.add(child.name)
-#|    # Comprehension targets are not visible at the call site.
-#|    return (bound - _comprehension_targets(fn)) | names
+#|    # Comprehension-only targets are not visible at the call site.
+#|    return names | _stored_outside_comprehensions(fn)
 #|
 #|
 #|def _line_indent(line: str) -> str:
@@ -2048,6 +2070,118 @@ if __name__ == "__main__":
 #|    return None if best is None else best[1]
 #|
 #|
+#|def _extract_inner_source(source: str, split_at: int, lookahead: bool = True) -> str | None:
+#|    tree = ast.parse(source)
+#|    lines = source.splitlines(keepends=True)
+#|    found: list[tuple[tuple, str, float]] = []
+#|    baseline = measure_source(source, split_at)
+#|    before = quality({**baseline, "python_files": 1, "text_defects": 0}, True)
+#|    for fn in _split_targets(tree):
+#|        if _cyclo(fn) < split_at:
+#|            continue
+#|        locals_ = _function_locals(fn) | {arg.arg for arg in fn.args.args}
+#|        nested_nodes = set()
+#|        for child in ast.walk(fn):
+#|            if isinstance(child, ast.FunctionDef) and child is not fn:
+#|                nested_nodes.update(id(item) for item in ast.walk(child))
+#|        for node in ast.walk(fn):
+#|            if node is fn or not isinstance(node, ast.If) or id(node) in nested_nodes:
+#|                continue
+#|            if _cyclo(node) < 3:
+#|                continue
+#|            if any(isinstance(child, (ast.Break, ast.Continue, ast.Yield, ast.YieldFrom)) for child in ast.walk(node)):
+#|                continue
+#|            start = node.lineno - 1
+#|            end = node.end_lineno
+#|            block = lines[start:end]
+#|            if not block:
+#|                continue
+#|            indent = _line_indent(block[0])
+#|            returns = any(isinstance(child, ast.Return) for child in ast.walk(node))
+#|            assigned = _assigned_names(node)
+#|            later = set()
+#|            for other in ast.walk(fn):
+#|                if isinstance(other, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and other is not fn:
+#|                    continue
+#|                if isinstance(other, ast.stmt) and getattr(other, "lineno", 0) > (node.end_lineno or 0):
+#|                    later |= _free_loads(other)
+#|            state = sorted(assigned & later)
+#|            unsafe_state = False
+#|            if not returns:
+#|                for name in state:
+#|                    if node.orelse:
+#|                        if not (_block_assigns(node.body, name) and _block_assigns(node.orelse, name)):
+#|                            unsafe_state = True
+#|                            break
+#|                    elif not _block_assigns(node.body, name) and name not in _free_loads(node):
+#|                        unsafe_state = True
+#|                        break
+#|            if unsafe_state:
+#|                continue
+#|            # A name the block may leave unchanged has to come in with its prior value.
+#|            incoming = {name for name in state if not _definitely_assigned(node, name)}
+#|            params = sorted((_free_loads(node) | incoming) & locals_)
+#|            helper_name = f"_escher_inner_{fn.name}_{node.lineno}"
+#|            if returns:
+#|                flag = f"_escher_flag_{fn.lineno}_{node.lineno}"
+#|                value = f"_escher_value_{fn.lineno}_{node.lineno}"
+#|                try:
+#|                    packed = _PackLoopReturns([]).visit(ast.parse(textwrap.dedent("".join(block))))
+#|                except SyntaxError:
+#|                    continue
+#|                ast.fix_missing_locations(packed)
+#|                helper = [f"\ndef {helper_name}({', '.join(params)}):\n"]
+#|                for line in ast.unparse(packed).splitlines():
+#|                    helper.append(f"    {line}\n")
+#|                helper.append("    return (False, None)\n")
+#|                call = (
+#|                    f"{indent}{flag}, {value} = {helper_name}({', '.join(params)})\n"
+#|                    f"{indent}if {flag}:\n"
+#|                    f"{indent}    return {value}\n"
+#|                )
+#|            else:
+#|                trailer = None
+#|                call_left = ""
+#|                if len(state) == 1:
+#|                    trailer = f"    return {state[0]}\n"
+#|                    call_left = f"{state[0]} = "
+#|                elif state:
+#|                    trailer = f"    return {', '.join(state)}\n"
+#|                    call_left = f"{', '.join(state)} = "
+#|                helper = _render_helper(helper_name, params, block, indent, trailer)
+#|                call = f"{indent}{call_left}{helper_name}({', '.join(params)})\n"
+#|            candidate = "".join(_insert_helper(lines[:start] + [call] + lines[end:], helper))
+#|            try:
+#|                ast.parse(candidate)
+#|            except SyntaxError:
+#|                continue
+#|            measured = measure_source(candidate, split_at)
+#|            scored = quality({**measured, "python_files": 1, "text_defects": 0}, True)
+#|            new_fn = next((item for item in ast.walk(ast.parse(candidate)) if isinstance(item, ast.FunctionDef) and item.name == fn.name), None)
+#|            if new_fn is None or _cyclo(new_fn) >= _cyclo(fn):
+#|                continue
+#|            # A single extract can leave a helper still at the threshold. The chain
+#|            # keeps going and returns the rewrite only when file quality rises.
+#|            rank = (-scored, measured["high_complexity"], measured["max_cyclomatic"])
+#|            found.append((rank, candidate, scored))
+#|    if not found:
+#|        return None
+#|    found.sort(key=lambda item: item[0])
+#|    if found[0][2] >= before + 0.01 or not lookahead:
+#|        return found[0][1]
+#|    # Check the closest losing rewrites first, and stop at the first follow-up
+#|    # that raises quality. Scanning every candidate made the harness time out.
+#|    for _rank, candidate, _scored in found[:6]:
+#|        nxt = _extract_inner_source(candidate, split_at, lookahead=False)
+#|        if not nxt:
+#|            continue
+#|        measured = measure_source(nxt, split_at)
+#|        scored = quality({**measured, "python_files": 1, "text_defects": 0}, True)
+#|        if scored >= before + 0.01:
+#|            return candidate
+#|    return found[0][1]
+#|
+#|
 #|def _chain_until_high_drops(source: str, split_at: int, rewriter) -> str | None:
 #|    baseline = measure_source(source, split_at)["high_complexity"]
 #|    current = source
@@ -2058,12 +2192,112 @@ if __name__ == "__main__":
 #|            break
 #|        current = nxt
 #|        changed = True
-#|        if measure_source(current, split_at)["high_complexity"] < baseline:
+#|        measured = measure_source(current, split_at)
+#|        if quality({**measured, "python_files": 1, "text_defects": 0}, True) >= quality({**measure_source(source, split_at), "python_files": 1, "text_defects": 0}, True) + 0.01:
 #|            return current
-#|    return current if changed and measure_source(current, split_at)["high_complexity"] < baseline else None
+#|    if not changed:
+#|        return None
+#|    measured = measure_source(current, split_at)
+#|    if quality({**measured, "python_files": 1, "text_defects": 0}, True) >= quality({**measure_source(source, split_at), "python_files": 1, "text_defects": 0}, True) + 0.01:
+#|        return current
+#|    return None
+#|
+#|
+#|def _module_bound_names(tree: ast.AST) -> set[str]:
+#|    names = set(dir(__builtins__)) if not isinstance(__builtins__, dict) else set(__builtins__)
+#|    names.update({"__name__", "__file__", "__doc__"})
+#|    body = tree.body if isinstance(tree, ast.Module) else []
+#|    for node in body:
+#|        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+#|            names.add(node.name)
+#|        elif isinstance(node, ast.Assign):
+#|            for target in node.targets:
+#|                if isinstance(target, ast.Name):
+#|                    names.add(target.id)
+#|        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+#|            names.add(node.target.id)
+#|        elif isinstance(node, ast.Import):
+#|            for alias in node.names:
+#|                names.add(alias.asname or alias.name.split(".")[0])
+#|        elif isinstance(node, ast.ImportFrom):
+#|            for alias in node.names:
+#|                if alias.name != "*":
+#|                    names.add(alias.asname or alias.name)
+#|    return names
+#|
+#|
+#|def _helper_missing_names(fn: ast.AST, known: set[str]) -> set[str]:
+#|    """Names a helper reads that are not parameters, locals, or module names.
+#|
+#|    A comprehension target is bound inside that comprehension, so a load of
+#|    that target is not a missing helper argument.
+#|    """
+#|    params = {arg.arg for arg in list(fn.args.posonlyargs) + list(fn.args.args) + list(fn.args.kwonlyargs)}
+#|    if fn.args.vararg:
+#|        params.add(fn.args.vararg.arg)
+#|    if fn.args.kwarg:
+#|        params.add(fn.args.kwarg.arg)
+#|    stored = _stored_outside_comprehensions(fn)
+#|    missing: set[str] = set()
+#|
+#|    def collect(node: ast.AST, bound: set[str]) -> None:
+#|        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node is not fn:
+#|            return
+#|        if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+#|            inner = set(bound)
+#|            for generator in node.generators:
+#|                collect(generator.iter, inner)
+#|                for target in ast.walk(generator.target):
+#|                    if isinstance(target, ast.Name):
+#|                        inner.add(target.id)
+#|                for cond in generator.ifs:
+#|                    collect(cond, inner)
+#|            if isinstance(node, ast.DictComp):
+#|                collect(node.key, inner)
+#|                collect(node.value, inner)
+#|            else:
+#|                collect(node.elt, inner)
+#|            return
+#|        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id not in bound:
+#|            missing.add(node.id)
+#|        for child in ast.iter_child_nodes(node):
+#|            collect(child, bound)
+#|
+#|    collect(fn, params | stored | known)
+#|    return missing
+#|
+#|
+#|def _helpers_are_bound(source: str) -> bool:
+#|    """Reject a rewrite whose helper reads a name the call site never passed."""
+#|    try:
+#|        tree = ast.parse(source)
+#|    except SyntaxError:
+#|        return False
+#|    known = _module_bound_names(tree)
+#|    for node in ast.walk(tree):
+#|        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+#|            continue
+#|        if not node.name.startswith("_escher_"):
+#|            continue
+#|        if _helper_missing_names(node, known):
+#|            return False
+#|    return True
 #|
 #|
 #|def apply_operator(name: str, source: str, split_at: int = 8) -> str | None:
+#|    candidate = _apply_operator(name, source, split_at)
+#|    if not candidate or candidate == source:
+#|        return candidate
+#|    try:
+#|        ast.parse(source)
+#|    except SyntaxError:
+#|        return candidate
+#|    if not _helpers_are_bound(candidate):
+#|        return None
+#|    return candidate
+#|
+#|
+#|def _apply_operator(name: str, source: str, split_at: int = 8) -> str | None:
 #|    if name == "mutable_default":
 #|        return _mutable_default_source(source)
 #|    if name == "bare_except":
@@ -2088,6 +2322,8 @@ if __name__ == "__main__":
 #|        return _chain_until_high_drops(source, split_at, _split_function_source)
 #|    if name == "extract_tail":
 #|        return _chain_until_high_drops(source, split_at, _extract_tail_source)
+#|    if name == "extract_inner":
+#|        return _chain_until_high_drops(source, split_at, _extract_inner_source)
 #|    if name == "unused_import":
 #|        return _unused_import_source(source)
 #|    if name == "text_clean":
@@ -2107,7 +2343,7 @@ if __name__ == "__main__":
 #|    "min_quality_gain": 0.01,
 #|    "max_generations": 80,
 #|    "barren_generations": 3,
-#|    "wall_clock_s": 900,
+#|    "wall_clock_s": 7200,
 #|    "meta_rounds": 4,
 #|    "meta_barren_rounds": 2,
 #|    "max_files": 80,
@@ -2126,6 +2362,7 @@ if __name__ == "__main__":
 #|        "extract_loop_return",
 #|        "split_function",
 #|        "extract_tail",
+#|        "extract_inner",
 #|        "unused_import",
 #|        "text_clean",
 #|    ],
@@ -2340,6 +2577,7 @@ if __name__ == "__main__":
 #|        "cyclomatic": 0,
 #|        "core_cyclomatic": 0,
 #|        "max_cyclomatic": 0,
+#|        "max_cyclomatic_sum": 0,
 #|        "functions": 0,
 #|        "python_files": 0,
 #|        "text_defects": 0,
@@ -2358,6 +2596,7 @@ if __name__ == "__main__":
 #|        for key in measured:
 #|            if key == "max_cyclomatic":
 #|                totals[key] = max(totals[key], measured[key])
+#|                totals["max_cyclomatic_sum"] += measured[key]
 #|            else:
 #|                totals[key] += measured[key]
 #|    if kind != "file" and root.is_dir():
@@ -2394,7 +2633,7 @@ if __name__ == "__main__":
 #|        100.0
 #|        - 8.0 * measured["weaknesses"]
 #|        - 0.2 * measured.get("core_cyclomatic", measured["cyclomatic"])
-#|        - 0.5 * measured.get("max_cyclomatic", 0)
+#|        - 0.5 * measured.get("max_cyclomatic_sum", measured.get("max_cyclomatic", 0))
 #|        - 2.0 * measured.get("text_defects", 0)
 #|        - 0.01 * measured["python_files"],
 #|        4,
@@ -2592,7 +2831,7 @@ if __name__ == "__main__":
 #|    "unused_local": {"unused_local"},
 #|    "none_compare": {"none_compare"},
 #|    "unused_import": {"unused_import"},
-#|    "high_complexity": {"split_complex", "extract_block", "extract_return", "extract_state", "extract_continue", "extract_loop_return", "split_function", "extract_tail"},
+#|    "high_complexity": {"split_complex", "extract_block", "extract_return", "extract_state", "extract_continue", "extract_loop_return", "split_function", "extract_tail", "extract_inner"},
 #|    "text_defects": {"text_clean"},
 #|}
 #|
@@ -2704,7 +2943,7 @@ if __name__ == "__main__":
 #|                continue
 #|            try:
 #|                candidate = apply_fn(operator, source, policy["complexity_split_at"])
-#|            except SyntaxError:
+#|            except Exception:
 #|                candidate = None
 #|            if candidate is None or candidate == source:
 #|                continue
@@ -2774,6 +3013,8 @@ if __name__ == "__main__":
 #|                        search_mod = _load_module(work / "search.py", "escher_copy_search")
 #|                        if search_mod is not None and hasattr(search_mod, "run_one_generation"):
 #|                            adopted.append("search.py")
+#|                    if rel in {"operators.py", "score.py", "search.py"}:
+#|                        skipped.clear()
 #|            else:
 #|                path.write_text(source)
 #|                if kind == "folder":
@@ -3520,6 +3761,180 @@ if __name__ == "__main__":
 #|        self.assertIn("return left + right", best)
 #|        self.assertIn("import math", target.read_text())
 #|
+#|    def test_extract_inner_keeps_a_loop_target_that_a_comprehension_reuses(self) -> None:
+#|        sys.path.insert(0, str(ESCHER))
+#|        from operators import apply_operator
+#|
+#|        source = (
+#|            "def scan(rows):\n"
+#|            "    found = []\n"
+#|            "    for child in rows:\n"
+#|            "        if child and child > 0:\n"
+#|            "            found.append(child)\n"
+#|            "        elif child:\n"
+#|            "            found.append(0)\n"
+#|            "        if child and child < 0:\n"
+#|            "            found.append(-1)\n"
+#|            "        if child and child > 10:\n"
+#|            "            found.append(10)\n"
+#|            "    flags = [child for child in rows if child]\n"
+#|            "    return found, flags\n"
+#|        )
+#|        rewritten = apply_operator("extract_inner", source, 8)
+#|        self.assertIsNotNone(rewritten)
+#|        self.assertIn("_escher_inner_scan_", rewritten)
+#|        self.assertRegex(rewritten, r"_escher_inner_scan_\d+\([^)]*child")
+#|        namespace: dict = {}
+#|        exec(compile(rewritten, "scan.py", "exec"), namespace)
+#|        self.assertEqual(namespace["scan"]([2, -3, 0, 12]), ([2, 0, -1, 12, 10], [2, -3, 12]))
+#|        live = (ESCHER / "operators.py").read_text()
+#|        again = apply_operator("extract_inner", live, 8)
+#|        if again:
+#|            compile(again, "operators.py", "exec")
+#|            namespace = {}
+#|            exec(compile(again, "operators.py", "exec"), namespace)
+#|            probe = namespace["apply_operator"]("extract_inner", source, 8)
+#|            self.assertIsNotNone(probe)
+#|            self.assertRegex(probe, r"_escher_inner_scan_\d+\([^)]*child")
+#|
+#|    def test_extract_inner_keeps_a_local_the_branch_may_leave_unchanged(self) -> None:
+#|        sys.path.insert(0, str(ESCHER))
+#|        from operators import apply_operator
+#|
+#|        source = (
+#|            "def keep(flag, other, value):\n"
+#|            "    ok = True\n"
+#|            "    if flag and other and not value:\n"
+#|            "        ok = False\n"
+#|            "    if ok and flag:\n"
+#|            "        return 1\n"
+#|            "    if ok and other:\n"
+#|            "        return 2\n"
+#|            "    if ok and value:\n"
+#|            "        return 3\n"
+#|            "    if flag or other or value:\n"
+#|            "        return 4\n"
+#|            "    return 0\n"
+#|        )
+#|        rewritten = apply_operator("extract_inner", source, 8)
+#|        self.assertIsNotNone(rewritten)
+#|        original: dict = {}
+#|        namespace: dict = {}
+#|        exec(compile(source, "keep.py", "exec"), original)
+#|        exec(compile(rewritten, "keep.py", "exec"), namespace)
+#|        for flag in (False, True):
+#|            for other in (False, True):
+#|                for value in (False, True):
+#|                    self.assertEqual(namespace["keep"](flag, other, value), original["keep"](flag, other, value))
+#|
+#|    def test_extract_inner_returns_locals_used_later_in_the_same_block(self) -> None:
+#|        sys.path.insert(0, str(ESCHER))
+#|        from operators import apply_operator
+#|
+#|        source = (
+#|            "def choose(flag, state):\n"
+#|            "    trailer = None\n"
+#|            "    call_left = ''\n"
+#|            "    if flag:\n"
+#|            "        if len(state) == 1:\n"
+#|            "            trailer = state[0]\n"
+#|            "            call_left = state[0]\n"
+#|            "        elif state:\n"
+#|            "            trailer = ','.join(state)\n"
+#|            "            call_left = trailer\n"
+#|            "        else:\n"
+#|            "            trailer = ''\n"
+#|            "            call_left = ''\n"
+#|            "        call_left = call_left + '!'\n"
+#|            "    elif state:\n"
+#|            "        trailer = state[0]\n"
+#|            "        call_left = trailer\n"
+#|            "    if trailer and call_left:\n"
+#|            "        return trailer + call_left\n"
+#|            "    if flag or state:\n"
+#|            "        return call_left\n"
+#|            "    return trailer\n"
+#|        )
+#|        rewritten = apply_operator("extract_inner", source, 8)
+#|        self.assertIsNotNone(rewritten)
+#|        namespace: dict = {}
+#|        exec(compile(rewritten, "choose.py", "exec"), namespace)
+#|        original: dict = {}
+#|        exec(compile(source, "choose.py", "exec"), original)
+#|        for flag, state in ((True, ["a"]), (True, ["a", "b"]), (True, []), (False, ["z"])):
+#|            self.assertEqual(namespace["choose"](flag, state), original["choose"](flag, state))
+#|        self.assertRegex(rewritten, r"_escher_inner_choose_\d+\([^)]*\)")
+#|        self.assertIn("trailer", rewritten.split("def choose", 1)[1].split("def _escher_inner", 1)[0])
+#|
+#|    def test_extract_inner_chains_until_a_helper_drops_below_the_threshold(self) -> None:
+#|        sys.path.insert(0, str(ESCHER))
+#|        from operators import apply_operator
+#|        from score import measure_source, quality
+#|
+#|        source = (
+#|            "def later(stmt, killed):\n"
+#|            "    if isinstance(stmt, int):\n"
+#|            "        for target in [stmt, stmt + 1]:\n"
+#|            "            if target and target > 0:\n"
+#|            "                killed.add(target)\n"
+#|            "            elif target:\n"
+#|            "                killed.add(0)\n"
+#|            "    elif isinstance(stmt, str):\n"
+#|            "        if stmt and stmt.strip():\n"
+#|            "            killed.add(stmt)\n"
+#|            "        elif stmt:\n"
+#|            "            killed.add('')\n"
+#|            "    if killed and stmt:\n"
+#|            "        return killed\n"
+#|            "    return killed\n"
+#|        )
+#|        before = measure_source(source, 8)
+#|        rewritten = apply_operator("extract_inner", source, 8)
+#|        self.assertIsNotNone(rewritten)
+#|        after = measure_source(rewritten, 8)
+#|        self.assertGreater(
+#|            quality({**after, "python_files": 1, "text_defects": 0}, True),
+#|            quality({**before, "python_files": 1, "text_defects": 0}, True),
+#|        )
+#|        namespace: dict = {}
+#|        exec(compile(rewritten, "later.py", "exec"), namespace)
+#|        self.assertEqual(namespace["later"](2, set()), {2, 3})
+#|
+#|    def test_folder_score_counts_each_file_peak(self) -> None:
+#|        sys.path.insert(0, str(ESCHER))
+#|        from score import measure_tree, quality
+#|
+#|        folder = self.tmp / "peaks"
+#|        folder.mkdir()
+#|        (folder / "worst.py").write_text(
+#|            "def worst(a, b, c, d, e, f, g, h):\n"
+#|            "    total = 0\n"
+#|            "    if a: total += 1\n"
+#|            "    if b: total += 1\n"
+#|            "    if c: total += 1\n"
+#|            "    if d: total += 1\n"
+#|            "    if e: total += 1\n"
+#|            "    if f: total += 1\n"
+#|            "    if g: total += 1\n"
+#|            "    if h: total += 1\n"
+#|            "    return total\n"
+#|        )
+#|        (folder / "mild.py").write_text(
+#|            "def mild(a, b, c):\n"
+#|            "    total = 0\n"
+#|            "    if a: total += 1\n"
+#|            "    if b: total += 1\n"
+#|            "    if c: total += 1\n"
+#|            "    return total\n"
+#|        )
+#|        before = quality(measure_tree(folder, "folder", 8), True)
+#|        (folder / "mild.py").write_text(
+#|            "def mild(a, b, c):\n"
+#|            "    return int(bool(a)) + int(bool(b)) + int(bool(c))\n"
+#|        )
+#|        after = quality(measure_tree(folder, "folder", 8), True)
+#|        self.assertGreater(after, before)
+#|
 #|    def test_score_counts_flag_branches(self) -> None:
 #|        sys.path.insert(0, str(ESCHER))
 #|        from score import cyclomatic
@@ -3610,6 +4025,17 @@ if __name__ == "__main__":
 #|        text = best_path.read_text()
 #|        if not result["reverted"]:
 #|            self.assertIn("continue", text)
+#|
+#|    def test_staged_escher_copy_is_recognized_as_the_self_lane(self) -> None:
+#|        sys.path.insert(0, str(ESCHER))
+#|        from escher import _is_escher_lane
+#|
+#|        staged = self.tmp / "escher"
+#|        staged.mkdir()
+#|        for name in ("escher.py", "operators.py", "search.py", "score.py", "meta.py"):
+#|            (staged / name).write_text("# staged\n")
+#|        self.assertTrue(_is_escher_lane(staged))
+#|        self.assertFalse(_is_escher_lane(self.tmp))
 #|
 #|    def test_lane_runs_a_staged_copy_with_meta_installed(self) -> None:
 #|        target = self._copy("mutable_default.py")
