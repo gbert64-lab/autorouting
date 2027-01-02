@@ -189,7 +189,7 @@ KIND_OPERATORS = {
     "unused_local": {"unused_local"},
     "none_compare": {"none_compare"},
     "unused_import": {"unused_import"},
-    "high_complexity": {"split_complex", "extract_block", "extract_return", "extract_state", "extract_continue", "extract_loop_return", "split_function", "extract_tail", "extract_inner"},
+    "high_complexity": {"split_complex", "extract_block", "extract_return", "extract_state", "extract_continue", "extract_loop_return", "split_function", "extract_tail", "extract_inner", "extract_loop_body"},
     "text_defects": {"text_clean"},
 }
 

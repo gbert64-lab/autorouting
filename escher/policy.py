@@ -30,6 +30,7 @@ POLICY = {
         "split_function",
         "extract_tail",
         "extract_inner",
+        "extract_loop_body",
         "unused_import",
         "text_clean",
     ],

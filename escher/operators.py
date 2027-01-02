@@ -973,6 +973,188 @@ def _extract_loop_return_source(source: str, split_at: int) -> str | None:
     return None
 
 
+class _PackLoopControl(ast.NodeTransformer):
+    """Turn continue, break, and return that belong to one loop into a status tuple."""
+
+    def __init__(self, state: list[str]) -> None:
+        self.state = state
+        self.loop_depth = 0
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> ast.AST:
+        return node
+
+    def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> ast.AST:
+        return node
+
+    def _status(self, action: str, value: ast.AST) -> ast.Return:
+        elts = [ast.Constant(value=action), value] + [ast.Name(id=name, ctx=ast.Load()) for name in self.state]
+        return ast.Return(value=ast.Tuple(elts=elts, ctx=ast.Load()))
+
+    def visit_For(self, node: ast.For) -> ast.AST:
+        self.loop_depth += 1
+        self.generic_visit(node)
+        self.loop_depth -= 1
+        return node
+
+    def visit_While(self, node: ast.While) -> ast.AST:
+        self.loop_depth += 1
+        self.generic_visit(node)
+        self.loop_depth -= 1
+        return node
+
+    def visit_Continue(self, node: ast.Continue) -> ast.AST:
+        if self.loop_depth:
+            return node
+        return self._status("next", ast.Constant(value=None))
+
+    def visit_Break(self, node: ast.Break) -> ast.AST:
+        if self.loop_depth:
+            return node
+        return self._status("break", ast.Constant(value=None))
+
+    def visit_Return(self, node: ast.Return) -> ast.AST:
+        value = node.value if node.value is not None else ast.Constant(value=None)
+        return self._status("return", value)
+
+
+def _reads_before_assign(body: list[ast.stmt]) -> set[str]:
+    """Names a loop body reads before that same iteration assigns them."""
+    assigned: set[str] = set()
+    incoming: set[str] = set()
+
+    def visit(node: ast.AST) -> None:
+        if isinstance(node, ast.Name):
+            if isinstance(node.ctx, ast.Load) and node.id not in assigned:
+                incoming.add(node.id)
+            elif isinstance(node.ctx, ast.Store):
+                assigned.add(node.id)
+            return
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            return
+        if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+            for generator in node.generators:
+                visit(generator.iter)
+            return
+        for child in ast.iter_child_nodes(node):
+            visit(child)
+
+    for stmt in body:
+        visit(stmt)
+    return incoming
+
+
+def _extract_loop_body_source(source: str, split_at: int) -> str | None:
+    """Move one for-loop body into a helper that reports continue, break, and return."""
+    tree = ast.parse(source)
+    lines = source.splitlines(keepends=True)
+    best = None
+    baseline = measure_source(source, split_at)
+    before = quality({**baseline, "python_files": 1, "text_defects": 0}, True)
+    for fn in _split_targets(tree):
+        if _cyclo(fn) < split_at:
+            continue
+        args = {arg.arg for arg in list(fn.args.posonlyargs) + list(fn.args.args) + list(fn.args.kwonlyargs)}
+        locals_ = _function_locals(fn) | args
+        for index, stmt in enumerate(fn.body):
+            if not isinstance(stmt, ast.For) or not isinstance(stmt.target, ast.Name):
+                continue
+            if any(isinstance(child, (ast.Yield, ast.YieldFrom, ast.FunctionDef, ast.AsyncFunctionDef)) for child in ast.walk(stmt)):
+                continue
+            if _cyclo(stmt) < 3:
+                continue
+            target = stmt.target.id
+            assigned = _assigned_names(stmt)
+            later = _later_live_loads(fn, index)
+            incoming_reads = _reads_before_assign(stmt.body)
+            before_names = _assigned_before(fn, index) | args | {target}
+            if any(name not in before_names for name in incoming_reads if name in locals_):
+                continue
+            # Names read before this iteration assigns them, or read after the loop, must come back out.
+            state = sorted(
+                name for name in assigned
+                if name != target and name in locals_ and (name in later or name in incoming_reads)
+            )
+            if any(name not in before_names and name not in incoming_reads for name in state):
+                continue
+            params = sorted(name for name in (incoming_reads | set(state) | {target}) if name in before_names or name == target)
+            action = f"_escher_action_{fn.lineno}_{index}"
+            value = f"_escher_value_{fn.lineno}_{index}"
+            if action in locals_ or value in locals_:
+                continue
+            start = stmt.lineno - 1
+            end = stmt.end_lineno
+            block = lines[start:end]
+            if not block:
+                continue
+            body_line = lines[stmt.body[0].lineno - 1]
+            indent = _line_indent(body_line)
+            helper_name = f"_escher_loop_{fn.name}_{stmt.lineno}"
+            try:
+                parsed_loop = ast.parse(textwrap.dedent("".join(block))).body[0]
+            except SyntaxError:
+                continue
+            packer = _PackLoopControl(state)
+            packed_body = []
+            for item in parsed_loop.body:
+                packed = packer.visit(item)
+                ast.fix_missing_locations(packed)
+                packed_body.append(packed)
+            body_lines = []
+            for item in packed_body:
+                body_lines.extend(ast.unparse(item).splitlines())
+            helper = [f"\ndef {helper_name}({', '.join(params)}):\n"]
+            for line in body_lines:
+                helper.append(f"    {line}\n")
+            finish = ['"next"', "None"] + state
+            helper.append(f"    return ({', '.join(finish)})\n")
+            targets = [action, value] + state
+            call_args = []
+            for name in params:
+                call_args.append(name)
+            call = (
+                f"{indent}{', '.join(targets)} = {helper_name}({', '.join(call_args)})\n"
+                f"{indent}if {action} == \"return\":\n"
+                f"{indent}    return {value}\n"
+                f"{indent}if {action} == \"break\":\n"
+                f"{indent}    break\n"
+            )
+            # Keep the original for-header and else, and replace only the body.
+            header = lines[stmt.lineno - 1]
+            new_loop = [header, call]
+            if stmt.orelse:
+                else_start = stmt.orelse[0].lineno - 1
+                new_loop.append(f"{indent}else:\n")
+                new_loop.extend(lines[else_start:stmt.end_lineno])
+            candidate = "".join(_insert_helper(lines[: stmt.lineno - 1] + new_loop + lines[stmt.end_lineno :], helper))
+            try:
+                ast.parse(candidate)
+            except SyntaxError:
+                continue
+            if not _helpers_are_bound(candidate):
+                continue
+            measured = measure_source(candidate, split_at)
+            scored = quality({**measured, "python_files": 1, "text_defects": 0}, True)
+            rank = (-scored, measured["high_complexity"], measured["max_cyclomatic"])
+            if best is None or rank < best[0]:
+                best = (rank, candidate, scored)
+    if best is None:
+        return None
+    candidate = best[1]
+    if best[2] >= before + 0.01:
+        return candidate
+    # The loop helper can stay above the threshold. Split it before scoring the rewrite.
+    current = candidate
+    for _ in range(6):
+        nxt = _extract_inner_source(current, split_at, lookahead=False)
+        if not nxt:
+            break
+        current = nxt
+        measured = measure_source(current, split_at)
+        if quality({**measured, "python_files": 1, "text_defects": 0}, True) >= before + 0.01:
+            return current
+    return None
+
+
 def _split_targets(tree: ast.AST) -> list[ast.FunctionDef]:
     """Module-level functions and methods. Nested functions keep their closure."""
     found: list[ast.FunctionDef] = []
@@ -1405,6 +1587,8 @@ def _apply_operator(name: str, source: str, split_at: int = 8) -> str | None:
         return _chain_until_high_drops(source, split_at, _extract_tail_source)
     if name == "extract_inner":
         return _chain_until_high_drops(source, split_at, _extract_inner_source)
+    if name == "extract_loop_body":
+        return _extract_loop_body_source(source, split_at)
     if name == "unused_import":
         return _unused_import_source(source)
     if name == "text_clean":

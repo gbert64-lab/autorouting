@@ -436,6 +436,41 @@ class EscherLoopTests(unittest.TestCase):
         self.assertRegex(rewritten, r"_escher_inner_choose_\d+\([^)]*\)")
         self.assertIn("trailer", rewritten.split("def choose", 1)[1].split("def _escher_inner", 1)[0])
 
+    def test_extract_loop_body_keeps_continue_and_return(self) -> None:
+        sys.path.insert(0, str(ESCHER))
+        from operators import apply_operator
+
+        source = (
+            "def collect(rows):\n"
+            "    found = []\n"
+            "    for row in rows:\n"
+            "        if row is None:\n"
+            "            continue\n"
+            "        if row < 0:\n"
+            "            return found\n"
+            "        if row == 0:\n"
+            "            continue\n"
+            "        if row > 10:\n"
+            "            found.append(10)\n"
+            "            continue\n"
+            "        if row > 8:\n"
+            "            found.append(8)\n"
+            "            continue\n"
+            "        if row > 6:\n"
+            "            found.append(6)\n"
+            "            continue\n"
+            "        found.append(row)\n"
+            "    return found\n"
+        )
+        rewritten = apply_operator("extract_loop_body", source, 8)
+        self.assertIsNotNone(rewritten)
+        original: dict = {}
+        namespace: dict = {}
+        exec(compile(source, "collect.py", "exec"), original)
+        exec(compile(rewritten, "collect.py", "exec"), namespace)
+        for rows in ([1, None, 2, 0, 12], [3, -1, 4], [], [11]):
+            self.assertEqual(namespace["collect"](rows), original["collect"](rows))
+
     def test_extract_inner_chains_until_a_helper_drops_below_the_threshold(self) -> None:
         sys.path.insert(0, str(ESCHER))
         from operators import apply_operator
