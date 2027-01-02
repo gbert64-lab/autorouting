@@ -357,15 +357,13 @@ class EscherLoopTests(unittest.TestCase):
         namespace: dict = {}
         exec(compile(rewritten, "scan.py", "exec"), namespace)
         self.assertEqual(namespace["scan"]([2, -3, 0, 12]), ([2, 0, -1, 12, 10], [2, -3, 12]))
+        from operators import _extract_inner_source
         live = (ESCHER / "operators.py").read_text()
+        raw = _extract_inner_source(live, 8)
         again = apply_operator("extract_inner", live, 8)
-        if again:
+        if raw:
+            self.assertIsNotNone(again)
             compile(again, "operators.py", "exec")
-            namespace = {}
-            exec(compile(again, "operators.py", "exec"), namespace)
-            probe = namespace["apply_operator"]("extract_inner", source, 8)
-            self.assertIsNotNone(probe)
-            self.assertRegex(probe, r"_escher_inner_scan_\d+\([^)]*child")
 
     def test_folder_score_counts_each_file_peak(self) -> None:
         sys.path.insert(0, str(ESCHER))

@@ -1286,19 +1286,45 @@ def _module_bound_names(tree: ast.AST) -> set[str]:
     return names
 
 
-def _helper_loads(fn: ast.AST) -> set[str]:
-    loaded: set[str] = set()
+def _helper_missing_names(fn: ast.AST, known: set[str]) -> set[str]:
+    """Names a helper reads that are not parameters, locals, or module names.
 
-    def collect(node: ast.AST) -> None:
+    A comprehension target is bound inside that comprehension, so a load of
+    that target is not a missing helper argument.
+    """
+    params = {arg.arg for arg in list(fn.args.posonlyargs) + list(fn.args.args) + list(fn.args.kwonlyargs)}
+    if fn.args.vararg:
+        params.add(fn.args.vararg.arg)
+    if fn.args.kwarg:
+        params.add(fn.args.kwarg.arg)
+    stored = _stored_outside_comprehensions(fn)
+    missing: set[str] = set()
+
+    def collect(node: ast.AST, bound: set[str]) -> None:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node is not fn:
             return
-        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
-            loaded.add(node.id)
+        if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+            inner = set(bound)
+            for generator in node.generators:
+                collect(generator.iter, inner)
+                for target in ast.walk(generator.target):
+                    if isinstance(target, ast.Name):
+                        inner.add(target.id)
+                for cond in generator.ifs:
+                    collect(cond, inner)
+            if isinstance(node, ast.DictComp):
+                collect(node.key, inner)
+                collect(node.value, inner)
+            else:
+                collect(node.elt, inner)
+            return
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id not in bound:
+            missing.add(node.id)
         for child in ast.iter_child_nodes(node):
-            collect(child)
+            collect(child, bound)
 
-    collect(fn)
-    return loaded
+    collect(fn, params | stored | known)
+    return missing
 
 
 def _helpers_are_bound(source: str) -> bool:
@@ -1313,14 +1339,7 @@ def _helpers_are_bound(source: str) -> bool:
             continue
         if not node.name.startswith("_escher_"):
             continue
-        params = {arg.arg for arg in list(node.args.posonlyargs) + list(node.args.args) + list(node.args.kwonlyargs)}
-        if node.args.vararg:
-            params.add(node.args.vararg.arg)
-        if node.args.kwarg:
-            params.add(node.args.kwarg.arg)
-        stored = _stored_outside_comprehensions(node)
-        missing = _helper_loads(node) - params - stored - known
-        if missing:
+        if _helper_missing_names(node, known):
             return False
     return True
 
