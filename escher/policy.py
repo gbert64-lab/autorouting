@@ -10,7 +10,7 @@ POLICY = {
     "min_quality_gain": 0.01,
     "max_generations": 80,
     "barren_generations": 3,
-    "wall_clock_s": 900,
+    "wall_clock_s": 3600,
     "meta_rounds": 4,
     "meta_barren_rounds": 2,
     "max_files": 80,
