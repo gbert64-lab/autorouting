@@ -596,6 +596,17 @@ class EscherLoopTests(unittest.TestCase):
         if not result["reverted"]:
             self.assertIn("continue", text)
 
+    def test_staged_escher_copy_is_recognized_as_the_self_lane(self) -> None:
+        sys.path.insert(0, str(ESCHER))
+        from escher import _is_escher_lane
+
+        staged = self.tmp / "escher"
+        staged.mkdir()
+        for name in ("escher.py", "operators.py", "search.py", "score.py", "meta.py"):
+            (staged / name).write_text("# staged\n")
+        self.assertTrue(_is_escher_lane(staged))
+        self.assertFalse(_is_escher_lane(self.tmp))
+
     def test_lane_runs_a_staged_copy_with_meta_installed(self) -> None:
         target = self._copy("mutable_default.py")
         before = target.read_bytes()

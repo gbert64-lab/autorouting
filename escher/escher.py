@@ -39,6 +39,13 @@ def cmd_verify() -> int:
     return 0 if report["ok"] else 2
 
 
+def _is_escher_lane(target: Path) -> bool:
+    """A folder that holds the program loop, including a staged copy of it."""
+    if not target.is_dir():
+        return False
+    return all((target / name).is_file() for name in ("escher.py", "operators.py", "search.py", "score.py", "meta.py"))
+
+
 def cmd_run(target: Path | None) -> int:
     report = verify_manifest()
     if not report["ok"]:
@@ -55,7 +62,8 @@ def cmd_run(target: Path | None) -> int:
     write_snapshot(target, run_dir / "snapshot")
     search_policy = None
     meta_result = None
-    if target == HERE:
+    self_lane = target == HERE or _is_escher_lane(target)
+    if self_lane:
         self_dir = run_dir / "self_meta"
         self_dir.mkdir()
         meta_result = run_meta(self_dir)
@@ -70,7 +78,7 @@ def cmd_run(target: Path | None) -> int:
         result["note"] = "Non-Python target searched for a measured text improvement."
     elif kind == "folder":
         result["note"] = "Every file in the item was inspected. Python files were eligible for measured improvement."
-    if target == HERE:
+    if self_lane:
         result["self_lane"] = {
             "live_ring0": "frozen_until_tap",
             "copy_searched": True,
