@@ -53,24 +53,39 @@ def cmd_run(target: Path | None) -> int:
     run_dir = RUNS / run_id
     run_dir.mkdir(parents=True, exist_ok=False)
     write_snapshot(target, run_dir / "snapshot")
-    result = search(run_dir, target, kind)
+    search_policy = None
+    meta_result = None
+    if target == HERE:
+        self_dir = run_dir / "self_meta"
+        self_dir.mkdir()
+        meta_result = run_meta(self_dir)
+        shadow = self_dir / "shadow_policy.py"
+        if meta_result.get("packet") and shadow.is_file():
+            namespace: dict = {}
+            exec(shadow.read_text(), namespace)
+            search_policy = namespace.get("POLICY")
+    result = search(run_dir, target, kind, policy=search_policy)
     result["run_id"] = run_id
     if kind == "file" and target.suffix != ".py":
         result["note"] = "Non-Python target searched for a measured text improvement."
     elif kind == "folder":
         result["note"] = "Every file in the item was inspected. Python files were eligible for measured improvement."
     if target == HERE:
-        self_dir = run_dir / "self_meta"
-        self_dir.mkdir()
-        meta_result = run_meta(self_dir)
         result["self_lane"] = {
             "live_ring0": "frozen_until_tap",
             "copy_searched": True,
+            "meta_installed": True,
+            "shadow_policy_used": search_policy is not None,
             "meta": meta_result,
         }
         result["note"] = (
             "Self-run: the copy of the whole item was searched, including Ring 0 copies. "
-            "Live files stay unchanged until a tap. Meta-RSI looped on a shadow policy."
+            "Live files stay unchanged until a tap. Meta-RSI ran on a shadow policy before the search."
+        )
+    if result.get("still_open") and not result.get("search_finished"):
+        result["note"] = (
+            (result.get("note") + " " if result.get("note") else "")
+            + "Search is not finished: open kinds or functions remain."
         )
     (run_dir / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))

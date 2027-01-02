@@ -3,8 +3,8 @@
   "files": [
     {
       "path": "escher.py",
-      "bytes": 6710,
-      "sha256": "b76cbfe1dcc3bcb376b9671d62898bf154bf750297df843b2ec78842e5b61422"
+      "bytes": 7403,
+      "sha256": "b8a8abc2d4a9470049c1bd293b7f27ca588a62b904d85fac9c503cdda9a64e0d"
     },
     {
       "path": "tcb.py",
@@ -23,13 +23,13 @@
     },
     {
       "path": "operators.py",
-      "bytes": 25971,
-      "sha256": "17bb0c499258172037142256a6c3b7db831f4efaa934f6202b41038056804f87"
+      "bytes": 37865,
+      "sha256": "59ce5bb12f101e03b1339ef6ac0725082408528e73c88b03248bf32e8962863c"
     },
     {
       "path": "score.py",
-      "bytes": 7314,
-      "sha256": "1e1e90024cd89770321d2c31883be72fd11f403405ed982b4c0b144077c58d4e"
+      "bytes": 7173,
+      "sha256": "2c303d143da21bf5f2ca1dc07044ac969b96a75474ca15673aec3b1e39a0fe6b"
     },
     {
       "path": "harness.py",
@@ -38,8 +38,8 @@
     },
     {
       "path": "search.py",
-      "bytes": 19897,
-      "sha256": "c4f1ace638bad56895aa8443981cce0f607e9f024833763532b865a9585f146f"
+      "bytes": 21798,
+      "sha256": "edbc549d81f8bdf3de015e2f7f6652f6d309af5e01375a3518193144aa65a0d2"
     },
     {
       "path": "meta.py",

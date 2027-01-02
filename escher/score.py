@@ -8,8 +8,6 @@ from pathlib import Path
 def cyclomatic(node: ast.AST) -> int:
     score = 1
     for child in ast.walk(node):
-        if isinstance(child, ast.If) and isinstance(child.test, ast.Name) and child.test.id.startswith("_escher_flag"):
-            continue
         if isinstance(child, (ast.If, ast.For, ast.While, ast.ExceptHandler, ast.With, ast.Assert)):
             score += 1
         elif isinstance(child, ast.BoolOp):

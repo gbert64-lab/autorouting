@@ -331,6 +331,111 @@ class EscherLoopTests(unittest.TestCase):
         self.assertIn("return left + right", best)
         self.assertIn("import math", target.read_text())
 
+    def test_score_counts_flag_branches(self) -> None:
+        sys.path.insert(0, str(ESCHER))
+        from score import cyclomatic
+        import ast
+        plain = ast.parse("def f(x):\n    if x:\n        return 1\n    return 0\n").body[0]
+        flagged = ast.parse("def f(x):\n    if _escher_flag_1_0:\n        return 1\n    return 0\n").body[0]
+        self.assertEqual(cyclomatic(plain), cyclomatic(flagged))
+
+    def test_extract_state_returns_a_later_used_local(self) -> None:
+        target = self.tmp / "state"
+        tests = target / "tests"
+        tests.mkdir(parents=True)
+        (target / "accum.py").write_text(
+            "def accum(a, b, c, d, e, f, items):\n"
+            "    total = 0\n"
+            "    if a:\n"
+            "        total = total + 1\n"
+            "    if b:\n"
+            "        total = total + 2\n"
+            "    if c:\n"
+            "        total = total + 3\n"
+            "    if d:\n"
+            "        total = total + 4\n"
+            "    if e:\n"
+            "        total = total + 5\n"
+            "    if f:\n"
+            "        total = total + 6\n"
+            "    for item in items:\n"
+            "        total = total + item\n"
+            "    return total\n"
+        )
+        (tests / "test_accum.py").write_text(
+            "import sys\n"
+            "import unittest\n"
+            "from pathlib import Path\n"
+            "sys.path.insert(0, str(Path(__file__).resolve().parents[1]))\n"
+            "import accum\n"
+            "class TestAccum(unittest.TestCase):\n"
+            "    def test_total(self):\n"
+            "        self.assertEqual(accum.accum(True, True, False, False, False, False, [4]), 7)\n"
+        )
+        proc = run_cli("run", "--target", str(target))
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        result = json.loads(proc.stdout.split("Winner written")[0])
+        self.assertFalse(result["reverted"])
+        best = (ESCHER / "runs" / result["run_id"] / "best" / "accum.py").read_text()
+        self.assertIn("_escher_extract_", best)
+        self.assertIn("still_open", result)
+
+    def test_extract_continue_keeps_loop_behavior(self) -> None:
+        target = self.tmp / "skipper"
+        tests = target / "tests"
+        tests.mkdir(parents=True)
+        (target / "skipper.py").write_text(
+            "def collect(a, b, c, d, e, items):\n"
+            "    out = []\n"
+            "    if a:\n"
+            "        out.append(1)\n"
+            "    if b:\n"
+            "        out.append(2)\n"
+            "    if c:\n"
+            "        out.append(3)\n"
+            "    if d:\n"
+            "        out.append(4)\n"
+            "    if e:\n"
+            "        out.append(5)\n"
+            "    for item in items:\n"
+            "        if item < 0:\n"
+            "            continue\n"
+            "        out.append(item)\n"
+            "    return out\n"
+        )
+        (tests / "test_skipper.py").write_text(
+            "import sys\n"
+            "import unittest\n"
+            "from pathlib import Path\n"
+            "sys.path.insert(0, str(Path(__file__).resolve().parents[1]))\n"
+            "import skipper\n"
+            "class TestSkipper(unittest.TestCase):\n"
+            "    def test_skip(self):\n"
+            "        self.assertEqual(skipper.collect(True, False, False, False, False, [-1, 5]), [1, 5])\n"
+        )
+        proc = run_cli("run", "--target", str(target))
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        result = json.loads(proc.stdout.split("Winner written")[0].split("No measurable")[0])
+        best_path = ESCHER / "runs" / result["run_id"] / "best" / "skipper.py"
+        self.assertTrue(best_path.is_file())
+        text = best_path.read_text()
+        if not result["reverted"]:
+            self.assertIn("continue", text)
+
+    def test_lane_runs_a_staged_copy_with_meta_installed(self) -> None:
+        target = self._copy("mutable_default.py")
+        before = target.read_bytes()
+        proc = subprocess.run(
+            [sys.executable, str(ESCHER / "run_lane.py"), "run", "--source", str(target)],
+            cwd=str(REPO),
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        self.assertIn('"meta_installed": true', proc.stdout)
+        self.assertEqual(target.read_bytes(), before)
+
     def test_meta_reverts_policy_when_holdout_does_not_improve(self) -> None:
         before = (ESCHER / "policy.py").read_bytes()
         proc = run_cli("meta")

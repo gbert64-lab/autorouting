@@ -14,7 +14,7 @@ import importlib.util
 
 from operators import apply_operator
 from policy import POLICY
-from score import measure_source, measure_tree, quality
+from score import cyclomatic, measure_source, measure_tree, quality
 from snapshot import copy_tree_from_snapshot
 from tcb import audit_source, new_forbidden, sha256_bytes
 
@@ -189,7 +189,7 @@ KIND_OPERATORS = {
     "unused_local": {"unused_local"},
     "none_compare": {"none_compare"},
     "unused_import": {"unused_import"},
-    "high_complexity": {"split_complex", "extract_block", "extract_return"},
+    "high_complexity": {"split_complex", "extract_block", "extract_return", "extract_state", "extract_continue", "extract_loop_return"},
     "text_defects": {"text_clean"},
 }
 
@@ -400,6 +400,48 @@ def run_one_generation(
     }
 
 
+def _still_open(best: Path, kind: str, policy: dict) -> dict:
+    """Name weakness kinds and complex functions the current operators cannot rewrite."""
+    files = _search_files(best, best, kind, policy)
+    discovered = _discover(files, best, kind, policy.get("operators"))
+    functions = []
+    operators = list(policy.get("operators") or [])
+    split_at = int(policy.get("complexity_split_at", 8))
+    for path in files:
+        if path.suffix != ".py":
+            continue
+        try:
+            source = path.read_text()
+            tree = ast.parse(source)
+        except (OSError, UnicodeDecodeError, SyntaxError):
+            continue
+        measured = measure_source(source, split_at)
+        if measured["high_complexity"] <= 0:
+            continue
+        rewrite = False
+        for operator in operators:
+            try:
+                candidate = apply_operator(operator, source, split_at)
+            except (SyntaxError, KeyError):
+                candidate = None
+            if candidate and candidate != source:
+                rewrite = True
+                break
+        if rewrite:
+            continue
+        rel = path.name if kind == "file" else path.relative_to(best).as_posix()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.FunctionDef) and not node.name.startswith("_escher_"):
+                cyclo = cyclomatic(node)
+                if cyclo >= split_at:
+                    functions.append({"file": rel, "function": node.name, "cyclomatic": cyclo})
+    return {
+        "kinds": list(discovered.get("uncovered") or []),
+        "functions": functions,
+        "discovered": discovered,
+    }
+
+
 def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -> dict:
     policy = _load_policy(policy)
     snapshot_dir = run_dir / "snapshot"
@@ -494,6 +536,7 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
         }
     changed = before != after
     forward, inverse = _write_diff(before, after)
+    still_open = _still_open(best, kind, policy)
     result = {
         "target": str(target.resolve()),
         "kind": kind,
@@ -513,6 +556,8 @@ def search(run_dir: Path, target: Path, kind: str, policy: dict | None = None) -
         "adopted_from_copy": adopted,
         "changed": changed,
         "reverted": not changed,
+        "still_open": still_open,
+        "search_finished": not still_open["kinds"] and not still_open["functions"],
     }
     (run_dir / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     if changed and parent_quality > baseline_quality:
