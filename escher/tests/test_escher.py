@@ -365,6 +365,40 @@ class EscherLoopTests(unittest.TestCase):
             self.assertIsNotNone(again)
             compile(again, "operators.py", "exec")
 
+    def test_extract_inner_chains_until_a_helper_drops_below_the_threshold(self) -> None:
+        sys.path.insert(0, str(ESCHER))
+        from operators import apply_operator
+        from score import measure_source, quality
+
+        source = (
+            "def later(stmt, killed):\n"
+            "    if isinstance(stmt, int):\n"
+            "        for target in [stmt, stmt + 1]:\n"
+            "            if target and target > 0:\n"
+            "                killed.add(target)\n"
+            "            elif target:\n"
+            "                killed.add(0)\n"
+            "    elif isinstance(stmt, str):\n"
+            "        if stmt and stmt.strip():\n"
+            "            killed.add(stmt)\n"
+            "        elif stmt:\n"
+            "            killed.add('')\n"
+            "    if killed and stmt:\n"
+            "        return killed\n"
+            "    return killed\n"
+        )
+        before = measure_source(source, 8)
+        rewritten = apply_operator("extract_inner", source, 8)
+        self.assertIsNotNone(rewritten)
+        after = measure_source(rewritten, 8)
+        self.assertGreater(
+            quality({**after, "python_files": 1, "text_defects": 0}, True),
+            quality({**before, "python_files": 1, "text_defects": 0}, True),
+        )
+        namespace: dict = {}
+        exec(compile(rewritten, "later.py", "exec"), namespace)
+        self.assertEqual(namespace["later"](2, set()), {2, 3})
+
     def test_folder_score_counts_each_file_peak(self) -> None:
         sys.path.insert(0, str(ESCHER))
         from score import measure_tree, quality

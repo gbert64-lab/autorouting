@@ -1151,11 +1151,12 @@ def _extract_tail_source(source: str, split_at: int) -> str | None:
     return None if best is None else best[1]
 
 
-def _extract_inner_source(source: str, split_at: int) -> str | None:
+def _extract_inner_source(source: str, split_at: int, lookahead: bool = True) -> str | None:
     tree = ast.parse(source)
     lines = source.splitlines(keepends=True)
-    best = None
+    found: list[tuple[tuple, str, float]] = []
     baseline = measure_source(source, split_at)
+    before = quality({**baseline, "python_files": 1, "text_defects": 0}, True)
     for fn in _split_targets(tree):
         if _cyclo(fn) < split_at:
             continue
@@ -1230,16 +1231,32 @@ def _extract_inner_source(source: str, split_at: int) -> str | None:
                 continue
             measured = measure_source(candidate, split_at)
             scored = quality({**measured, "python_files": 1, "text_defects": 0}, True)
-            before = quality({**baseline, "python_files": 1, "text_defects": 0}, True)
-            if scored < before + 0.01:
-                continue
             new_fn = next((item for item in ast.walk(ast.parse(candidate)) if isinstance(item, ast.FunctionDef) and item.name == fn.name), None)
             if new_fn is None or _cyclo(new_fn) >= _cyclo(fn):
                 continue
+            # A single extract can leave a helper still at the threshold. The chain
+            # keeps going and returns the rewrite only when file quality rises.
             rank = (-scored, measured["high_complexity"], measured["max_cyclomatic"])
-            if best is None or rank < best[0]:
-                best = (rank, candidate)
-    return None if best is None else best[1]
+            found.append((rank, candidate, scored))
+    if not found:
+        return None
+    found.sort(key=lambda item: item[0])
+    if found[0][2] >= before + 0.01 or not lookahead:
+        return found[0][1]
+    follow = None
+    for _rank, candidate, _scored in found:
+        nxt = _extract_inner_source(candidate, split_at, lookahead=False)
+        if not nxt:
+            continue
+        measured = measure_source(nxt, split_at)
+        scored = quality({**measured, "python_files": 1, "text_defects": 0}, True)
+        if scored < before + 0.01:
+            continue
+        if follow is None or scored > follow[0]:
+            follow = (scored, candidate)
+    if follow is not None:
+        return follow[1]
+    return found[0][1]
 
 
 def _chain_until_high_drops(source: str, split_at: int, rewriter) -> str | None:

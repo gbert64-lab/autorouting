@@ -23,8 +23,8 @@
     },
     {
       "path": "operators.py",
-      "bytes": 55060,
-      "sha256": "366191a3583484f94d3fd3ad3596cd82f69864660ecf84b1ba978b1f0c152eda"
+      "bytes": 55816,
+      "sha256": "f4c56bdd130ede08fde86da207503b264e9525f1314c563e1dadcfcb0977e52a"
     },
     {
       "path": "score.py",
